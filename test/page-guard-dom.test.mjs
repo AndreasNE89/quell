@@ -109,6 +109,7 @@ before(async () => {
       if (body === undefined) return route.fulfill({ status: 404, body: '' });
       return route.fulfill({ contentType: 'text/html; charset=utf-8', body });
     });
+    await guardLive();
   } catch (e) {
     launchError = e;
     await context?.close().catch(() => {});
@@ -127,6 +128,28 @@ after(async () => {
   }
 });
 
+/**
+ * registerContentScripts resolves before every renderer knows the script, so under a loaded
+ * `npm test` the first page could load without page-guard.js and the first test saw a real ad
+ * tab. Wait until a page actually gets the guard: without a gesture Chrome's own blocker returns
+ * null from window.open, the guard returns its stand-in window.
+ */
+async function guardLive(ms = 15_000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    const before = new Set(context.pages());
+    const page = await context.newPage();
+    try {
+      await page.goto('https://site.test/probe');
+      if (await page.evaluate(() => window.open('https://ads.popnet.test/probe') !== null)) return;
+    } finally {
+      for (const p of context.pages()) if (!before.has(p)) await p.close().catch(() => {});
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  throw new Error('page-guard.js never reached a page');
+}
+
 function skip(t) {
   if (context) return false;
   t.skip(`Chromium extension unavailable: ${launchError?.message ?? 'unknown'}`);
@@ -136,6 +159,7 @@ function skip(t) {
 const AD = 'https://ads.popnet.test/go';
 
 const PAGES = {
+  '/probe': '<!doctype html><title>probe</title>',
   // The classic: a catch-all on document opens an ad on any click, then sends the tab away.
   '/popunder': `<!doctype html><body style="margin:0">
     <p id="text" style="font-size:40px">Read the article</p>

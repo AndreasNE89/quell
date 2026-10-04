@@ -2,27 +2,34 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
-## Unreleased
+## 2.5.0
+
+StampStack now goes after the tricks shady sites use, not only the ads filter lists know about.
+Pop-up ad overlays, pop-unders, click traps and notification prompts nobody asked for are stopped
+by what they do, so they are caught on sites that change their name faster than lists can follow.
+A site that keeps trying them is put in strict mode, and the ad domains behind them are learned.
+The Malicious URL Blocklist is now on by default, a phishing list is available, and the popup has
+a "Saw an ad? Report it" button.
+
+### Protection from shady pages
 
 - **Pop-up ad overlays are hidden even when no list knows the site yet.** Fake chat pop-ups
   ("Erika is typing… Join me!") and other "Close Ad" overlays come from sites that change
-  their name every few days, faster than filter lists can follow. StampStack now recognizes
-  them by how they are built and hides them. It looks for several telltale signs at once and
-  leaves cookie banners, chat widgets and a site's own pop-ups alone. You can switch this off
-  in Settings under "Block pop-up ad overlays".
+  their name every few days. StampStack now recognizes them by how they are built and hides
+  them. It looks for several telltale signs at once and leaves cookie banners, chat widgets and
+  a site's own pop-ups alone. Setting: "Block pop-up ad overlays".
 - **Pop-unders and click traps are stopped on sites no list knows.** Some sites open an ad tab
   whenever you click anywhere on the page, cover the page with an invisible layer that catches
-  your first click, or send the page itself to an ad right after. StampStack now stops these by
-  what they do rather than by domain: an ad tab opened from a stray click is not opened, and an
-  invisible full-page ad link is removed so your next click reaches the page. Windows you open
-  on purpose still open: sign-in and payment windows, share buttons and links you click.
-  Setting: "Block pop-unders and click hijacking".
+  your first click, or send the page itself to an ad right after. An ad tab opened from a stray
+  click is now not opened, and an invisible full-page ad link is removed so your next click
+  reaches the page. Windows you open on purpose still open: sign-in and payment windows, share
+  buttons and links you click. Setting: "Block pop-unders and click hijacking".
 - **Notification prompts nobody asked for are silenced.** "Allow notifications?" requests that
   appear without you clicking anything, come from an ad in a frame, or come from a page already
   caught trying the tricks above are answered "not now" without showing. Sites you already
   allowed keep working. Setting: "Block notification spam prompts".
-- Both are on by default and stop on a site where you chose "Also stop running script patches
-  here" in the popup. A breakage report now says which of these guards were on.
+- These three are on by default and stop on a site where you chose "Also stop running script
+  patches here" in the popup. A breakage report now says which of them were on.
 - **Strict mode for shady pages.** When one page keeps trying pop-ups, click traps or ad
   overlays, StampStack switches its site to strict mode for 30 days: frames and scripts from
   other sites are blocked there, except common libraries, captchas, payment and video players.
@@ -36,11 +43,20 @@ Written for users, not for the commit log. Internal refactors and test-only work
   device and are not part of settings backups.
 - **"Saw an ad? Report it"** in the popup drafts an email like the breakage report, with what
   the page guards stopped on that page. Nothing is sent unless you send it.
+
+### Malware and phishing
+
 - **More malware and phishing sites are blocked, the way uBlock Origin ships them.** The
   Malicious URL Blocklist (about 9,600 addresses from URLhaus) is now on by default and blocks
   those sites even when you open one directly. The Phishing URL Blocklist (about 66,000
   addresses) is available in Settings, off by default as in uBlock Origin: it is large, and
   Chrome shares one rule budget across all your extensions.
+- With these, 132,129 rules are on by default, and 213,012 across all eleven lists.
+
+### Privacy
+
+- **Privacy policy updated.** It describes the strict mode and learned-domain lists (kept on
+  your device, never uploaded, left out of backups) and what a "Saw an ad?" draft contains.
 
 ## 2.4.0
 

@@ -42,11 +42,18 @@ If a site breaks, fix it without turning blocking off. Point at anything else th
 On YouTube, it skips sponsor segments and hides promoted videos. Ad blocking is free.
 
 What it blocks
-• Ads and trackers, with about 130,000 rules on from the start. They come from EasyList, EasyPrivacy, uBlock Origin's ads and badware filter lists and the Malicious URL Blocklist, and uBlock Origin's Unbreak list keeps them from breaking sites. Optional lists for cookie banners, phishing sites and Chinese-language sites bring the total to about 215,000
+• Ads and trackers, with about 130,000 rules on from the start. They come from EasyList, EasyPrivacy, uBlock Origin's ads and badware filter lists and the Malicious URL Blocklist, and uBlock Origin's Unbreak list keeps them from breaking sites. Optional lists for cookie banners, phishing sites and Chinese-language sites bring the total to about 213,000
 • Pop-unders, and pages that hijack your click to open an ad in a new tab
 • Many "please turn off your ad blocker" messages
 • Cookie banners, once you turn on the EasyList Cookie list in Settings (it is off by default)
 • Malware and phishing sites, including when you open one directly, not only when a page loads something from one
+
+Protection from shady pages
+• Some sites open an ad tab whenever you click, cover the page with an invisible layer that catches your first click, or show fake chat and "Close Ad" pop-ups. StampStack stops these by what they do, so it also works on sites no filter list knows yet. Windows you open on purpose, such as sign-in, payment and share windows, still open
+• "Allow notifications?" prompts that appear without you clicking anything are answered "not now" without being shown
+• When a site keeps trying these tricks, StampStack puts it in strict mode for 30 days and blocks frames and scripts from other sites there. The popup tells you, and one click turns strict mode off for that site
+• Domains caught serving these ads can be blocked for 30 days. You can see and remove them in Settings, and switch each of these protections off there
+• This catches a lot, not everything. If you still see an ad, "Saw an ad? Report it" in the popup drafts an email you can send yourself
 
 See what a page is doing
 • Click the toolbar icon on any site to see the known trackers that page reached out to, by name (Google Analytics, Criteo, Taboola and others), and which ones StampStack has rules for
@@ -101,11 +108,15 @@ Tips
 
 Check these before each release. The description must not promise more than the build does.
 
-- Rule counts: `src/generated/meta.json` after `npm run build`. For 2.4.0 that is 122,523 rules
-  in the six lists on by default, and 137,221 across all nine (CHANGELOG 2.4.0). EasyList
-  Cookie, EasyList China and CJX Annoyance ship off. EasyList China turns itself on for
+- Rule counts: `src/generated/meta.json` after `npm run build`. For 2.5.0 that is 132,129 rules
+  in the seven lists on by default, and 213,012 across all eleven (CHANGELOG 2.5.0). Phishing
+  URL Blocklist, EasyList Cookie, EasyList China and CJX Annoyance ship off. EasyList China turns itself on for
   Chinese-language browsers (`src/shared/locale-lists.ts`).
-- Pop-unders: the `no-window-open-if` script patch in `src/scriptlets/library.ts`.
+- Pop-unders: the `no-window-open-if` script patch in `src/scriptlets/library.ts`, and the page
+  guard (`src/content/page-guard.ts`, decisions in `src/shared/page-guard.ts`), which also
+  handles click traps and notification prompts. Overlays: `src/shared/overlay-guard.ts`.
+- Strict mode (30 days, off per site from the popup) and learned domains: `src/shared/shady.ts`.
+  The "Saw an ad?" draft: `src/shared/breakage-report.ts`.
 - Repair steps: `src/shared/site-fix.ts`. What the breakage email contains:
   `src/shared/breakage-report.ts`.
 - Tracker names and "has rules for": `src/shared/page-report.ts` and `src/generated/trackers.json`.

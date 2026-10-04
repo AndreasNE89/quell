@@ -199,6 +199,31 @@ test('a local override does not rescue a store build whose tracked id is the pla
   }
 });
 
+/**
+ * End a watch process and everything it started. This used to be `child.kill()` then waiting
+ * for 'close', which hung `npm test` now and then: on Windows kill() ends node alone, and the
+ * esbuild service it spawned inherits its stderr, so the pipe (and 'close') stays open for as
+ * long as esbuild lives; and a watcher that had already exited never emits 'close' again.
+ * Kill the whole tree, wait for 'exit' (not stdio), and let go of the pipes.
+ */
+async function stop(child) {
+  const exited =
+    child.exitCode !== null || child.signalCode !== null
+      ? Promise.resolve()
+      : new Promise((r) => child.once('exit', r));
+  if (process.platform === 'win32') {
+    await new Promise((r) => {
+      const tk = spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+      tk.once('exit', r);
+      tk.once('error', r);
+    });
+  }
+  child.kill();
+  await Promise.race([exited, new Promise((r) => setTimeout(r, 10_000).unref())]);
+  child.stdout.destroy();
+  child.stderr.destroy();
+}
+
 async function until(check, ms = 20_000) {
   const start = Date.now();
   for (;;) {
@@ -241,8 +266,7 @@ test('watch mode follows compile-filters: manifest, rulesets and CSS, and edited
       'an edited locale file never reached dist/',
     );
   } finally {
-    child.kill();
-    await new Promise((r) => child.once('close', r));
+    await stop(child);
     rmSync(dir, { recursive: true, force: true });
   }
 });
