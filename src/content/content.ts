@@ -25,6 +25,7 @@ import {
 import { refreshSponsorBlock, startSponsorBlock, stopSponsorBlock } from './sponsorblock.js';
 import { startDarkModeSmart, stopDarkModeSmart } from './dark-mode-smart.js';
 import { frameScope } from '../shared/frame-scope.js';
+import { listenForOverlayReports, overlayHiddenElements, setOverlayGuard } from './overlay-guard.js';
 
 /** Marks this extension context's copy in the frame (content scripts share one world per context). */
 const INSTANCE_KEY = '__stampstackContent';
@@ -155,6 +156,8 @@ async function start(): Promise<void> {
   // Before any await: the popup can be opened while the cosmetic round-trip is still in
   // flight, and a listener registered later would make the report read "reload the page".
   startPageReport();
+  // Ad frames report themselves to this frame by postMessage; held until cosmetics answer.
+  teardowns.push(listenForOverlayReports());
 
   // List scriptlets already ran at document_start where the registered scripts serve this
   // frame. The SW injects them here when they cannot: a frame on another host than the top
@@ -254,8 +257,10 @@ function applyCosmetics(resp: CosmeticResponse): void {
     currentHide = [];
     injectSpecificCss([], []);
     runner?.stop();
+    setOverlayGuard(false);
     return;
   }
+  setOverlayGuard(resp.overlayGuard === true);
   currentHide = Array.isArray(resp.hide) ? resp.hide : [];
   injectSpecificCss(currentHide, Array.isArray(resp.unhide) ? resp.unhide : []);
 
@@ -347,6 +352,7 @@ function countHidden(): number {
     }
   }
   for (const el of fromRunner?.elements ?? []) consider(el);
+  for (const el of overlayHiddenElements()) consider(el);
   let slots = 0;
   for (const el of found) {
     let nested = false;

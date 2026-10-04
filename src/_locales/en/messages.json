@@ -20,6 +20,12 @@
   "options_backup": {
     "message": "Backup"
   },
+  "options_block_overlay_ads": {
+    "message": "Block pop-up ad overlays"
+  },
+  "options_block_overlay_ads_hint": {
+    "message": "Hides fake chat and “Close Ad” pop-ups by how they look, including ones from sites no list knows yet"
+  },
   "options_blocked_count_dev_only": {
     "message": "blocked count (dev only)"
   },

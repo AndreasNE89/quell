@@ -64,6 +64,11 @@ export interface Settings {
    * (SPONSORBLOCK_DEFAULT_ON — sponsor only). Explicit true/false always wins.
    */
   sponsorBlockCategories: Record<string, boolean>;
+  /**
+   * Hide pop-up ad overlays ("in-page push", fake-chat cards) by their page template, on top of
+   * the filter lists, which cannot keep up with the throwaway domains they are served from.
+   */
+  blockOverlayAds: boolean;
 }
 
 /**
@@ -312,6 +317,8 @@ export type Message =
       youtubeSponsorBlock: boolean;
     }
   | { type: 'youtube:getOptions'; hostname: string; topHost?: string | null }
+  /** Options: the pop-up ad overlay guard switch. Answered with PopupData. */
+  | { type: 'options:setOverlayGuard'; enabled: boolean }
   | { type: 'sponsorblock:getSegments'; videoId: string }
   | { type: 'lists:get' }
   | { type: 'lists:setEnabled'; id: string; enabled: boolean }
@@ -359,6 +366,8 @@ export interface CosmeticResponse {
   disableSpecific: boolean;
   /** uBO action filters for this page (`sel:style(…)`, `:remove-attr(…)`, `:remove-class(…)`). */
   actions?: CosmeticActionData[];
+  /** Run the pop-up ad overlay guard in this frame (setting on, element hiding on for the page). */
+  overlayGuard?: boolean;
 }
 
 /** One action filter as the content script receives it. */
@@ -408,6 +417,7 @@ export interface PopupData {
   youtubeBlockSponsored: boolean;
   youtubeBlockShorts: boolean;
   youtubeSponsorBlock: boolean;
+  blockOverlayAds: boolean;
 }
 
 /**

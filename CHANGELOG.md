@@ -2,6 +2,15 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
+## Unreleased
+
+- **Pop-up ad overlays are hidden even when no list knows the site yet.** Fake chat pop-ups
+  ("Erika is typing… Join me!") and other "Close Ad" overlays come from sites that change
+  their name every few days, faster than filter lists can follow. StampStack now recognizes
+  them by how they are built and hides them. It looks for several telltale signs at once and
+  leaves cookie banners, chat widgets and a site's own pop-ups alone. You can switch this off
+  in Settings under "Block pop-up ad overlays".
+
 ## 2.4.0
 
 More pages work with StampStack on, and more ads stay hidden. Google Search ads are hidden

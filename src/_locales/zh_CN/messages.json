@@ -20,6 +20,12 @@
   "options_backup": {
     "message": "备份"
   },
+  "options_block_overlay_ads": {
+    "message": "拦截弹出式广告浮层"
+  },
+  "options_block_overlay_ads_hint": {
+    "message": "按外观隐藏假聊天和“Close Ad”弹出广告，包括来自过滤列表尚未收录的网站的广告"
+  },
   "options_blocked_count_dev_only": {
     "message": "拦截计数（仅开发版）"
   },

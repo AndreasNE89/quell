@@ -1387,6 +1387,9 @@ async function handleMessage(
     case 'youtube:getOptions':
       return handleYoutubeGetOptions(policyHost(msg.hostname, sender, msg.topHost));
 
+    case 'options:setOverlayGuard':
+      return handleSetOverlayGuard(msg.enabled);
+
     case 'sponsorblock:getCategories':
       return handleSponsorCategoriesGet();
 
@@ -1557,6 +1560,9 @@ async function handleCosmetic(
     ...(m.actions.length ? { actions: m.actions } : {}),
     disableGeneric: m.disableGeneric,
     disableSpecific: m.disableSpecific,
+    // The overlay guard hides by page template, not by selector: it follows the user's switch
+    // and, like the generic sheet, a list's generichide/elemhide for the page.
+    overlayGuard: settings.blockOverlayAds !== false && !m.disableGeneric,
   };
 }
 
@@ -1796,6 +1802,7 @@ async function handlePopupGet(): Promise<PopupData> {
     youtubeBlockSponsored: settings.youtubeBlockSponsored !== false,
     youtubeBlockShorts: !!settings.youtubeBlockShorts,
     youtubeSponsorBlock: settings.youtubeSponsorBlock !== false,
+    blockOverlayAds: settings.blockOverlayAds !== false,
   };
 }
 
@@ -1883,6 +1890,15 @@ async function handleSetYoutubeOptions(
   // can undo a newer allowlist/pause/list change (last writer wins on DNR/scripts).
   await withSettings((s) => syncRegisteredScripts(s));
   void refreshYoutubeInOpenTabs();
+  return handlePopupGet();
+}
+
+async function handleSetOverlayGuard(enabled: boolean): Promise<PopupData> {
+  await mutateSettings((s) => {
+    s.blockOverlayAds = enabled === true;
+  });
+  // Open pages pick the switch up from cosmetic:get; off also puts back what the guard hid.
+  void refreshCosmeticsInOpenTabs();
   return handlePopupGet();
 }
 

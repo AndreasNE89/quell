@@ -108,6 +108,22 @@ export function normalizeHostname(hostname: string): string {
 }
 
 /**
+ * Best guess at the registrable domain (eTLD+1) without a PSL: the last two labels, or three
+ * under a `co.uk`-style ending, or the platform tenant under a multi-tenant suffix. IPs stay
+ * whole. Good enough to tell "same site" from "someone else's frame"; not a security boundary.
+ */
+export function registrableDomainGuess(hostname: string): string {
+  const host = hostname.trim().toLowerCase().replace(/\.$/, '');
+  if (!host || isIPv4Host(host) || host.includes(':')) return host;
+  const parts = host.split('.').filter(Boolean);
+  if (parts.length <= 2) return parts.join('.');
+  const lastTwo = parts.slice(-2).join('.');
+  let keep = MULTI_TLD_SECONDS.has(parts[parts.length - 2]) ? 3 : 2;
+  if (MULTI_TENANT_SUFFIXES.has(lastTwo)) keep = 3;
+  return parts.slice(-keep).join('.');
+}
+
+/**
  * Hostnames safe for Chrome match patterns and DNR `requestDomains`.
  * Empty / garbage must be rejected so one bad allowlist entry cannot abort
  * `chrome.scripting` registration for cosmetics + YouTube hooks: Chrome rejects the whole

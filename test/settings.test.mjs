@@ -128,6 +128,7 @@ test('should export every portable setting including custom filters and categori
     darkModeSiteOverrides: { 'news.example': 'on' },
     customFilters: 'example.com##.ad',
     sponsorBlockCategories: { sponsor: false, intro: true },
+    blockOverlayAds: false,
     blockedTotal: 99,
     darkModeAutoOff: { 'dark.example': true },
   };
@@ -186,4 +187,20 @@ test('over-long stored filters are cut at a whole line, never mid-rule', () => {
   assert.ok(s.customFilters.length <= 100_000);
   assert.ok(s.customFilters.endsWith('\n'));
   assert.ok(s.customFilters.split('\n').slice(0, -1).every((l) => l === line.trim()), 'a rule was cut in half');
+});
+
+test('the pop-up overlay guard is on by default and survives a backup', () => {
+  assert.equal(mod.defaultSettings().blockOverlayAds, true);
+  assert.equal(mod.mergeSettings({}).blockOverlayAds, true, 'older settings get it on');
+  assert.equal(mod.mergeSettings({ blockOverlayAds: false }).blockOverlayAds, false);
+  assert.equal(mod.mergeSettings({ blockOverlayAds: 'no' }).blockOverlayAds, true);
+  const off = { ...mod.defaultSettings(), blockOverlayAds: false };
+  const doc = mod.buildSettingsExportDocument(off);
+  assert.equal(doc.settings.blockOverlayAds, false);
+  assert.equal(mod.applyImportedSettings(mod.defaultSettings(), doc.settings).blockOverlayAds, false);
+  assert.equal(
+    mod.applyImportedSettings(off, { paused: false }).blockOverlayAds,
+    false,
+    'an older backup without the key keeps the current choice',
+  );
 });

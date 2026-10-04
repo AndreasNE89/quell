@@ -130,6 +130,7 @@ function chromeStub() {
     youtubeBlockSponsored: true,
     youtubeBlockShorts: false,
     youtubeSponsorBlock: true,
+    blockOverlayAds: true,
     ...state.popup,
   };
   const dark = {

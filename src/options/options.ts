@@ -365,6 +365,9 @@ async function loadYoutubeOptions(): Promise<void> {
   sponsored.disabled = data.paused;
   shorts.disabled = data.paused;
   sponsorBlock.disabled = data.paused;
+  const overlay = $<HTMLInputElement>('overlayGuard');
+  overlay.checked = data.blockOverlayAds !== false;
+  overlay.disabled = data.paused;
 }
 
 async function saveYoutubeOptions(changed: HTMLInputElement): Promise<void> {
@@ -377,6 +380,17 @@ async function saveYoutubeOptions(changed: HTMLInputElement): Promise<void> {
   setStatus($('youtubeStatus'), data ? '' : msg('options_setting_not_saved'), !data);
   if (!data) changed.checked = !changed.checked;
 }
+
+// --- Pop-up ad overlays ---------------------------------------------------------
+
+// Loaded with the YouTube switches (loadYoutubeOptions): both read popup:get.
+
+$<HTMLInputElement>('overlayGuard').addEventListener('change', async () => {
+  const input = $<HTMLInputElement>('overlayGuard');
+  const data = await request<PopupData>({ type: 'options:setOverlayGuard', enabled: input.checked });
+  setStatus($('overlayGuardStatus'), data ? '' : msg('options_setting_not_saved'), !data);
+  if (!data) input.checked = !input.checked;
+});
 
 for (const id of ['ytSponsored', 'ytShorts', 'ytSponsorBlock']) {
   const input = $<HTMLInputElement>(id);
