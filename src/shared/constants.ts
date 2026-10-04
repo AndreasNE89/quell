@@ -8,6 +8,15 @@ export const ALLOWLIST_ID_START = 1_000_000;
 export const ALLOWLIST_ID_END = 2_000_000;
 
 /**
+ * Dynamic-rule id bands for strict-mode sites and learned ad domains (src/shared/shady.ts),
+ * below the allowlist so neither sync can touch the other's rules.
+ */
+export const STRICT_ID_START = 100_000;
+export const STRICT_ID_END = 110_000;
+export const LEARNED_ID_START = 110_000;
+export const LEARNED_ID_END = 120_000;
+
+/**
  * Priority for allowlist rules. Must beat every static block/allow priority we emit
  * (compiler caps those at 4000 for `@@ $important`). A large constant leaves headroom.
  */

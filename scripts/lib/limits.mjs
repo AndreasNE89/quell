@@ -64,6 +64,10 @@ export const REDIRECT_PRIORITY_MAX_OFFSET = 499;
 
 // Reserve dynamic-rule ID ranges so runtime subsystems never collide.
 export const DYNAMIC_ID_RANGES = {
+  STRICT_START: 100_000, // strict mode for shady sites (src/shared/shady.ts), one rule per site
+  STRICT_END: 110_000,
+  LEARNED_START: 110_000, // learned ad domains, 100 domains per rule
+  LEARNED_END: 120_000,
   ALLOWLIST_START: 1_000_000, // per-site page allowlisting (allowAllRequests)
   ALLOWLIST_END: 2_000_000, // exclusive upper bound for allowlist GC
   CUSTOM_START: 2_000_000, // user custom network rules

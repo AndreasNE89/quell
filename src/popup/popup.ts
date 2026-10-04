@@ -80,6 +80,14 @@ const el = {
   darkRestoreBtn: $<HTMLButtonElement>('darkRestoreBtn'),
   darkDevUnlockBtn: $<HTMLButtonElement>('darkDevUnlockBtn'),
   darkHint: $('darkHint'),
+  strictNote: $('strictNote'),
+  strictNoteText: $('strictNoteText'),
+  strictOffBtn: $<HTMLButtonElement>('strictOffBtn'),
+  strictOnRow: $('strictOnRow'),
+  strictOnBtn: $<HTMLButtonElement>('strictOnBtn'),
+  missedAd: $('missedAd'),
+  reportMissedAd: $<HTMLButtonElement>('reportMissedAd'),
+  reportMissedAdNote: $('reportMissedAdNote'),
 };
 
 /** `{ok:false}` answers from the worker. `code` is optional until the worker sends one. */
@@ -255,6 +263,7 @@ function render(data: PopupData): void {
   if (pickWhy || !el.pickHint.classList.contains('warn')) note(el.pickHint, pickWhy, false);
   renderShortcut();
   renderRepair(data, site);
+  renderStrict(data, site);
 
   el.statusIcon.classList.toggle('off', !site.filtering);
   document.body.classList.toggle('paused', data.paused);
@@ -299,6 +308,17 @@ function renderRepair(data: PopupData, site: SiteState): void {
   const level = data.siteFix;
   const next = nextSiteFix(level);
   const inherited = inheritedFixHost(data);
+  el.repairHint.classList.remove('warn');
+
+  // Strict mode blocks more than any rung below it, so taking it away is the first step.
+  if (data.strict?.active) {
+    el.repairState.textContent = msg('popup_repair_state_strict');
+    el.repairNext.textContent = msg('popup_repair_next_strict');
+    el.repairHint.textContent = msg('popup_repair_hint_strict');
+    el.repairNext.dataset['level'] = 'strict';
+    el.repairReset.hidden = true;
+    return;
+  }
 
   const state =
     level === 'injection'
@@ -627,7 +647,7 @@ function openRepairPanel(): void {
 /** Keep keyboard focus in the panel when the control that had it was just hidden. */
 function keepFocus(from: HTMLElement): void {
   if (!from.hidden && !from.closest('[hidden]')) return;
-  const next = [el.repairNext, el.repairReset, el.reportBreakage].find(
+  const next = [el.repairNext, el.repairReset, el.strictOnBtn, el.reportBreakage, el.siteToggle].find(
     (b) => !b.hidden && !b.closest('[hidden]') && !b.disabled,
   );
   next?.focus();
@@ -680,6 +700,10 @@ function renderToggleResult(data: SiteToggleData, wantedBlocking: boolean): bool
 
 el.repairNext.addEventListener('click', async () => {
   const step = el.repairNext.dataset['level'];
+  if (step === 'strict') {
+    await setStrict(false, el.repairNext);
+    return;
+  }
   // The bottom rung is the existing allowlist, not another fix level.
   if (step === 'allowlist') {
     if (!current?.hostname) return;
@@ -708,6 +732,47 @@ el.repairReset.addEventListener('click', () => {
   void setSiteFix(null, el.repairReset);
 });
 
+/** The strict-mode notice in the site block, and the switch that turns it on. */
+function renderStrict(data: PopupData, site: SiteState): void {
+  const st = data.strict;
+  const on = site.page === 'web' && !!st?.active;
+  el.strictNote.hidden = !on;
+  if (on) el.strictNoteText.textContent = msg(st!.manual ? 'popup_strict_on_manual' : 'popup_strict_on_notice');
+  // Only where it would take effect: blocking and script patches on, a key the worker can hold.
+  el.strictOnRow.hidden = !(st?.site && !st.active && !st.suppressed && site.filtering && site.switchable);
+  // An ad on a page where blocking is off is not a miss.
+  el.missedAd.hidden = !(site.reportable && site.filtering);
+}
+
+async function setStrict(enabled: boolean, from: HTMLElement): Promise<void> {
+  if (!current?.hostname) return;
+  const data = await request<SiteToggleData>({ type: 'strict:set', hostname: current.hostname, enabled });
+  const failed = (text: string): void => {
+    if (from === el.strictOffBtn) {
+      el.siteToggleLabel.textContent = text;
+      el.siteToggleLabel.classList.add('warn');
+    } else {
+      openRepairPanel();
+      note(el.repairHint, text, true);
+    }
+  };
+  if (!data) {
+    failed(msg('popup_repair_failed'));
+    return;
+  }
+  show(data);
+  keepFocus(from);
+  if (data.applied !== false && !!data.strict?.active === enabled) promptReload();
+  else failed(msg('popup_strict_not_applied'));
+}
+
+el.strictOffBtn.addEventListener('click', () => {
+  void setStrict(false, el.strictOffBtn);
+});
+el.strictOnBtn.addEventListener('click', () => {
+  void setStrict(true, el.strictOnBtn);
+});
+
 /**
  * Hand the composed report to the user's mail client.
  *
@@ -716,30 +781,34 @@ el.repairReset.addEventListener('click', () => {
  * action popup, so any note after `tabs.create` never paints — set feedback first, then open.
  */
 /** Outcome the user can act on. */
-function noteSent(text: string): void {
-  el.reportBreakageNote.textContent = text;
-  el.reportBreakageNote.classList.add('sent');
-  el.reportBreakageNote.classList.remove('failed');
+function noteSent(target: HTMLElement, text: string): void {
+  target.textContent = text;
+  target.classList.add('sent');
+  target.classList.remove('failed');
 }
 
 /** Outcome that left them with nothing — must not wear the success accent. */
-function noteFailed(text: string): void {
-  el.reportBreakageNote.textContent = text;
-  el.reportBreakageNote.classList.add('failed');
-  el.reportBreakageNote.classList.remove('sent');
+function noteFailed(target: HTMLElement, text: string): void {
+  target.textContent = text;
+  target.classList.add('failed');
+  target.classList.remove('sent');
 }
 
-el.reportBreakage.addEventListener('click', async () => {
+/** The breakage report and the missed-ad report: a draft the user sends, never sent from here. */
+async function sendDraft(
+  type: 'report:breakage' | 'report:missedAd',
+  button: HTMLButtonElement,
+  target: HTMLElement,
+): Promise<void> {
   const hostname = current?.hostname;
   if (!hostname) return;
-  el.reportBreakage.disabled = true;
+  button.disabled = true;
+  const ok = (text: string): void => noteSent(target, text);
+  const fail = (text: string): void => noteFailed(target, text);
   try {
-    const report = await request<BreakageReport>({
-      type: 'report:breakage',
-      hostname,
-    });
+    const report = await request<BreakageReport>({ type, hostname });
     if (!report) {
-      noteFailed(msg('popup_breakage_build_failed', [SUPPORT_EMAIL]));
+      fail(msg('popup_breakage_build_failed', [SUPPORT_EMAIL]));
       return;
     }
 
@@ -754,7 +823,7 @@ el.reportBreakage.addEventListener('click', async () => {
     }
 
     // Paint before tabs.create closes this popup. Double-rAF gives the layout a frame.
-    noteSent(
+    ok(
       copied
         ? msg('popup_breakage_copied', [report.to])
         : msg('popup_breakage_opening', [report.to]),
@@ -768,16 +837,23 @@ el.reportBreakage.addEventListener('click', async () => {
       // clipboard the user still has everything they need, so that stays the success accent;
       // without it there is nothing to act on and it is a failure.
       if (copied) {
-        noteSent(msg('popup_breakage_no_app_copied', [report.to]));
+        ok(msg('popup_breakage_no_app_copied', [report.to]));
       } else {
-        noteFailed(msg('popup_breakage_no_app', [hostname, report.to]));
+        fail(msg('popup_breakage_no_app', [hostname, report.to]));
       }
     }
   } catch {
-    noteFailed(msg('popup_breakage_build_failed', [SUPPORT_EMAIL]));
+    fail(msg('popup_breakage_build_failed', [SUPPORT_EMAIL]));
   } finally {
-    el.reportBreakage.disabled = false;
+    button.disabled = false;
   }
+}
+
+el.reportBreakage.addEventListener('click', () => {
+  void sendDraft('report:breakage', el.reportBreakage, el.reportBreakageNote);
+});
+el.reportMissedAd.addEventListener('click', () => {
+  void sendDraft('report:missedAd', el.reportMissedAd, el.reportMissedAdNote);
 });
 
 el.siteToggle.addEventListener('change', async () => {

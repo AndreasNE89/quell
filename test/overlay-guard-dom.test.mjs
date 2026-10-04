@@ -23,7 +23,13 @@ let launchError;
 
 const STUB_WORKER = `
 self.cfg ??= { allowlisted: false, guard: true };
+self.hits = [];
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg.type === 'guard:hit') {
+    self.hits.push({ ...msg, frameId: sender.frameId, url: sender.url });
+    sendResponse(null);
+    return;
+  }
   if (msg.type !== 'cosmetic:get') {
     sendResponse(null);
     return;
@@ -243,6 +249,19 @@ test('a third-party fake-chat ad frame is hidden with its wrapper and backdrop; 
 
     const report = await sw.evaluate(() => self.pageCollect());
     assert.ok(report.hiddenCount >= 2, `hidden slots counted: ${report.hiddenCount}`);
+
+    // The ad frame names itself (self), from its own document: the worker checks that host
+    // against the sender URL before learning it. The page's report of the same frame is not self.
+    const hits = await sw.evaluate(() => self.hits);
+    const own = hits.find((h) => h.self === true);
+    assert.ok(own, JSON.stringify(hits));
+    assert.equal(own.kind, 'overlay');
+    assert.equal(own.offenderHost, 'adnet.test');
+    assert.ok(own.frameId > 0 && new URL(own.url).hostname === 'adnet.test', JSON.stringify(own));
+    assert.ok(
+      hits.some((h) => !h.self && h.frameId === 0 && h.kind === 'overlay'),
+      'the parent page reports the overlay too',
+    );
   } finally {
     await page.close();
   }

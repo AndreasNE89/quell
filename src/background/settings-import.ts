@@ -44,6 +44,8 @@ const BOOLEAN_KEYS = [
   'blockOverlayAds',
   'blockPopups',
   'blockNotificationPrompts',
+  'strictShadyPages',
+  'learnAdDomains',
 ] as const;
 
 /** A dark-mode override key: the host a tab would report, www-folded like resolveDarkModeForHost. */

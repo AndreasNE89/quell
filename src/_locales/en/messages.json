@@ -273,6 +273,45 @@
   "options_import_settings": {
     "message": "Import settings…"
   },
+  "options_learn_ad_domains": {
+    "message": "Learn ad domains automatically"
+  },
+  "options_learn_ad_domains_hint": {
+    "message": "Blocks domains caught serving pop-up ads, after checks against sites you visit. Kept on this device only"
+  },
+  "options_learned_clear": {
+    "message": "Clear all learned domains"
+  },
+  "options_learned_domains_count": {
+    "message": "Learned ad domains ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_learned_domains_title": {
+    "message": "Learned ad domains"
+  },
+  "options_learned_paused_by_setting": {
+    "message": "not blocked while learning is off"
+  },
+  "options_learned_until": {
+    "message": "blocked until $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-11-03"
+      }
+    }
+  },
+  "options_learned_via_overlay": {
+    "message": "Served a pop-up ad overlay"
+  },
+  "options_learned_via_popup": {
+    "message": "Opened pop-ups on several sites"
+  },
   "options_license_buy_hint": {
     "message": "Buy opens ExtensionPay / Stripe ($$2 one-time). Already paid? Restore with the email from your receipt. Ad blocking stays free either way."
   },
@@ -501,6 +540,21 @@
       }
     }
   },
+  "options_shady_load_failed": {
+    "message": "Could not load strict mode sites and learned domains."
+  },
+  "options_shady_not_applied": {
+    "message": "Chrome did not accept that — the entry is still in force."
+  },
+  "options_shady_sites": {
+    "message": "Strict mode and learned domains"
+  },
+  "options_shady_sites_intro": {
+    "message": "What the pop-up guards decided on their own. Both stay on this device and are left out of settings backups."
+  },
+  "options_shady_trimmed": {
+    "message": "Some entries have no rule: Chrome’s limit on dynamic rules is reached (your allowlist comes first)."
+  },
   "options_site_rule_add_failed": {
     "message": "“$HOST$” was not saved. Try again.",
     "placeholders": {
@@ -629,6 +683,30 @@
   },
   "options_stat_unavailable": {
     "message": "n/a"
+  },
+  "options_strict_auto": {
+    "message": "Turned on automatically, until $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-11-03"
+      }
+    }
+  },
+  "options_strict_manual": {
+    "message": "Turned on by you"
+  },
+  "options_strict_paused_by_setting": {
+    "message": "not applied while the setting above is off"
+  },
+  "options_strict_shady": {
+    "message": "Strict mode for shady pages"
+  },
+  "options_strict_shady_hint": {
+    "message": "When a site keeps trying pop-ups and overlays, blocks its third-party frames and scripts for 30 days. You can turn it off per site in the popup"
+  },
+  "options_strict_sites": {
+    "message": "Strict mode sites"
   },
   "options_subtitle": {
     "message": "Ad and tracker blocker · no account, no telemetry"
@@ -940,6 +1018,9 @@
   "popup_repair_hint_injection": {
     "message": "Fixes players and logins that a script patch broke."
   },
+  "popup_repair_hint_strict": {
+    "message": "Brings back embedded videos, comments and logins served from other sites. Ad blocking stays on."
+  },
   "popup_repair_inherited": {
     "message": "This comes from the rule for $HOST$.",
     "placeholders": {
@@ -958,6 +1039,9 @@
   "popup_repair_next_injection": {
     "message": "Also stop running script patches here"
   },
+  "popup_repair_next_strict": {
+    "message": "Turn off strict mode here"
+  },
   "popup_repair_no_effect": {
     "message": "Nothing changed for this site. Try again, or tell the developer below."
   },
@@ -972,6 +1056,9 @@
   },
   "popup_repair_state_injection_youtube": {
     "message": "Element hiding and script patches are off here, and so is YouTube video-ad protection. Other network blocking is still on."
+  },
+  "popup_repair_state_strict": {
+    "message": "Strict mode is on here: third-party frames and scripts are blocked."
   },
   "popup_repair_state_unsupported_host": {
     "message": "Repair steps can't be saved for $HOST$. You can still tell the developer.",
@@ -1002,6 +1089,12 @@
   },
   "popup_report_list_truncated": {
     "message": "list truncated"
+  },
+  "popup_report_missed_ad": {
+    "message": "Saw an ad? Report it"
+  },
+  "popup_report_missed_ad_note": {
+    "message": "Copies a draft when possible and opens your email app if one is available. Includes the site name, your StampStack settings and what the page guards stopped here."
   },
   "popup_report_no_known_trackers": {
     "message": "No known trackers recognized here."
@@ -1169,6 +1262,24 @@
   },
   "popup_still_broken_tell_the_developer": {
     "message": "Still broken? Tell the developer"
+  },
+  "popup_strict_not_applied": {
+    "message": "Chrome did not accept that — strict mode is unchanged"
+  },
+  "popup_strict_on_manual": {
+    "message": "Strict mode on for this site. Third-party frames and scripts are blocked."
+  },
+  "popup_strict_on_notice": {
+    "message": "Strict mode on: this page tried pop-ups or overlays. Third-party frames and scripts are blocked."
+  },
+  "popup_strict_turn_off": {
+    "message": "Turn off for this site"
+  },
+  "popup_strict_turn_on": {
+    "message": "Turn on strict mode here"
+  },
+  "popup_strict_turn_on_hint": {
+    "message": "Blocks third-party frames and scripts on this site, for pages that keep opening pop-ups."
   },
   "popup_summary_paused": {
     "message": "paused"

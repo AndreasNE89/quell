@@ -43,10 +43,14 @@ function sendCtl(ctl: GuardCtl): void {
   }
 }
 
-/** Forward one hit to the worker (rate-limited). */
-export function reportGuardHit(kind: GuardKind, offenderHost?: string): void {
+/**
+ * Forward one hit to the worker (rate-limited). `self`: this frame is the offender, reporting
+ * its own host (an ad frame the overlay guard blanked); the worker checks it against the URL
+ * Chrome gives for the sender and learns from nothing else a page could have written.
+ */
+export function reportGuardHit(kind: GuardKind, offenderHost?: string, self = false): void {
   if (sentCount >= MAX_HITS_PER_PAGE) return;
-  const key = `${kind}|${offenderHost ?? ''}`;
+  const key = `${kind}|${offenderHost ?? ''}|${self ? 1 : 0}`;
   const t = Date.now();
   const last = lastSent.get(key);
   if (last !== undefined && t - last < DEDUPE_MS) return;
@@ -57,6 +61,7 @@ export function reportGuardHit(kind: GuardKind, offenderHost?: string): void {
     kind,
     topHost: frameScope().top,
     ...(offenderHost ? { offenderHost } : {}),
+    ...(self ? { self: true } : {}),
   };
   try {
     void chrome.runtime.sendMessage(msg).catch(() => {});

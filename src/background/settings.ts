@@ -23,6 +23,10 @@ export function defaultSettings(): Settings {
     blockOverlayAds: true,
     blockPopups: true,
     blockNotificationPrompts: true,
+    strictShadyPages: true,
+    learnAdDomains: true,
+    strictSites: {},
+    strictOff: {},
   };
 }
 
@@ -64,6 +68,10 @@ export const PORTABLE_SETTING_KEYS = [
   'blockOverlayAds',
   'blockPopups',
   'blockNotificationPrompts',
+  // The two switches only. The strict-site list and the learned domains say which sites were
+  // visited, so they stay on this device and out of backups.
+  'strictShadyPages',
+  'learnAdDomains',
 ] as const;
 
 export type PortableSettings = Pick<Settings, (typeof PORTABLE_SETTING_KEYS)[number]>;
@@ -84,6 +92,8 @@ export function portableSettings(s: Settings): PortableSettings {
     blockOverlayAds: s.blockOverlayAds !== false,
     blockPopups: s.blockPopups !== false,
     blockNotificationPrompts: s.blockNotificationPrompts !== false,
+    strictShadyPages: s.strictShadyPages !== false,
+    learnAdDomains: s.learnAdDomains !== false,
   };
 }
 
@@ -135,6 +145,8 @@ export function mergeSettings(partial: Partial<Settings>): Settings {
     customFilters: base.customFilters,
     sponsorBlockCategories: { ...base.sponsorBlockCategories },
     allowlist: [...base.allowlist],
+    strictSites: { ...base.strictSites },
+    strictOff: { ...base.strictOff },
   };
 
   if (typeof partial.paused === 'boolean') next.paused = partial.paused;
@@ -152,6 +164,19 @@ export function mergeSettings(partial: Partial<Settings>): Settings {
   if (typeof partial.blockPopups === 'boolean') next.blockPopups = partial.blockPopups;
   if (typeof partial.blockNotificationPrompts === 'boolean') {
     next.blockNotificationPrompts = partial.blockNotificationPrompts;
+  }
+  if (typeof partial.strictShadyPages === 'boolean') next.strictShadyPages = partial.strictShadyPages;
+  if (typeof partial.learnAdDomains === 'boolean') next.learnAdDomains = partial.learnAdDomains;
+  if (partial.strictSites && typeof partial.strictSites === 'object') {
+    for (const [site, v] of Object.entries(partial.strictSites)) {
+      if (!site || !v || typeof v !== 'object' || typeof v.at !== 'number') continue;
+      next.strictSites[site] = { at: v.at, ...(v.manual === true ? { manual: true } : {}) };
+    }
+  }
+  if (partial.strictOff && typeof partial.strictOff === 'object') {
+    for (const [site, at] of Object.entries(partial.strictOff)) {
+      if (site && typeof at === 'number') next.strictOff[site] = at;
+    }
   }
   if (typeof partial.darkModeEnabled === 'boolean') next.darkModeEnabled = partial.darkModeEnabled;
   // Element types are validated, not just the container: these settings can now arrive from a

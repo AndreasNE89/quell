@@ -73,6 +73,17 @@ const STATES = {
     popup: { hostname: '[::1]', paused: false, allowlisted: false, siteFix: null },
     dark: { paid: false, enabled: false, apply: false, restricted: false },
   },
+  strict: {
+    label: 'strict mode switched on for a shady site (notice, undo, ladder first step)',
+    popup: {
+      hostname: 'shady.example',
+      paused: false,
+      allowlisted: false,
+      siteFix: null,
+      strict: { site: 'shady.example', active: true, manual: false, suppressed: null },
+    },
+    dark: { paid: false, enabled: false, apply: false, restricted: false },
+  },
   'stale-lists': {
     label: 'filter lists well past a refresh — see Options (--page=options)',
     popup: { hostname: 'news.example', paused: false, allowlisted: false, siteFix: null },
@@ -219,6 +230,19 @@ function chromeStub() {
       subject: 'StampStack breakage: preview',
       body: '(preview)',
       mailto: 'mailto:support@example.com?subject=preview',
+    },
+    'shady:list': {
+      strictShadyPages: true,
+      learnAdDomains: true,
+      strict: [
+        { site: 'shady.example', at: Date.now(), manual: false, expiresAt: Date.now() + 30 * 86_400_000 },
+        { site: 'popups.example', at: Date.now(), manual: true, expiresAt: null },
+      ],
+      learned: [
+        { domain: 'kcyjhawac.example', first: Date.now(), last: Date.now(), count: 3, via: 'overlay', expiresAt: Date.now() + 30 * 86_400_000 },
+      ],
+      learnedMax: 300,
+      trimmed: false,
     },
     'customfilters:get': { text: '! my rules\nnews.example##.sponsored-widget\n', count: 1, errors: [] },
     'sponsorblock:getCategories': sponsor,

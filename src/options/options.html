@@ -187,6 +187,30 @@
               <span class="slider"></span>
             </label>
           </div>
+          <div class="list-item">
+            <div class="list-info">
+              <div class="list-title" data-i18n="options_strict_shady">Strict mode for shady pages</div>
+              <div class="list-meta" data-i18n="options_strict_shady_hint">
+                When a site keeps trying pop-ups and overlays, blocks its third-party frames and scripts for 30 days. You can turn it off per site in the popup
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="strictShadyGuard" aria-label="Strict mode for shady pages" data-i18n-attr="aria-label:options_strict_shady" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="list-item">
+            <div class="list-info">
+              <div class="list-title" data-i18n="options_learn_ad_domains">Learn ad domains automatically</div>
+              <div class="list-meta" data-i18n="options_learn_ad_domains_hint">
+                Blocks domains caught serving pop-up ads, after checks against sites you visit. Kept on this device only
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="learnAdDomains" aria-label="Learn ad domains automatically" data-i18n-attr="aria-label:options_learn_ad_domains" />
+              <span class="slider"></span>
+            </label>
+          </div>
         </div>
         <p class="hint" id="overlayGuardStatus" role="status"></p>
         <div id="lists" class="lists" data-i18n="options_loading">Loading…</div>
@@ -219,6 +243,22 @@
           <button type="submit" class="btn btn-secondary" data-i18n="options_add">Add</button>
         </form>
         <p class="filter-error" id="siteRuleError" role="alert"></p>
+      </section>
+
+      <section>
+        <h2 data-i18n="options_shady_sites">Strict mode and learned domains</h2>
+        <p class="hint" data-i18n="options_shady_sites_intro">
+          What the pop-up guards decided on their own. Both stay on this device and are left out
+          of settings backups.
+        </p>
+        <h3 class="subhead" data-i18n="options_strict_sites">Strict mode sites</h3>
+        <div id="strictSites" class="lists" data-i18n="options_loading">Loading…</div>
+        <h3 class="subhead" id="learnedTitle" data-i18n="options_learned_domains_title">Learned ad domains</h3>
+        <div id="learnedDomains" class="lists" data-i18n="options_loading">Loading…</div>
+        <div class="backup-row">
+          <button type="button" class="btn btn-secondary" id="learnedClear" data-i18n="options_learned_clear">Clear all learned domains</button>
+          <span class="hint" id="shadyStatus" role="status"></span>
+        </div>
       </section>
 
       <section>

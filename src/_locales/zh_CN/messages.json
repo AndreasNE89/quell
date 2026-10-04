@@ -273,6 +273,45 @@
   "options_import_settings": {
     "message": "导入设置…"
   },
+  "options_learn_ad_domains": {
+    "message": "自动学习广告域名"
+  },
+  "options_learn_ad_domains_hint": {
+    "message": "在核对你访问的网站后，拦截被发现投放弹出广告的域名。仅保存在此设备上"
+  },
+  "options_learned_clear": {
+    "message": "清除所有学习到的域名"
+  },
+  "options_learned_domains_count": {
+    "message": "学习到的广告域名（$COUNT$）",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_learned_domains_title": {
+    "message": "学习到的广告域名"
+  },
+  "options_learned_paused_by_setting": {
+    "message": "学习关闭时不拦截"
+  },
+  "options_learned_until": {
+    "message": "拦截至 $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-11-03"
+      }
+    }
+  },
+  "options_learned_via_overlay": {
+    "message": "投放了弹出广告覆盖层"
+  },
+  "options_learned_via_popup": {
+    "message": "在多个网站上打开弹出窗口"
+  },
   "options_license_buy_hint": {
     "message": "购买会打开 ExtensionPay / Stripe（一次性 $$2）。已经付过款？用收据里的邮箱恢复。无论如何，广告拦截始终免费。"
   },
@@ -501,6 +540,21 @@
       }
     }
   },
+  "options_shady_load_failed": {
+    "message": "无法加载严格模式网站和学习到的域名。"
+  },
+  "options_shady_not_applied": {
+    "message": "Chrome 未接受此更改 — 该条目仍然生效。"
+  },
+  "options_shady_sites": {
+    "message": "严格模式与学习到的域名"
+  },
+  "options_shady_sites_intro": {
+    "message": "弹出防护自行做出的决定。两者都只保存在此设备上，不包含在设置备份中。"
+  },
+  "options_shady_trimmed": {
+    "message": "部分条目没有规则：已达到 Chrome 的动态规则上限（你的允许列表优先）。"
+  },
   "options_site_rule_add_failed": {
     "message": "“$HOST$”未保存。请重试。",
     "placeholders": {
@@ -629,6 +683,30 @@
   },
   "options_stat_unavailable": {
     "message": "无数据"
+  },
+  "options_strict_auto": {
+    "message": "自动开启，有效至 $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-11-03"
+      }
+    }
+  },
+  "options_strict_manual": {
+    "message": "由你开启"
+  },
+  "options_strict_paused_by_setting": {
+    "message": "上方设置关闭时不生效"
+  },
+  "options_strict_shady": {
+    "message": "可疑页面严格模式"
+  },
+  "options_strict_shady_hint": {
+    "message": "当网站不断尝试弹出窗口和覆盖层时，拦截其第三方框架和脚本 30 天。可在弹出面板中按网站关闭"
+  },
+  "options_strict_sites": {
+    "message": "严格模式网站"
   },
   "options_subtitle": {
     "message": "广告与跟踪器拦截器 · 无需账号，无遥测"
@@ -940,6 +1018,9 @@
   "popup_repair_hint_injection": {
     "message": "修复被脚本补丁弄坏的播放器和登录。"
   },
+  "popup_repair_hint_strict": {
+    "message": "恢复来自其他网站的嵌入视频、评论和登录。广告拦截保持开启。"
+  },
   "popup_repair_inherited": {
     "message": "此设置来自 $HOST$ 的规则。",
     "placeholders": {
@@ -958,6 +1039,9 @@
   "popup_repair_next_injection": {
     "message": "同时停止在此运行脚本补丁"
   },
+  "popup_repair_next_strict": {
+    "message": "在此关闭严格模式"
+  },
   "popup_repair_no_effect": {
     "message": "此站点没有任何变化。请重试，或在下方告诉开发者。"
   },
@@ -972,6 +1056,9 @@
   },
   "popup_repair_state_injection_youtube": {
     "message": "此处元素隐藏和脚本补丁已关闭，YouTube 视频广告防护也随之关闭。其他网络拦截仍在生效。"
+  },
+  "popup_repair_state_strict": {
+    "message": "此处已开启严格模式：第三方框架和脚本已被拦截。"
   },
   "popup_repair_state_unsupported_host": {
     "message": "无法为 $HOST$ 保存修复步骤。你仍然可以告诉开发者。",
@@ -1002,6 +1089,12 @@
   },
   "popup_report_list_truncated": {
     "message": "列表已截断"
+  },
+  "popup_report_missed_ad": {
+    "message": "看到广告了？报告它"
+  },
+  "popup_report_missed_ad_note": {
+    "message": "尽可能复制草稿，并在有邮件应用时将其打开。包含网站名称、你的 StampStack 设置以及页面防护在此拦下的内容。"
   },
   "popup_report_no_known_trackers": {
     "message": "此处未识别出已知跟踪器。"
@@ -1169,6 +1262,24 @@
   },
   "popup_still_broken_tell_the_developer": {
     "message": "仍然有问题？告诉开发者"
+  },
+  "popup_strict_not_applied": {
+    "message": "Chrome 未接受此更改 — 严格模式未变"
+  },
+  "popup_strict_on_manual": {
+    "message": "此网站已开启严格模式。第三方框架和脚本已被拦截。"
+  },
+  "popup_strict_on_notice": {
+    "message": "严格模式已开启：此页面试图弹出窗口或覆盖层。第三方框架和脚本已被拦截。"
+  },
+  "popup_strict_turn_off": {
+    "message": "对此网站关闭"
+  },
+  "popup_strict_turn_on": {
+    "message": "在此开启严格模式"
+  },
+  "popup_strict_turn_on_hint": {
+    "message": "拦截此网站上的第三方框架和脚本，适用于不断弹出窗口的页面。"
   },
   "popup_summary_paused": {
     "message": "已暂停"

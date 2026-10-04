@@ -23,6 +23,19 @@ Written for users, not for the commit log. Internal refactors and test-only work
   allowed keep working. Setting: "Block notification spam prompts".
 - Both are on by default and stop on a site where you chose "Also stop running script patches
   here" in the popup. A breakage report now says which of these guards were on.
+- **Strict mode for shady pages.** When one page keeps trying pop-ups, click traps or ad
+  overlays, StampStack switches its site to strict mode for 30 days: frames and scripts from
+  other sites are blocked there, except common libraries, captchas, payment and video players.
+  The popup says so, and "Turn off for this site" undoes it (and keeps it off). It is also the
+  first step under "Site broken?", and you can turn it on by hand for any site. Settings lists
+  the sites and has a switch, "Strict mode for shady pages".
+- **StampStack learns ad domains.** A domain that served a pop-up ad overlay, or that pop-ups
+  led to on three different sites, is blocked for 30 days, never as a page you open. Sites you
+  visit, sites you switched off and large platforms are never learned. Settings lists them with
+  Remove and Clear all, and a switch, "Learn ad domains automatically". Both lists stay on your
+  device and are not part of settings backups.
+- **"Saw an ad? Report it"** in the popup drafts an email like the breakage report, with what
+  the page guards stopped on that page. Nothing is sent unless you send it.
 - **More malware and phishing sites are blocked, the way uBlock Origin ships them.** The
   Malicious URL Blocklist (about 9,600 addresses from URLhaus) is now on by default and blocks
   those sites even when you open one directly. The Phishing URL Blocklist (about 66,000

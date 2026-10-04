@@ -164,6 +164,10 @@ function scanFrame(thirdParty: boolean): boolean {
   if (!scoreFrame(measureFrame(Array.from(all), thirdParty)).block) return false;
   frameDone = true;
   hideEl(document.documentElement);
+  // The frame names itself: its own host is what the learned blocklist may take (the worker
+  // checks it against the sender's URL). The parent's report counts the overlay.
+  const own = location.hostname.toLowerCase();
+  if (own) reportGuardHit('overlay', own, true);
   try {
     if (window.parent !== window) window.parent.postMessage({ tag: OVERLAY_MESSAGE_TAG, v: 1 }, '*');
   } catch {

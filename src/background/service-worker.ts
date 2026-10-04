@@ -37,6 +37,7 @@ import type {
   CustomFiltersData,
   SponsorCategoriesData,
   ListRow,
+  ShadyData,
 } from '../shared/types.js';
 import { lookupSponsorSegments } from './sponsorblock-api.js';
 import {
@@ -55,6 +56,10 @@ import {
   YOUTUBE_SCRIPTLETS_SCRIPT_ID,
   YOUTUBE_FRAME_SCRIPTLETS_SCRIPT_ID,
   PAGE_GUARD_SCRIPT_ID,
+  STRICT_ID_START,
+  STRICT_ID_END,
+  LEARNED_ID_START,
+  LEARNED_ID_END,
   DARK_MODE_SCRIPT_ID,
   DARK_MODE_FORCE_ON_SCRIPT_ID,
   DARK_MODE_CSS_PATH,
@@ -92,6 +97,33 @@ import {
   type GuardHitCounts,
 } from '../shared/page-guard.js';
 import {
+  LEARN_MAX_DOMAINS,
+  LEARN_TTL_MS,
+  STRICT_REFRESH_MS,
+  STRICT_TTL_MS,
+  activeLearnedDomains,
+  canAutoStrict,
+  dynamicBudget,
+  emptyLearnStore,
+  learnCandidate,
+  learnIgnored,
+  learnedRules,
+  parseLearnStore,
+  prunedLearnStore,
+  prunedStrictOff,
+  shouldTriggerStrict,
+  strictEntryFor,
+  strictEntryLive,
+  strictRules,
+  strictSiteKey,
+  strictStateFor,
+  withLearnedDomain,
+  withPopupEvidence,
+  withStrictSite,
+  withoutLearned,
+  type LearnStore,
+} from '../shared/shady.js';
+import {
   customCosmeticsFor,
   parseCustomFilters,
   appendFilterLine,
@@ -123,6 +155,7 @@ import {
 import { localeDefaultLists } from '../shared/locale-lists.js';
 import {
   buildBreakageReport,
+  buildMissedAdReport,
   browserLabel,
   type BreakageReport,
 } from '../shared/breakage-report.js';
@@ -153,6 +186,7 @@ import {
   normalizeHostname,
   isValidMatchPatternHost,
   exactHostMatchPatterns,
+  registrableDomainGuess,
 } from '../shared/hostname.js';
 
 import scriptletShardJson from '../generated/scriptlet-shards.json';
@@ -496,6 +530,101 @@ async function syncAllowlist(settings: Settings): Promise<void> {
   // must say so (handleToggleSite). A long profile path on Windows (MAX_PATH under
   // `DNR Extension Rules/`) is one way to get "Internal error while updating dynamic rules."
   await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds, addRules });
+}
+
+// ---------------------------------------------------------------------------
+// Strict mode and learned ad domains (dynamic rules; decisions in src/shared/shady.ts)
+// ---------------------------------------------------------------------------
+
+/** Learned domains and the evidence towards them. Local only, never in a backup. */
+const LEARN_KEY = 'stampstack.learned';
+
+async function loadLearn(): Promise<LearnStore> {
+  try {
+    return parseLearnStore((await chrome.storage.local.get(LEARN_KEY))?.[LEARN_KEY]);
+  } catch {
+    return emptyLearnStore();
+  }
+}
+
+async function saveLearn(store: LearnStore): Promise<void> {
+  await chrome.storage.local.set({ [LEARN_KEY]: store });
+}
+
+/** The last sync had to leave strict sites or learned domains out to stay within budget. */
+let shadyTrimmed = false;
+
+const inShadyBand = (id: number): boolean =>
+  (id >= STRICT_ID_START && id < STRICT_ID_END) || (id >= LEARNED_ID_START && id < LEARNED_ID_END);
+
+/** What a rule does, independent of how Chrome hands it back (key order, absent defaults). */
+function shadyRuleKey(r: chrome.declarativeNetRequest.Rule): string {
+  const c = r.condition;
+  const list = (v: readonly string[] | undefined): string => [...(v ?? [])].sort().join('|');
+  return [
+    r.id,
+    r.priority ?? 1,
+    r.action.type,
+    c.domainType ?? '',
+    list(c.initiatorDomains),
+    list(c.excludedInitiatorDomains),
+    list(c.requestDomains),
+    list(c.excludedRequestDomains),
+    list(c.resourceTypes),
+  ].join(':');
+}
+
+/**
+ * Bring the strict-mode and learned-domain bands in line with `settings` and the learned store.
+ * Nothing while paused. Within DYNAMIC_RULE_BUDGET next to the allowlist, which always keeps its
+ * rules: strict sites come before learned domains, most recent first.
+ *
+ * Rejects like syncAllowlist: Chrome applies an update whole or not at all, so a caller that
+ * just switched strict mode for a site must say the switch did not take.
+ */
+async function syncShadyRules(settings: Settings, learn?: LearnStore): Promise<void> {
+  const now = Date.now();
+  const store = learn ?? (await loadLearn());
+  const allowlistRules = [...new Set(settings.allowlist.map(siteRuleKey).filter(Boolean))].flatMap(
+    siteRuleDnrConditions,
+  ).length;
+  const strict = strictRules(settings, now, STRICT_ID_START);
+  const learned =
+    settings.paused || settings.learnAdDomains === false ? [] : activeLearnedDomains(store, now);
+  const fit = dynamicBudget(allowlistRules, strict.length, learned.length);
+  const trimmed = fit.strict < strict.length || fit.learned < learned.length;
+  if (trimmed && !shadyTrimmed) {
+    console.warn(
+      `[StampStack] dynamic rule budget: ${strict.length - fit.strict} strict sites and ` +
+        `${learned.length - fit.learned} learned domains left without a rule`,
+    );
+  }
+  shadyTrimmed = trimmed;
+  const addRules = [
+    ...strict.slice(0, fit.strict),
+    ...learnedRules(learned.slice(0, fit.learned), LEARNED_ID_START),
+  ];
+  const live = (await chrome.declarativeNetRequest.getDynamicRules()).filter((r) => inShadyBand(r.id));
+  const key = (rules: chrome.declarativeNetRequest.Rule[]): string => rules.map(shadyRuleKey).sort().join('\n');
+  // Every wake runs this: unchanged rules are not rewritten.
+  if (key(live) === key(addRules)) return;
+  await chrome.declarativeNetRequest.updateDynamicRules({
+    removeRuleIds: live.map((r) => r.id),
+    addRules,
+  });
+}
+
+/**
+ * What a site switch (the allowlist, a repair step) changes besides the allowlist rules: the
+ * registered scripts' excludes, and strict mode, which stands down where script patches are off.
+ */
+async function syncSiteSwitches(s: Settings): Promise<void> {
+  await Promise.all([
+    syncRegisteredScripts(s),
+    syncShadyRules(s).catch((e) =>
+      console.error('[StampStack] updateDynamicRules (strict mode / learned domains) failed', e),
+    ),
+  ]);
 }
 
 /**
@@ -920,6 +1049,9 @@ async function applyAll(settings: Settings, license?: LicenseState): Promise<voi
     // A resync has no one to tell; the next wake tries again.
     syncAllowlist(settings).catch((e) =>
       console.error('[StampStack] updateDynamicRules (allowlist) failed', e),
+    ),
+    syncShadyRules(settings).catch((e) =>
+      console.error('[StampStack] updateDynamicRules (strict mode / learned domains) failed', e),
     ),
     syncRegisteredScripts(settings),
     syncDarkModeScripts(settings, lic),
@@ -1421,6 +1553,27 @@ async function handleMessage(
     case 'guard:hit':
       return handleGuardHit(msg, sender);
 
+    case 'strict:set':
+      return handleStrictSet(msg.hostname, msg.enabled);
+
+    case 'options:setStrictShady':
+      return handleSetStrictShady(msg.enabled);
+
+    case 'options:setLearnAdDomains':
+      return handleSetLearnAdDomains(msg.enabled);
+
+    case 'shady:list':
+      return handleShadyList();
+
+    case 'strict:remove':
+      return handleStrictRemove(msg.site);
+
+    case 'learned:remove':
+      return handleLearnedRemove(msg.domain);
+
+    case 'report:missedAd':
+      return handleMissedAdReport(msg.hostname);
+
     case 'sponsorblock:getCategories':
       return handleSponsorCategoriesGet();
 
@@ -1515,6 +1668,7 @@ async function handleCosmetic(
   const site = policyHost(hostname, sender, msg.topHost);
   const ids = enabledListIds(settings);
   const top = isTopDocument(sender, msg);
+  if (top) void notePageStart(sender, hostname).catch(() => {});
   // The document may hold sheets an earlier worker inserted (syncDocumentSheet).
   const refetch = msg.refetch === true;
   // A breakage fix suppresses element hiding while leaving network blocking in place. The
@@ -1855,6 +2009,9 @@ async function handlePopupGet(): Promise<PopupData> {
     blockPopups: settings.blockPopups !== false,
     blockNotificationPrompts: settings.blockNotificationPrompts !== false,
     guardHits: await guardHitsForTab(tab?.id, hostname),
+    strictShadyPages: settings.strictShadyPages !== false,
+    learnAdDomains: settings.learnAdDomains !== false,
+    strict: strictStateFor(hostname, settings, Date.now()),
   };
 }
 
@@ -1907,6 +2064,39 @@ async function handleBreakageReport(hostname: string): Promise<BreakageReport> {
           sponsorBlock: settings.youtubeSponsorBlock !== false,
         }
       : null,
+    browser: browserLabel(typeof navigator === 'undefined' ? null : navigator.userAgent),
+    now: Date.now(),
+  });
+}
+
+/**
+ * Compose a missed-ad report, like handleBreakageReport: our own state, the host, and what the
+ * guards caught on the active tab's page (counts and the hosts they stopped). Nothing is sent.
+ */
+async function handleMissedAdReport(hostname: string): Promise<BreakageReport> {
+  const settings = await loadSettings();
+  const host = normalizeHostname(String(hostname ?? ''));
+  if (!isValidMatchPatternHost(host)) throw new Error('invalid hostname for missed-ad report');
+  const { rows, degraded } = await buildListRows(settings);
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const tabHost = hostOf(tab?.url);
+  const caught =
+    tab?.id != null && tabHost && normalizeHostname(tabHost) === host
+      ? await guardEntryForTab(tab.id, tabHost)
+      : null;
+  const learned = activeLearnedDomains(await loadLearn(), Date.now()).length;
+  return buildMissedAdReport({
+    hostname: host,
+    version: chrome.runtime.getManifest().version,
+    listsGeneratedAt: META.generatedAt,
+    activeRuleCount: rows.filter((l) => l.active).reduce((n, l) => n + l.ruleCount, 0),
+    degraded,
+    enabledLists: rows.filter((l) => l.active).map((l) => l.id),
+    refusedLists: rows.filter((l) => l.refused).map((l) => l.id),
+    guards: guardStateFor(host, settings),
+    guardHits: caught?.counts ?? null,
+    offenders: caught?.offenders ?? [],
+    learnedDomains: learned,
     browser: browserLabel(typeof navigator === 'undefined' ? null : navigator.userAgent),
     now: Date.now(),
   });
@@ -1968,13 +2158,151 @@ async function handleSetOverlayGuard(enabled: boolean): Promise<PopupData> {
   return handlePopupGet();
 }
 
+/** `sites` without every entry covering `host` (a parent's too: that is what applies here). */
+function withoutStrictCovering(
+  sites: Settings['strictSites'] | undefined,
+  host: string,
+): Settings['strictSites'] {
+  const out = { ...(sites ?? {}) };
+  for (const key of Object.keys(out)) {
+    if (host === key || host.endsWith(`.${key}`)) delete out[key];
+  }
+  return out;
+}
+
+/**
+ * Popup: strict mode on or off for the active page's site. Chrome first, storage second, as
+ * handleToggleSite: a refused rule change stores nothing and answers `applied: false`. Off is
+ * remembered (strictOff), so the trigger leaves the site alone for STRICT_OFF_TTL_MS.
+ */
+async function handleStrictSet(hostname: string, enabled: boolean): Promise<SiteToggleData> {
+  const host = normalizeHostname(String(hostname ?? ''));
+  const site = strictSiteKey(host);
+  if (!site || typeof enabled !== 'boolean') return { ...(await handlePopupGet()), applied: false };
+  const applied = await withSettings(async (s) => {
+    const now = Date.now();
+    const next: Settings = { ...s };
+    if (enabled) {
+      next.strictSites = withStrictSite(s.strictSites, site, now, true);
+      next.strictOff = prunedStrictOff(s.strictOff, now);
+      for (const key of Object.keys(next.strictOff)) {
+        if (site === key || site.endsWith(`.${key}`) || key.endsWith(`.${site}`)) delete next.strictOff[key];
+      }
+    } else {
+      next.strictSites = withoutStrictCovering(s.strictSites, host);
+      next.strictOff = { ...prunedStrictOff(s.strictOff, now), [site]: now };
+    }
+    return applyStrictChange(s, next);
+  });
+  return { ...(await handlePopupGet()), applied };
+}
+
+/** Write `next`'s strict fields if Chrome took the rules; inside settingsChain. */
+async function applyStrictChange(s: Settings, next: Settings): Promise<boolean> {
+  try {
+    await syncShadyRules(next);
+  } catch (e) {
+    console.error('[StampStack] updateDynamicRules (strict mode) failed; the switch did not apply', e);
+    return false;
+  }
+  s.strictSites = next.strictSites;
+  s.strictOff = next.strictOff;
+  await saveSettings(s);
+  return true;
+}
+
+async function handleSetStrictShady(enabled: boolean): Promise<PopupData> {
+  if (typeof enabled === 'boolean') {
+    await mutateSettings((s) => {
+      s.strictShadyPages = enabled;
+    });
+    await withSettings((s) => syncShadyRules(s)).catch((e) =>
+      console.error('[StampStack] updateDynamicRules (strict mode) failed', e),
+    );
+  }
+  return handlePopupGet();
+}
+
+async function handleSetLearnAdDomains(enabled: boolean): Promise<PopupData> {
+  if (typeof enabled === 'boolean') {
+    await mutateSettings((s) => {
+      s.learnAdDomains = enabled;
+    });
+    await withSettings((s) => syncShadyRules(s)).catch((e) =>
+      console.error('[StampStack] updateDynamicRules (learned domains) failed', e),
+    );
+  }
+  return handlePopupGet();
+}
+
+async function handleShadyList(): Promise<ShadyData> {
+  const settings = await loadSettings();
+  const now = Date.now();
+  const store = prunedLearnStore(await loadLearn(), now);
+  const autoOn = settings.strictShadyPages !== false;
+  return {
+    strictShadyPages: autoOn,
+    learnAdDomains: settings.learnAdDomains !== false,
+    strict: Object.entries(settings.strictSites ?? {})
+      .filter(([, e]) => strictEntryLive(e, now, true))
+      .map(([site, e]) => ({
+        site,
+        at: e.at,
+        manual: !!e.manual,
+        expiresAt: e.manual ? null : e.at + STRICT_TTL_MS,
+      }))
+      .sort((a, b) => a.site.localeCompare(b.site)),
+    learned: Object.entries(store.domains)
+      .map(([domain, d]) => ({ domain, ...d, expiresAt: d.last + LEARN_TTL_MS }))
+      .sort((a, b) => a.domain.localeCompare(b.domain)),
+    learnedMax: LEARN_MAX_DOMAINS,
+    trimmed: shadyTrimmed,
+  };
+}
+
+/** Options "Remove" on a strict row: that entry only, remembered as switched off. */
+async function handleStrictRemove(site: string): Promise<ShadyData & { applied: boolean }> {
+  const key = String(site ?? '');
+  const applied = await withSettings(async (s) => {
+    if (!key || !(key in (s.strictSites ?? {}))) return true;
+    const now = Date.now();
+    const strictSites = { ...s.strictSites };
+    delete strictSites[key];
+    return applyStrictChange(s, {
+      ...s,
+      strictSites,
+      strictOff: { ...prunedStrictOff(s.strictOff, now), [key]: now },
+    });
+  });
+  return { ...(await handleShadyList()), applied };
+}
+
+/** Options: forget one learned domain (not relearned for a while), or all of them. */
+async function handleLearnedRemove(domain: string | null): Promise<ShadyData & { applied: boolean }> {
+  const target = domain === null ? null : String(domain ?? '');
+  const applied = await withSettings(async (s) => {
+    if (target === '') return true;
+    const store = withoutLearned(await loadLearn(), target, Date.now());
+    try {
+      await syncShadyRules(s, store);
+    } catch (e) {
+      console.error('[StampStack] updateDynamicRules (learned domains) failed; nothing removed', e);
+      return false;
+    }
+    await saveLearn(store);
+    return true;
+  });
+  return { ...(await handleShadyList()), applied };
+}
+
 // ---------------------------------------------------------------------------
 // Behaviour guard hits (guard:hit)
 // ---------------------------------------------------------------------------
-// Per tab, for the page on screen: groundwork for a shady-page mode and a self-learning
-// blocklist. Kept in memory and mirrored to storage.session so a worker that sleeps between
-// hits does not forget them; nothing is persisted past the browser session. Hits come from
-// content scripts, so from pages: they are counts and hostnames to weigh, never instructions.
+// Per tab, for the page on screen. They drive strict mode (a page that trips the guards
+// repeatedly) and the learned blocklist. Kept in memory and mirrored to storage.session so a
+// worker that sleeps between hits does not forget them; nothing is persisted past the browser
+// session. Hits come from content scripts, so from pages: they are counts and hostnames to
+// weigh, never instructions.
 
 interface TabGuardHits {
   /** Top page the counts belong to; a hit for another host starts over. */
@@ -1982,6 +2310,10 @@ interface TabGuardHits {
   counts: GuardHitCounts;
   /** Hosts the guards blocked, most recent last (bounded). */
   offenders: string[];
+  /** The top document they belong to, when known: a new document (a reload too) starts over. */
+  doc?: string;
+  /** Strict mode was already considered for this page. */
+  judged?: boolean;
 }
 
 const GUARD_HITS_KEY = 'stampstack.guardHits';
@@ -2008,6 +2340,8 @@ function loadGuardHits(): Promise<Map<number, TabGuardHits>> {
           host: v.host,
           counts: { ...emptyGuardHitCounts(), ...v.counts },
           offenders: Array.isArray(v.offenders) ? v.offenders.slice(-GUARD_OFFENDERS_MAX) : [],
+          ...(typeof v.doc === 'string' ? { doc: v.doc } : {}),
+          ...(v.judged ? { judged: true } : {}),
         });
       }
       return map;
@@ -2053,28 +2387,195 @@ async function handleGuardHit(
   else if (++rate.n > GUARD_RATE_MAX) return null;
   const host = guardHitTopHost(sender, msg.topHost);
   if (!host) return null;
+  noteTopSite(host);
+
+  // An ad frame's own report that it blanked itself (overlay-guard.ts scanFrame). Its host is
+  // the one Chrome says sent the message, not anything the page wrote; the parent page reports
+  // the same overlay separately, so this one is not counted again.
+  if (msg.self === true) {
+    const frameHost = sender.frameId ? normalizeHostname(hostOf(sender.url)) : '';
+    if (hit.kind === 'overlay' && frameHost && normalizeHostname(hit.offenderHost ?? '') === frameHost) {
+      void learnFromHit('overlay', frameHost, host).catch((e) =>
+        console.error('[StampStack] learning from an overlay failed', e),
+      );
+    }
+    return null;
+  }
 
   const map = await loadGuardHits();
   let entry = map.get(tabId);
-  if (!entry || entry.host !== host) {
-    entry = { host, counts: emptyGuardHitCounts(), offenders: [] };
+  const doc = sender.frameId === 0 ? sender.documentId : undefined;
+  if (!entry || entry.host !== host || (doc && entry.doc && entry.doc !== doc)) {
+    entry = { host, counts: emptyGuardHitCounts(), offenders: [], ...(doc ? { doc } : {}) };
     map.set(tabId, entry);
     if (map.size > GUARD_HITS_TABS_MAX) map.delete(map.keys().next().value as number);
+  } else if (doc && !entry.doc) {
+    entry.doc = doc;
   }
   entry.counts[hit.kind] = Math.min(GUARD_HIT_CAP, entry.counts[hit.kind] + 1);
   const offender = hit.offenderHost;
   if (offender && offender !== host) {
     entry.offenders = [...entry.offenders.filter((h) => h !== offender), offender].slice(-GUARD_OFFENDERS_MAX);
   }
+  const judge = !entry.judged && shouldTriggerStrict(entry.counts);
+  if (judge) entry.judged = true;
   scheduleGuardHitsFlush(map);
+
+  if (judge) {
+    void triggerStrict(host).catch((e) => console.error('[StampStack] strict mode trigger failed', e));
+  }
+  // Pop-ups and click traps name where they lead, which the page chose: only the same
+  // destination turning up on several unrelated sites counts (withPopupEvidence).
+  if ((hit.kind === 'popup' || hit.kind === 'clickjack') && offender && offender !== host) {
+    void learnFromHit('popup', offender, host).catch((e) =>
+      console.error('[StampStack] learning from a pop-up failed', e),
+    );
+  }
   return null;
+}
+
+/**
+ * A new top document in the sender's tab (cosmetic:get from frame 0): the counts that decide
+ * strict mode are per page, so a reload or a navigation within the site starts them over.
+ */
+async function notePageStart(sender: chrome.runtime.MessageSender, hostname: string): Promise<void> {
+  const tabId = sender.tab?.id;
+  if (tabId == null || sender.frameId !== 0 || sender.documentLifecycle === 'prerender') return;
+  const host = normalizeHostname(hostname);
+  if (host) noteTopSite(host);
+  const doc = sender.documentId;
+  if (!doc || !host) return;
+  const map = await loadGuardHits();
+  const entry = map.get(tabId);
+  // No entry, nothing to reset: an ordinary page costs no write.
+  if (!entry || entry.doc === doc) return;
+  map.set(tabId, { host, counts: emptyGuardHitCounts(), offenders: [], doc });
+  scheduleGuardHitsFlush(map);
+}
+
+// Registrable domains of the pages open as tabs this session. A domain the user visits is never
+// learned: blocking it as a third party could break a site they use on purpose.
+const TOP_SITES_KEY = 'stampstack.topSites';
+const TOP_SITES_MAX = 5000;
+let topSitesLoad: Promise<Set<string>> | null = null;
+let topSitesFlush: ReturnType<typeof setTimeout> | null = null;
+
+function loadTopSites(): Promise<Set<string>> {
+  topSitesLoad ??= chrome.storage.session
+    .get(TOP_SITES_KEY)
+    .then((stored) => {
+      const raw = stored?.[TOP_SITES_KEY];
+      return new Set<string>(Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string') : []);
+    })
+    .catch(() => new Set<string>());
+  return topSitesLoad;
+}
+
+function noteTopSite(host: string): void {
+  const site = registrableDomainGuess(normalizeHostname(host));
+  if (!site) return;
+  void loadTopSites().then((set) => {
+    if (set.has(site)) return;
+    set.add(site);
+    if (set.size > TOP_SITES_MAX) set.delete(set.values().next().value as string);
+    if (topSitesFlush) return;
+    topSitesFlush = setTimeout(() => {
+      topSitesFlush = null;
+      void chrome.storage.session.set({ [TOP_SITES_KEY]: [...set] }).catch(() => {});
+    }, 1000);
+  });
+}
+
+/** The page on `host` misbehaved enough: switch its site to strict mode, if allowed. */
+async function triggerStrict(host: string): Promise<void> {
+  await withSettings(async (s) => {
+    const now = Date.now();
+    if (!canAutoStrict(host, s, now)) return;
+    const site = strictSiteKey(host);
+    const found = strictEntryFor(host, s.strictSites);
+    const live = !!found && strictEntryLive(found.entry, now, true);
+    // Already on: a re-trigger only restarts its 30 days, and at most once a day.
+    if (found && live && now - found.entry.at < STRICT_REFRESH_MS) return;
+    const next: Settings = {
+      ...s,
+      strictSites: withStrictSite(s.strictSites, found && live ? found.site : site, now, false),
+    };
+    try {
+      await syncShadyRules(next);
+    } catch (e) {
+      console.error('[StampStack] updateDynamicRules (strict mode) failed; not switched on', e);
+      return;
+    }
+    s.strictSites = next.strictSites;
+    await saveSettings(s);
+    if (!live) console.info(`[StampStack] strict mode on for ${site}: its pages kept tripping the guards`);
+  });
+}
+
+/**
+ * Weigh one offender. `overlay`: an ad frame the browser saw blank itself, learned at once.
+ * `popup`: a pop-up or click-trap destination, learned once seen on LEARN_EVIDENCE_SITES sites.
+ * Either way only a domain learnCandidate accepts: not visited, not allowlisted, not a platform.
+ */
+async function learnFromHit(via: 'overlay' | 'popup', offender: string, topHost: string): Promise<void> {
+  const settings = await loadSettings();
+  if (settings.paused || settings.learnAdDomains === false) return;
+  const topSites = await loadTopSites();
+  const candidate = learnCandidate(offender, { topHost, allowlist: settings.allowlist, topSites });
+  if (!('domain' in candidate)) return;
+  const domain = candidate.domain;
+  await withSettings(async (s) => {
+    if (s.paused || s.learnAdDomains === false) return;
+    const now = Date.now();
+    let store = await loadLearn();
+    if (learnIgnored(store, domain, now)) return;
+    const before = activeLearnedDomains(store, now).join('\n');
+    let learn = via === 'overlay';
+    if (via === 'popup') {
+      const r = withPopupEvidence(store, domain, registrableDomainGuess(normalizeHostname(topHost)), now);
+      store = r.store;
+      learn = r.learn;
+    }
+    if (learn && !store.domains[domain] && (await openInATab(domain))) learn = false;
+    if (learn) store = withLearnedDomain(store, domain, via, now);
+    await saveLearn(store);
+    if (activeLearnedDomains(store, now).join('\n') !== before) {
+      try {
+        await syncShadyRules(s, store);
+      } catch (e) {
+        // Stored anyway: the next wake's sync tries again.
+        console.error('[StampStack] updateDynamicRules (learned domains) failed', e);
+      }
+    }
+  });
+}
+
+/**
+ * Last check before a domain is learned: one open in a tab right now is one the user visits.
+ * The session set only knows pages loaded since the worker last started.
+ */
+async function openInATab(domain: string): Promise<boolean> {
+  try {
+    const tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] });
+    return tabs.some((t) => registrableDomainGuess(normalizeHostname(hostOf(t.url))) === domain);
+  } catch {
+    return false;
+  }
 }
 
 /** The active tab's counts, when they belong to the page it shows now. */
 async function guardHitsForTab(tabId: number | undefined, hostname: string | null): Promise<GuardHitCounts> {
-  if (tabId == null || !hostname) return emptyGuardHitCounts();
-  const entry = (await loadGuardHits()).get(tabId);
-  return entry && entry.host === normalizeHostname(hostname) ? { ...entry.counts } : emptyGuardHitCounts();
+  return (await guardEntryForTab(tabId, hostname)).counts;
+}
+
+async function guardEntryForTab(
+  tabId: number | undefined,
+  hostname: string | null,
+): Promise<{ counts: GuardHitCounts; offenders: string[] }> {
+  const entry = tabId != null && hostname ? (await loadGuardHits()).get(tabId) : undefined;
+  return entry && hostname && entry.host === normalizeHostname(hostname)
+    ? { counts: { ...entry.counts }, offenders: [...entry.offenders] }
+    : { counts: emptyGuardHitCounts(), offenders: [] };
 }
 
 chrome.tabs.onRemoved.addListener((tabId) => {
@@ -2088,7 +2589,7 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 function guardStateFor(
   host: string,
   settings: Settings,
-): { overlays: boolean; popups: boolean; notifications: boolean } {
+): { overlays: boolean; popups: boolean; notifications: boolean; strict: boolean; learning: boolean } {
   const pageOff = settings.paused || isSiteAllowlisted(host, settings.allowlist);
   return {
     overlays:
@@ -2096,6 +2597,9 @@ function guardStateFor(
       settings.blockOverlayAds !== false &&
       !fixDisablesCosmetics(resolveSiteFix(host, settings.siteFixes)),
     ...pageGuardsFor(host, settings),
+    // Strict mode blocks third-party frames and scripts: the likeliest cause of a broken page.
+    strict: strictStateFor(host, settings, Date.now()).active,
+    learning: !settings.paused && settings.learnAdDomains !== false,
   };
 }
 
@@ -2194,7 +2698,7 @@ async function handleToggleSite(hostname: string, enabled: boolean): Promise<Sit
     // Element hiding and script patches follow the stored allowlist. syncRegisteredScripts
     // keeps a working registration when Chrome refuses one; the catch attributes anything else.
     try {
-      await withSettings((s) => syncRegisteredScripts(s));
+      await withSettings((s) => syncSiteSwitches(s));
     } catch (e) {
       console.error('[StampStack] cosmetic registration sync failed', e);
     }
@@ -2403,7 +2907,7 @@ async function handleSiteFixSet(
   });
   // Cosmetic/scriptlet excludes are part of the registered scripts, so they must be resynced;
   // network rules are untouched by a fix, which is the entire point of the ladder.
-  await withSettings((s) => syncRegisteredScripts(s));
+  await withSettings((s) => syncSiteSwitches(s));
   void refreshYoutubeInOpenTabs();
   return handlePopupGet();
 }
@@ -2422,7 +2926,7 @@ async function handleSiteFixRemove(hostname: string): Promise<SiteRulesData> {
         if (sameSiteKey(entry, key)) delete s.siteFixes[entry];
       }
     });
-    await withSettings((s) => syncRegisteredScripts(s));
+    await withSettings((s) => syncSiteSwitches(s));
     void refreshYoutubeInOpenTabs();
   }
   return handleSiteFixList();
@@ -2449,7 +2953,7 @@ async function handleAllowlistRemove(hostname: string): Promise<SiteRulesData & 
     return true;
   });
   if (applied) {
-    await withSettings((s) => syncRegisteredScripts(s)).catch((e) =>
+    await withSettings((s) => syncSiteSwitches(s)).catch((e) =>
       console.error('[StampStack] cosmetic registration sync failed', e),
     );
     void refreshYoutubeInOpenTabs();

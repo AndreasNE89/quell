@@ -77,6 +77,28 @@ export interface Settings {
   blockPopups: boolean;
   /** Refuse notification permission prompts nobody asked for (no click, a third-party frame). */
   blockNotificationPrompts: boolean;
+  /**
+   * Switch a site to strict mode on its own when one of its pages trips the behaviour guards
+   * repeatedly (src/shared/shady.ts). Off also stands down automatic entries; manual ones stay.
+   */
+  strictShadyPages: boolean;
+  /** Learn ad domains from what the guards caught and block them (storage key stampstack.learned). */
+  learnAdDomains: boolean;
+  /**
+   * Strict-mode sites by registrable domain: third-party frames and scripts blocked there.
+   * Automatic entries lapse STRICT_TTL_MS after the last trigger; manual ones stay until removed.
+   * Kept out of backups: the list says which sites were visited.
+   */
+  strictSites: Record<string, StrictSiteEntry>;
+  /** Sites where the user turned strict mode off, with when; it is not re-triggered for a while. */
+  strictOff: Record<string, number>;
+}
+
+export interface StrictSiteEntry {
+  /** When it was switched on or last re-triggered (ms). */
+  at: number;
+  /** Switched on by the user rather than by the trigger. */
+  manual?: boolean;
 }
 
 /**
@@ -333,7 +355,25 @@ export type Message =
    * Content script: a behaviour guard fired in this frame. `topHost` is the frame's own view of
    * the top page; the worker uses the tab's URL where it has one. Answered with null.
    */
-  | { type: 'guard:hit'; kind: GuardKind; topHost?: string | null; offenderHost?: string }
+  | { type: 'guard:hit'; kind: GuardKind; topHost?: string | null; offenderHost?: string; self?: boolean }
+  /**
+   * Popup: strict mode on or off for the site of `hostname`. Off is remembered, so the trigger
+   * leaves the site alone for a while. Answered with SiteToggleData (`applied: false` when
+   * Chrome refused the rule change).
+   */
+  | { type: 'strict:set'; hostname: string; enabled: boolean }
+  /** Options: the automatic strict-mode switch. Answered with PopupData. */
+  | { type: 'options:setStrictShady'; enabled: boolean }
+  /** Options: the learn-ad-domains switch. Answered with PopupData. */
+  | { type: 'options:setLearnAdDomains'; enabled: boolean }
+  /** Options: strict sites and learned domains. Answered with ShadyData. */
+  | { type: 'shady:list' }
+  /** Options: remove one strict site. Answered with ShadyData & { applied }. */
+  | { type: 'strict:remove'; site: string }
+  /** Options: forget one learned domain, or all of them (`null`). Answered with ShadyData & { applied }. */
+  | { type: 'learned:remove'; domain: string | null }
+  /** Popup: compose a missed-ad report for `hostname`. Answered with BreakageReport. */
+  | { type: 'report:missedAd'; hostname: string }
   | { type: 'sponsorblock:getSegments'; videoId: string }
   | { type: 'lists:get' }
   | { type: 'lists:setEnabled'; id: string; enabled: boolean }
@@ -442,6 +482,30 @@ export interface PopupData {
   blockNotificationPrompts: boolean;
   /** What the behaviour guards caught on the active tab's current page (in memory, per tab). */
   guardHits?: GuardHitCounts;
+  strictShadyPages?: boolean;
+  learnAdDomains?: boolean;
+  /** Strict mode for the active tab's site; `site` null where it cannot apply. */
+  strict?: StrictState;
+}
+
+export interface StrictState {
+  /** The strict-mode key for this page (its registrable domain); null where it cannot apply. */
+  site: string | null;
+  /** A rule is in force for this page. */
+  active: boolean;
+  manual: boolean;
+  /** An entry exists but blocking or script patches are off here. */
+  suppressed: 'paused' | 'allowlisted' | 'fix' | null;
+}
+
+export interface ShadyData {
+  strictShadyPages: boolean;
+  learnAdDomains: boolean;
+  strict: { site: string; at: number; manual: boolean; expiresAt: number | null }[];
+  learned: { domain: string; first: number; last: number; count: number; via: 'overlay' | 'popup'; expiresAt: number }[];
+  learnedMax: number;
+  /** Strict sites or learned domains left without a rule to keep within the dynamic-rule budget. */
+  trimmed: boolean;
 }
 
 /**

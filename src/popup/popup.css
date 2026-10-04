@@ -707,3 +707,34 @@ body.allowlisted .site {
   padding-top: 0;
   border-top: 0;
 }
+
+/* Strict mode on this site: part of the site block, like the other notes in it. */
+.strict-note {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+}
+.strict-note[hidden],
+.strict-on[hidden],
+.missed-ad[hidden] {
+  display: none;
+}
+.strict-note-text {
+  margin: 0 0 4px;
+  color: var(--fg);
+  line-height: 1.4;
+}
+.strict-note .link-btn,
+.strict-on .link-btn,
+.missed-ad .link-btn {
+  display: block;
+  padding: 0;
+  font-size: 11px;
+}
+.strict-on {
+  margin-top: 10px;
+}
+.missed-ad {
+  margin: 8px 2px 0;
+}

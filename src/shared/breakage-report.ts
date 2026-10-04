@@ -13,6 +13,7 @@
 import { SUPPORT_EMAIL } from './constants.js';
 import { listAge } from './list-age.js';
 import type { SiteFixLevel } from './types.js';
+import type { GuardHitCounts } from './page-guard.js';
 
 /** Everything the report states, gathered by the service worker. */
 export interface BreakageFacts {
@@ -42,10 +43,23 @@ export interface BreakageFacts {
    * The list-independent guards acting on this host: the overlay guard (element hiding) and the
    * pop-under and notification-prompt guards (script patches). Each can break a page.
    */
-  guards?: { overlays: boolean; popups: boolean; notifications: boolean };
+  guards?: GuardFacts;
   /** e.g. "Chrome 138" — best effort, "unknown" is fine. */
   browser: string;
   now: number;
+}
+
+/**
+ * The list-independent guards on a host. `strict` is strict mode (third-party frames and scripts
+ * blocked on a shady site) and `learning` the learned ad-domain blocklist; both are absent from
+ * reports built before they existed.
+ */
+export interface GuardFacts {
+  overlays: boolean;
+  popups: boolean;
+  notifications: boolean;
+  strict?: boolean;
+  learning?: boolean;
 }
 
 export interface BreakageReport {
@@ -60,6 +74,7 @@ export interface BreakageReport {
 function repairState(facts: BreakageFacts): string {
   if (facts.paused) return 'paused everywhere';
   if (facts.allowlisted) return 'blocking off for this site (allowlisted)';
+  if (facts.guards?.strict && !facts.siteFix) return 'everything on, strict mode on';
   if (facts.siteFix === 'injection') return 'element hiding and script patches off';
   if (facts.siteFix === 'cosmetics') return 'element hiding off';
   return 'everything on (no repair applied)';
@@ -99,17 +114,99 @@ function diagnostics(facts: BreakageFacts): string {
         `sponsorblock ${y.sponsorBlock ? 'on' : 'off'}`,
     ]);
   }
-  if (facts.guards) {
-    const g = facts.guards;
-    const onOff = (b: boolean): string => (b ? 'on' : 'off');
-    rows.push([
+  if (facts.guards) rows.push(...guardRows(facts.guards));
+  rows.push(['browser', facts.browser]);
+  return table(rows);
+}
+
+const onOff = (b: boolean): string => (b ? 'on' : 'off');
+
+function guardRows(g: GuardFacts): [string, string][] {
+  const rows: [string, string][] = [
+    [
       'page guards',
       `overlays ${onOff(g.overlays)}, pop-ups ${onOff(g.popups)}, notification prompts ${onOff(g.notifications)}`,
-    ]);
+    ],
+  ];
+  if (g.strict !== undefined) {
+    rows.push(['strict mode', g.strict ? 'on here (third-party frames and scripts blocked)' : 'off here']);
   }
-  rows.push(['browser', facts.browser]);
+  if (g.learning !== undefined) rows.push(['learned blocking', onOff(g.learning)]);
+  return rows;
+}
+
+function table(rows: [string, string][]): string {
   const width = Math.max(...rows.map(([k]) => k.length));
   return rows.map(([k, v]) => `${(k + ':').padEnd(width + 2)}${v}`).join('\n');
+}
+
+/** What a missed-ad report states. Same rules as BreakageFacts: our own state and the host. */
+export interface MissedAdFacts {
+  hostname: string;
+  version: string;
+  listsGeneratedAt: string | null;
+  activeRuleCount: number;
+  degraded: boolean;
+  enabledLists: string[];
+  refusedLists?: string[];
+  guards: GuardFacts;
+  /** What the guards caught on this tab's current page; null when the tab shows another page. */
+  guardHits: GuardHitCounts | null;
+  /** Hosts the guards stopped on that page (pop-up destinations, ad frames), most recent last. */
+  offenders: string[];
+  /** How many ad domains this install has learned. */
+  learnedDomains: number;
+  browser: string;
+  now: number;
+}
+
+/**
+ * An ad got through: a draft for the user to send, built like the breakage report. It names
+ * the hosts the guards stopped on the page (where a pop-up led, which frame was an ad), since
+ * those are what a list maintainer needs; the user sees them in the draft before sending.
+ */
+export function buildMissedAdReport(facts: MissedAdFacts): BreakageReport {
+  const age = listAge(facts.listsGeneratedAt, facts.now);
+  const rows: [string, string][] = [
+    ['site', facts.hostname],
+    ['version', facts.version],
+    ['filter lists', age.level === 'unknown' ? 'unknown' : `${age.date} (${age.days}d old)`],
+    [
+      'rules active',
+      `${facts.activeRuleCount.toLocaleString('en-US')}${facts.degraded ? ' (reduced — a list did not load)' : ''}`,
+    ],
+    ['lists on', facts.enabledLists.length ? facts.enabledLists.join(', ') : 'none'],
+  ];
+  if (facts.refusedLists?.length) rows.push(['not loaded', facts.refusedLists.join(', ')]);
+  rows.push(...guardRows(facts.guards));
+  rows.push(['learned domains', String(facts.learnedDomains)]);
+  const h = facts.guardHits;
+  rows.push([
+    'caught here',
+    h
+      ? `overlays ${h.overlay}, pop-ups ${h.popup}, click traps ${h.clickjack}, notification prompts ${h.notification}`
+      : 'nothing recorded for this page',
+  ]);
+  if (facts.offenders.length) rows.push(['stopped hosts', facts.offenders.slice(-10).join(', ')]);
+  rows.push(['browser', facts.browser]);
+
+  const subject = `StampStack missed ad: ${facts.hostname}`;
+  const body =
+    `Where was the ad on ${facts.hostname}, and what did it look like?\n` +
+    '(a banner above the article, a pop-up after the first click, a video ad —\n' +
+    'whatever you saw. Replace this line.)\n' +
+    '\n' +
+    '\n' +
+    '--- details about your StampStack setup (please keep) ---\n' +
+    table(rows) +
+    '\n' +
+    '--- end ---\n';
+  return {
+    to: SUPPORT_EMAIL,
+    subject,
+    body,
+    mailto: `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+  };
 }
 
 export function buildBreakageReport(facts: BreakageFacts): BreakageReport {

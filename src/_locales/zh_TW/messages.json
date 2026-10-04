@@ -273,6 +273,45 @@
   "options_import_settings": {
     "message": "匯入設定…"
   },
+  "options_learn_ad_domains": {
+    "message": "自動學習廣告網域"
+  },
+  "options_learn_ad_domains_hint": {
+    "message": "在核對你造訪的網站後，封鎖被發現投放彈出廣告的網域。僅保存在此裝置上"
+  },
+  "options_learned_clear": {
+    "message": "清除所有學習到的網域"
+  },
+  "options_learned_domains_count": {
+    "message": "學習到的廣告網域（$COUNT$）",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_learned_domains_title": {
+    "message": "學習到的廣告網域"
+  },
+  "options_learned_paused_by_setting": {
+    "message": "學習關閉時不封鎖"
+  },
+  "options_learned_until": {
+    "message": "封鎖至 $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-11-03"
+      }
+    }
+  },
+  "options_learned_via_overlay": {
+    "message": "投放了彈出廣告覆蓋層"
+  },
+  "options_learned_via_popup": {
+    "message": "在多個網站上開啟彈出視窗"
+  },
   "options_license_buy_hint": {
     "message": "購買會開啟 ExtensionPay / Stripe（一次性 $$2）。已經付款了嗎？請用收據上的電子郵件還原。無論如何，廣告攔截都維持免費。"
   },
@@ -501,6 +540,21 @@
       }
     }
   },
+  "options_shady_load_failed": {
+    "message": "無法載入嚴格模式網站和學習到的網域。"
+  },
+  "options_shady_not_applied": {
+    "message": "Chrome 未接受此變更 — 該項目仍然生效。"
+  },
+  "options_shady_sites": {
+    "message": "嚴格模式與學習到的網域"
+  },
+  "options_shady_sites_intro": {
+    "message": "彈出防護自行做出的決定。兩者都只保存在此裝置上，不包含在設定備份中。"
+  },
+  "options_shady_trimmed": {
+    "message": "部分項目沒有規則：已達到 Chrome 的動態規則上限（你的允許清單優先）。"
+  },
   "options_site_rule_add_failed": {
     "message": "「$HOST$」沒有儲存。請再試一次。",
     "placeholders": {
@@ -629,6 +683,30 @@
   },
   "options_stat_unavailable": {
     "message": "無資料"
+  },
+  "options_strict_auto": {
+    "message": "自動開啟，有效至 $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-11-03"
+      }
+    }
+  },
+  "options_strict_manual": {
+    "message": "由你開啟"
+  },
+  "options_strict_paused_by_setting": {
+    "message": "上方設定關閉時不生效"
+  },
+  "options_strict_shady": {
+    "message": "可疑頁面嚴格模式"
+  },
+  "options_strict_shady_hint": {
+    "message": "當網站不斷嘗試彈出視窗和覆蓋層時，封鎖其第三方框架和指令碼 30 天。可在彈出面板中依網站關閉"
+  },
+  "options_strict_sites": {
+    "message": "嚴格模式網站"
   },
   "options_subtitle": {
     "message": "廣告與追蹤器攔截器 · 免帳號，無遙測"
@@ -940,6 +1018,9 @@
   "popup_repair_hint_injection": {
     "message": "可修復被腳本修補弄壞的播放器與登入。"
   },
+  "popup_repair_hint_strict": {
+    "message": "恢復來自其他網站的嵌入影片、留言和登入。廣告封鎖保持開啟。"
+  },
   "popup_repair_inherited": {
     "message": "此設定來自 $HOST$ 的規則。",
     "placeholders": {
@@ -958,6 +1039,9 @@
   "popup_repair_next_injection": {
     "message": "同時停止在此執行腳本修補"
   },
+  "popup_repair_next_strict": {
+    "message": "在此關閉嚴格模式"
+  },
   "popup_repair_no_effect": {
     "message": "此網站沒有任何變化。請再試一次，或在下方告訴開發者。"
   },
@@ -972,6 +1056,9 @@
   },
   "popup_repair_state_injection_youtube": {
     "message": "此處已關閉元素隱藏與腳本修補，YouTube 影片廣告防護也一併關閉。其他網路攔截仍在運作。"
+  },
+  "popup_repair_state_strict": {
+    "message": "此處已開啟嚴格模式：第三方框架和指令碼已被封鎖。"
   },
   "popup_repair_state_unsupported_host": {
     "message": "無法為 $HOST$ 儲存修復步驟。你仍然可以告訴開發者。",
@@ -1002,6 +1089,12 @@
   },
   "popup_report_list_truncated": {
     "message": "清單已截斷"
+  },
+  "popup_report_missed_ad": {
+    "message": "看到廣告了？回報它"
+  },
+  "popup_report_missed_ad_note": {
+    "message": "盡可能複製草稿，並在有電子郵件應用程式時將其開啟。包含網站名稱、你的 StampStack 設定以及頁面防護在此攔下的內容。"
   },
   "popup_report_no_known_trackers": {
     "message": "此處沒有辨識出已知的追蹤器。"
@@ -1169,6 +1262,24 @@
   },
   "popup_still_broken_tell_the_developer": {
     "message": "還是有問題嗎？告訴開發者"
+  },
+  "popup_strict_not_applied": {
+    "message": "Chrome 未接受此變更 — 嚴格模式未變"
+  },
+  "popup_strict_on_manual": {
+    "message": "此網站已開啟嚴格模式。第三方框架和指令碼已被封鎖。"
+  },
+  "popup_strict_on_notice": {
+    "message": "嚴格模式已開啟：此頁面試圖彈出視窗或覆蓋層。第三方框架和指令碼已被封鎖。"
+  },
+  "popup_strict_turn_off": {
+    "message": "對此網站關閉"
+  },
+  "popup_strict_turn_on": {
+    "message": "在此開啟嚴格模式"
+  },
+  "popup_strict_turn_on_hint": {
+    "message": "封鎖此網站上的第三方框架和指令碼，適用於不斷彈出視窗的頁面。"
   },
   "popup_summary_paused": {
     "message": "已暫停"

@@ -16,6 +16,7 @@ import type {
   CustomFiltersData,
   SettingsImportResult,
   SponsorCategoriesData,
+  ShadyData,
 } from '../shared/types.js';
 import { siteFixLabel } from '../shared/site-fix.js';
 import { siteRuleCovers, siteRuleKeyFromInput, siteRuleScope } from '../shared/site-rules.js';
@@ -374,6 +375,12 @@ async function loadYoutubeOptions(): Promise<void> {
   const notifications = $<HTMLInputElement>('notificationGuard');
   notifications.checked = data.blockNotificationPrompts !== false;
   notifications.disabled = data.paused;
+  const strict = $<HTMLInputElement>('strictShadyGuard');
+  strict.checked = data.strictShadyPages !== false;
+  strict.disabled = data.paused;
+  const learn = $<HTMLInputElement>('learnAdDomains');
+  learn.checked = data.learnAdDomains !== false;
+  learn.disabled = data.paused;
 }
 
 async function saveYoutubeOptions(changed: HTMLInputElement): Promise<void> {
@@ -409,6 +416,136 @@ $<HTMLInputElement>('popupGuard').addEventListener('change', (e) => {
 });
 $<HTMLInputElement>('notificationGuard').addEventListener('change', (e) => {
   void savePageGuard(e.currentTarget as HTMLInputElement, 'notifications');
+});
+
+$<HTMLInputElement>('strictShadyGuard').addEventListener('change', async (e) => {
+  const input = e.currentTarget as HTMLInputElement;
+  const data = await request<PopupData>({ type: 'options:setStrictShady', enabled: input.checked });
+  setStatus($('overlayGuardStatus'), data ? '' : msg('options_setting_not_saved'), !data);
+  if (!data) input.checked = !input.checked;
+  void loadShady();
+});
+$<HTMLInputElement>('learnAdDomains').addEventListener('change', async (e) => {
+  const input = e.currentTarget as HTMLInputElement;
+  const data = await request<PopupData>({ type: 'options:setLearnAdDomains', enabled: input.checked });
+  setStatus($('overlayGuardStatus'), data ? '' : msg('options_setting_not_saved'), !data);
+  if (!data) input.checked = !input.checked;
+  void loadShady();
+});
+
+// --- Strict mode sites and learned domains --------------------------------------
+
+const LEARN_STORAGE_KEY = 'stampstack.learned';
+
+function shortDate(ms: number): string {
+  try {
+    return new Date(ms).toLocaleDateString(uiLanguage());
+  } catch {
+    return new Date(ms).toISOString().slice(0, 10);
+  }
+}
+
+async function loadShady(): Promise<void> {
+  const data = await request<ShadyData>({ type: 'shady:list' });
+  if (!data) {
+    setStatus($('shadyStatus'), msg('options_shady_load_failed'), true);
+    return;
+  }
+  renderShady(data);
+}
+
+/** A row with a title, a meta line and a Remove button, as the site-rule rows. */
+function removableRow(title: string, label: string, onRemove: () => void): HTMLElement {
+  const item = document.createElement('div');
+  item.className = 'list-item';
+  const info = document.createElement('div');
+  info.className = 'list-info';
+  const t = document.createElement('div');
+  t.className = 'list-title';
+  t.textContent = title;
+  const meta = document.createElement('div');
+  meta.className = 'list-meta';
+  info.append(t, meta);
+  const clear = document.createElement('button');
+  clear.type = 'button';
+  clear.className = 'override-clear';
+  clear.textContent = msg('options_remove');
+  clear.setAttribute('aria-label', label);
+  clear.addEventListener('click', onRemove);
+  item.append(info, clear);
+  return item;
+}
+
+function renderShady(data: ShadyData): void {
+  const strictBox = $('strictSites');
+  if (!data.strict.length) strictBox.textContent = msg('options_none_yet');
+  else {
+    syncRows(
+      strictBox,
+      data.strict,
+      (r) => r.site,
+      (r) =>
+        removableRow(r.site, msg('options_remove_site_rule', [r.site]), () => {
+          void removeShady({ type: 'strict:remove', site: r.site }, strictBox);
+        }),
+      (row, r) => {
+        const meta = row.querySelector('.list-meta');
+        if (!meta) return;
+        const parts = [r.manual ? msg('options_strict_manual') : msg('options_strict_auto', [shortDate(r.expiresAt ?? r.at)])];
+        if (!r.manual && !data.strictShadyPages) parts.push(msg('options_strict_paused_by_setting'));
+        meta.textContent = parts.join(' · ');
+      },
+    );
+  }
+
+  $('learnedTitle').textContent = msg('options_learned_domains_count', [String(data.learned.length)]);
+  const learnedBox = $('learnedDomains');
+  if (!data.learned.length) learnedBox.textContent = msg('options_none_yet');
+  else {
+    syncRows(
+      learnedBox,
+      data.learned,
+      (r) => r.domain,
+      (r) =>
+        removableRow(r.domain, msg('options_remove_site_rule', [r.domain]), () => {
+          void removeShady({ type: 'learned:remove', domain: r.domain }, learnedBox);
+        }),
+      (row, r) => {
+        const meta = row.querySelector('.list-meta');
+        if (!meta) return;
+        const parts = [
+          msg(r.via === 'overlay' ? 'options_learned_via_overlay' : 'options_learned_via_popup'),
+          msg('options_learned_until', [shortDate(r.expiresAt)]),
+        ];
+        if (!data.learnAdDomains) parts.push(msg('options_learned_paused_by_setting'));
+        meta.textContent = parts.join(' · ');
+      },
+    );
+  }
+  $<HTMLButtonElement>('learnedClear').disabled = !data.learned.length;
+  const status = $('shadyStatus');
+  if (!status.classList.contains('list-warn')) {
+    setStatus(status, data.trimmed ? msg('options_shady_trimmed') : '', data.trimmed);
+  }
+}
+
+async function removeShady(
+  message: Extract<Message, { type: 'strict:remove' | 'learned:remove' }>,
+  container: HTMLElement,
+): Promise<void> {
+  const data = await request<ShadyData & { applied?: boolean }>(message);
+  const status = $('shadyStatus');
+  if (!data) {
+    setStatus(status, msg('options_setting_not_saved'), true);
+    return;
+  }
+  setStatus(status, data.applied === false ? msg('options_shady_not_applied') : '', data.applied === false);
+  renderShady(data);
+  moveFocusAfterRemoval(container, $('learnedClear'));
+}
+
+$<HTMLButtonElement>('learnedClear').addEventListener('click', () => {
+  void removeShady({ type: 'learned:remove', domain: null }, $('learnedDomains'));
 });
 
 for (const id of ['ytSponsored', 'ytShorts', 'ytSponsorBlock']) {
@@ -702,10 +839,12 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   // A purchase finished in the checkout tab, a restore, a lapse or a refund lands in the license,
   // not in settings — often from the worker's own re-check when this page opened.
+  if (changes[LEARN_STORAGE_KEY]) void loadShady();
   if (!changes[STORAGE_KEY]) {
     if (licenseChangeIsVisible(changes[LICENSE_STORAGE_KEY])) void loadDarkMode();
     return;
   }
+  void loadShady();
   void loadOverview();
   void loadYoutubeOptions();
   void loadDarkMode();
@@ -1106,6 +1245,7 @@ void loadOverview();
 void loadYoutubeOptions();
 void loadDarkMode();
 void loadSiteRules();
+void loadShady();
 void loadCustomFilters();
 void loadSponsorCategories();
 void loadVersion();

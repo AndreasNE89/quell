@@ -50,6 +50,12 @@
       <div class="site-note" id="siteToggleLabel" role="status" data-i18n="popup_block_on_this_site">Block on this site</div>
       <!-- Settings are shared with Incognito windows, as in uBO: say so before a switch is set. -->
       <p class="site-note incognito-note" id="incognitoNote" data-i18n="popup_incognito_note" hidden>A switch you set in this Incognito window is saved and applies in normal windows too.</p>
+      <!-- Strict mode (src/shared/shady.ts): said where the user looks first, with its undo next
+           to it, since it blocks more than the lists do and is the likeliest cause of a break. -->
+      <div class="strict-note" id="strictNote" hidden>
+        <p class="strict-note-text" id="strictNoteText" role="status"></p>
+        <button type="button" class="link-btn" id="strictOffBtn" data-i18n="popup_strict_turn_off">Turn off for this site</button>
+      </div>
     </section>
 
     <div class="actions">
@@ -81,6 +87,11 @@
           <button type="button" class="repair-reset link-btn" id="repairReset" hidden data-i18n="popup_undo_turn_filtering_back_on">
             Undo — turn filtering back on
           </button>
+          <!-- The opposite of a repair, kept beside it: for a page that keeps throwing pop-ups. -->
+          <div class="strict-on" id="strictOnRow" hidden>
+            <button type="button" class="link-btn" id="strictOnBtn" data-i18n="popup_strict_turn_on">Turn on strict mode here</button>
+            <p class="repair-hint" data-i18n="popup_strict_turn_on_hint">Blocks third-party frames and scripts on this site, for pages that keep opening pop-ups.</p>
+          </div>
         </div>
         <!-- The only signal a no-telemetry blocker can get, and it has to survive the user
              giving up: someone who allowlisted the site is the person most worth hearing
@@ -95,6 +106,15 @@
           </p>
         </div>
       </div>
+    </div>
+
+    <!-- Ads that got through: the same kind of draft as the breakage report, nothing sent. -->
+    <div class="missed-ad" id="missedAd" hidden>
+      <button type="button" class="link-btn" id="reportMissedAd" data-i18n="popup_report_missed_ad">Saw an ad? Report it</button>
+      <p class="repair-report-note" id="reportMissedAdNote" role="status" data-i18n="popup_report_missed_ad_note">
+        Copies a draft when possible and opens your email app if one is available. Includes the
+        site name, your StampStack settings and what the page guards stopped here.
+      </p>
     </div>
 
     <p class="reload-note" id="reloadNote" role="status" hidden>
