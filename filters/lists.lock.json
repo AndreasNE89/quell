@@ -1,6 +1,6 @@
 {
   "comment": "Integrity record for the lists compiled into a release. Written by `npm run update-lists`; verify with `npm run check-lists`. The .txt files themselves are the source of truth.",
-  "updated": "2026-09-25T17:00:19.703Z",
+  "updated": "2026-10-04T08:34:53.358Z",
   "lists": {
     "quell-seed": {
       "file": "quell-seed.txt",
@@ -26,6 +26,16 @@
       "file": "ubo-badware.txt",
       "bytes": 150002,
       "sha256": "5fcfb65507aed403e98be7fcb948427e67a586aa120abdf6ce4e2efe255b741b"
+    },
+    "urlhaus-filter": {
+      "file": "urlhaus-filter.txt",
+      "bytes": 848374,
+      "sha256": "3babfa0d7ec22e05264141a7ecabc7975a9ffb6839a51a6e9eecf8ec0826f358"
+    },
+    "phishing-filter": {
+      "file": "phishing-filter.txt",
+      "bytes": 3114769,
+      "sha256": "78648b90ce81e287be20910dc6ee8a03aa374b30dec0714360ea6c5f1d2e7483"
     },
     "ubo-unbreak": {
       "file": "ubo-unbreak.txt",

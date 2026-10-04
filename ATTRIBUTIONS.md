@@ -20,6 +20,8 @@ extension, say the same thing; `test/attributions.test.mjs` checks that they do.
 | uBlock Origin filters (Ads) | [uBlock Origin](https://github.com/uBlockOrigin/uAssets) | [GPLv3](https://www.gnu.org/licenses/gpl-3.0.html) |
 | uBlock Origin Badware risks | [uBlock Origin](https://github.com/uBlockOrigin/uAssets) | [GPLv3](https://www.gnu.org/licenses/gpl-3.0.html) |
 | uBlock Origin Unbreak | [uBlock Origin](https://github.com/uBlockOrigin/uAssets) | [GPLv3](https://www.gnu.org/licenses/gpl-3.0.html) |
+| Malicious URL Blocklist (data from URLhaus by abuse.ch) | [malware-filter/urlhaus-filter](https://gitlab.com/malware-filter/urlhaus-filter) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) / [MIT](https://opensource.org/license/mit) |
+| Phishing URL Blocklist (data from OpenPhish, IPThreat and PhishTank) | [malware-filter/phishing-filter](https://gitlab.com/malware-filter/phishing-filter) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
 The exact source URL for each list is recorded in [`filters/lists.json`](./filters/lists.json).
 

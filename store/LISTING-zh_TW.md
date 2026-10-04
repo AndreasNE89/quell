@@ -39,7 +39,7 @@ StampStack 攔截廣告、追蹤器與背景彈出視窗（在你目前視窗後
 在 YouTube 上，它會略過贊助片段、隱藏推廣影片。廣告攔截免費。
 
 攔截什麼
-• 廣告與追蹤器：一安裝就啟用約 12 萬條規則，來自 EasyList、EasyPrivacy，以及 uBlock Origin 的廣告與惡意軟體過濾清單，另有 uBlock Origin 的 Unbreak 清單防止它們弄壞網站。加上 Cookie 橫幅與中文網站的選用清單，總數約 13.5 萬條
+• 廣告與追蹤器：一安裝就啟用約 13 萬條規則，來自 EasyList、EasyPrivacy、uBlock Origin 的廣告與惡意軟體過濾清單，以及 Malicious URL Blocklist（惡意網址清單），另有 uBlock Origin 的 Unbreak 清單防止它們弄壞網站。加上 Cookie 橫幅、釣魚網站與中文網站的選用清單，總數約 21.5 萬條
 • 中文網站：安裝時若瀏覽器語言為中文，EasyList China（約 1.2 萬條規則）會自動啟用。EasyList 與 EasyPrivacy 對中文廣告聯播網的涵蓋相當有限，這份清單才是中文網站上真正有效的部分。CJX Annoyance 清單可在設定中開啟
 • 背景彈出視窗，以及劫持你的點擊、在新分頁開啟廣告的網頁
 • 許多「請關閉廣告攔截器」的提示

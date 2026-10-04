@@ -24,6 +24,8 @@ filters/cjx-annoyance.txt   linguist-generated=true
 filters/ubo-filters.txt     linguist-generated=true
 filters/ubo-badware.txt     linguist-generated=true
 filters/ubo-unbreak.txt     linguist-generated=true
+filters/urlhaus-filter.txt  linguist-generated=true
+filters/phishing-filter.txt linguist-generated=true
 
 # Redirect stand-ins that DNR serves byte for byte (regenerate with scripts/gen-redirect-media.mjs).
 # Git already detects these as binary; this keeps autocrlf and diff away from them regardless.

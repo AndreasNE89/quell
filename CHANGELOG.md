@@ -10,6 +10,11 @@ Written for users, not for the commit log. Internal refactors and test-only work
   them by how they are built and hides them. It looks for several telltale signs at once and
   leaves cookie banners, chat widgets and a site's own pop-ups alone. You can switch this off
   in Settings under "Block pop-up ad overlays".
+- **More malware and phishing sites are blocked, the way uBlock Origin ships them.** The
+  Malicious URL Blocklist (about 9,600 addresses from URLhaus) is now on by default and blocks
+  those sites even when you open one directly. The Phishing URL Blocklist (about 66,000
+  addresses) is available in Settings, off by default as in uBlock Origin: it is large, and
+  Chrome shares one rule budget across all your extensions.
 
 ## 2.4.0
 

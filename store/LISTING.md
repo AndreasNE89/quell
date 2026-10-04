@@ -42,7 +42,7 @@ If a site breaks, fix it without turning blocking off. Point at anything else th
 On YouTube, it skips sponsor segments and hides promoted videos. Ad blocking is free.
 
 What it blocks
-• Ads and trackers, with about 120,000 rules on from the start. They come from EasyList, EasyPrivacy and uBlock Origin's ads and badware filter lists, and uBlock Origin's Unbreak list keeps them from breaking sites. Optional lists for cookie banners and Chinese-language sites bring the total to about 135,000
+• Ads and trackers, with about 130,000 rules on from the start. They come from EasyList, EasyPrivacy, uBlock Origin's ads and badware filter lists and the Malicious URL Blocklist, and uBlock Origin's Unbreak list keeps them from breaking sites. Optional lists for cookie banners, phishing sites and Chinese-language sites bring the total to about 215,000
 • Pop-unders, and pages that hijack your click to open an ad in a new tab
 • Many "please turn off your ad blocker" messages
 • Cookie banners, once you turn on the EasyList Cookie list in Settings (it is off by default)

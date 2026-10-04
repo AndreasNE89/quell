@@ -40,7 +40,7 @@ StampStack 拦截广告、跟踪器和背投广告（在你当前窗口后面打
 在 YouTube 上，它会跳过赞助片段、隐藏推广视频。广告拦截免费。
 
 拦截什么
-• 广告和跟踪器：一安装就启用约 12 万条规则，来自 EasyList、EasyPrivacy 以及 uBlock Origin 的广告和恶意软件过滤列表，另有 uBlock Origin 的 Unbreak 列表防止它们弄坏网站。加上 Cookie 横幅和中文网站的可选列表，总数约 13.5 万条
+• 广告和跟踪器：一安装就启用约 13 万条规则，来自 EasyList、EasyPrivacy、uBlock Origin 的广告和恶意软件过滤列表以及 Malicious URL Blocklist（恶意网址列表），另有 uBlock Origin 的 Unbreak 列表防止它们弄坏网站。加上 Cookie 横幅、钓鱼网站和中文网站的可选列表，总数约 21.5 万条
 • 中文网站：安装时如果浏览器语言是中文，EasyList China（约 1.2 万条规则）会自动启用。EasyList 和 EasyPrivacy 对国内广告联盟覆盖很有限，这份列表才是中文网站上真正管用的部分。CJX Annoyance 列表可在设置中开启
 • 背投广告，以及劫持你的点击、在新标签页打开广告的页面
 • 很多“请关闭广告拦截器”的提示

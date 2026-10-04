@@ -50,6 +50,16 @@ uBlock Origin filters: Ads, Badware risks, Unbreak
   https://github.com/uBlockOrigin/uAssets
   GPL-3.0 (GPL-3.0.txt)
 
+Malicious URL Blocklist (data from URLhaus by abuse.ch, https://urlhaus.abuse.ch)
+  https://gitlab.com/malware-filter/urlhaus-filter
+  CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) and MIT
+  (https://opensource.org/license/mit). Not endorsed by abuse.ch.
+
+Phishing URL Blocklist (data from OpenPhish, IPThreat and PhishTank)
+  https://gitlab.com/malware-filter/phishing-filter
+  CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). The compiled ruleset
+  rulesets/phishing-filter.json is an adaptation of it, shared under the same licence.
+
 CJX's Annoyance List
   https://github.com/cjx82630/cjxlist
   LGPL-3.0 (LGPL-3.0.txt, which incorporates GPL-3.0.txt)
