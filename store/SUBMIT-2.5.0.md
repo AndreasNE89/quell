@@ -11,8 +11,9 @@ available, and the popup has "Saw an ad? Report it".
 **Size:** 5.36 MiB (5,624,519 bytes) · 185 files · 213,012 DNR rules across 11 rulesets
 (132,129 in the seven on by default; 236 of 1,000 regex slots)
 **Toolchain:** node v22.23.2, Windows, `core.autocrlf=true`
-**Built from:** tag `v2.5.0`; a rebuild from the tag reproduced the hash above
-**Tagged commit:** _filled in after tagging_
+**Built from:** tag `v2.5.0` (commit `b0f93b2`); a rebuild from a clean checkout of the tag
+reproduced the hash above
+**Tagged commit:** `b0f93b2918885b5cb9c35f28caf4d594f087a235` (annotated tag `v2.5.0`)
 
 Built with `npm run build:store`, then `npm run package -- --skip-lists`. Both runs of
 `npm run package -- --skip-lists` gave byte-identical zips with the hash above.
