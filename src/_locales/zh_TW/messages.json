@@ -20,11 +20,23 @@
   "options_backup": {
     "message": "備份"
   },
+  "options_block_notification_prompts": {
+    "message": "封鎖垃圾通知請求"
+  },
+  "options_block_notification_prompts_hint": {
+    "message": "封鎖你沒有點擊任何內容就跳出的「允許顯示通知？」請求，以及來自廣告框架的請求"
+  },
   "options_block_overlay_ads": {
     "message": "攔截彈出式廣告浮層"
   },
   "options_block_overlay_ads_hint": {
     "message": "依外觀隱藏假聊天和「Close Ad」彈出廣告，包括來自過濾清單尚未收錄網站的廣告"
+  },
+  "options_block_popups": {
+    "message": "封鎖彈出式廣告視窗和點擊劫持"
+  },
+  "options_block_popups_hint": {
+    "message": "阻止在頁面任意位置點擊時開啟的新分頁，以及搶走你第一次點擊的隱形圖層"
   },
   "options_blocked_count_dev_only": {
     "message": "攔截次數（僅開發版）"

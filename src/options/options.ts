@@ -368,6 +368,12 @@ async function loadYoutubeOptions(): Promise<void> {
   const overlay = $<HTMLInputElement>('overlayGuard');
   overlay.checked = data.blockOverlayAds !== false;
   overlay.disabled = data.paused;
+  const popups = $<HTMLInputElement>('popupGuard');
+  popups.checked = data.blockPopups !== false;
+  popups.disabled = data.paused;
+  const notifications = $<HTMLInputElement>('notificationGuard');
+  notifications.checked = data.blockNotificationPrompts !== false;
+  notifications.disabled = data.paused;
 }
 
 async function saveYoutubeOptions(changed: HTMLInputElement): Promise<void> {
@@ -390,6 +396,19 @@ $<HTMLInputElement>('overlayGuard').addEventListener('change', async () => {
   const data = await request<PopupData>({ type: 'options:setOverlayGuard', enabled: input.checked });
   setStatus($('overlayGuardStatus'), data ? '' : msg('options_setting_not_saved'), !data);
   if (!data) input.checked = !input.checked;
+});
+
+async function savePageGuard(input: HTMLInputElement, guard: 'popups' | 'notifications'): Promise<void> {
+  const data = await request<PopupData>({ type: 'options:setPageGuard', guard, enabled: input.checked });
+  setStatus($('overlayGuardStatus'), data ? '' : msg('options_setting_not_saved'), !data);
+  if (!data) input.checked = !input.checked;
+}
+
+$<HTMLInputElement>('popupGuard').addEventListener('change', (e) => {
+  void savePageGuard(e.currentTarget as HTMLInputElement, 'popups');
+});
+$<HTMLInputElement>('notificationGuard').addEventListener('change', (e) => {
+  void savePageGuard(e.currentTarget as HTMLInputElement, 'notifications');
 });
 
 for (const id of ['ytSponsored', 'ytShorts', 'ytSponsorBlock']) {

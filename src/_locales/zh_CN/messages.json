@@ -20,11 +20,23 @@
   "options_backup": {
     "message": "备份"
   },
+  "options_block_notification_prompts": {
+    "message": "拦截垃圾通知请求"
+  },
+  "options_block_notification_prompts_hint": {
+    "message": "屏蔽你没有点击任何内容就弹出的“允许显示通知？”请求，以及来自广告框架的请求"
+  },
   "options_block_overlay_ads": {
     "message": "拦截弹出式广告浮层"
   },
   "options_block_overlay_ads_hint": {
     "message": "按外观隐藏假聊天和“Close Ad”弹出广告，包括来自过滤列表尚未收录的网站的广告"
+  },
+  "options_block_popups": {
+    "message": "拦截弹出式广告窗口和点击劫持"
+  },
+  "options_block_popups_hint": {
+    "message": "阻止在页面任意位置点击时打开的新标签页，以及抢走你第一次点击的隐形图层"
   },
   "options_blocked_count_dev_only": {
     "message": "拦截计数（仅开发版）"

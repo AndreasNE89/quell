@@ -42,6 +42,8 @@ const BOOLEAN_KEYS = [
   'youtubeSponsorBlock',
   'darkModeEnabled',
   'blockOverlayAds',
+  'blockPopups',
+  'blockNotificationPrompts',
 ] as const;
 
 /** A dark-mode override key: the host a tab would report, www-folded like resolveDarkModeForHost. */

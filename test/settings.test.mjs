@@ -129,6 +129,8 @@ test('should export every portable setting including custom filters and categori
     customFilters: 'example.com##.ad',
     sponsorBlockCategories: { sponsor: false, intro: true },
     blockOverlayAds: false,
+    blockPopups: false,
+    blockNotificationPrompts: false,
     blockedTotal: 99,
     darkModeAutoOff: { 'dark.example': true },
   };
@@ -203,4 +205,18 @@ test('the pop-up overlay guard is on by default and survives a backup', () => {
     false,
     'an older backup without the key keeps the current choice',
   );
+});
+
+test('the pop-under and notification-prompt guards are on by default and survive a backup', () => {
+  for (const key of ['blockPopups', 'blockNotificationPrompts']) {
+    assert.equal(mod.defaultSettings()[key], true, key);
+    assert.equal(mod.mergeSettings({})[key], true, `${key}: older settings get it on`);
+    assert.equal(mod.mergeSettings({ [key]: false })[key], false, key);
+    assert.equal(mod.mergeSettings({ [key]: 'no' })[key], true, key);
+    const off = { ...mod.defaultSettings(), [key]: false };
+    const doc = mod.buildSettingsExportDocument(off);
+    assert.equal(doc.settings[key], false, key);
+    assert.equal(mod.applyImportedSettings(mod.defaultSettings(), doc.settings)[key], false, key);
+    assert.equal(mod.applyImportedSettings(off, { paused: false })[key], false, `${key}: older backup`);
+  }
 });

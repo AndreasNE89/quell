@@ -10,6 +10,19 @@ Written for users, not for the commit log. Internal refactors and test-only work
   them by how they are built and hides them. It looks for several telltale signs at once and
   leaves cookie banners, chat widgets and a site's own pop-ups alone. You can switch this off
   in Settings under "Block pop-up ad overlays".
+- **Pop-unders and click traps are stopped on sites no list knows.** Some sites open an ad tab
+  whenever you click anywhere on the page, cover the page with an invisible layer that catches
+  your first click, or send the page itself to an ad right after. StampStack now stops these by
+  what they do rather than by domain: an ad tab opened from a stray click is not opened, and an
+  invisible full-page ad link is removed so your next click reaches the page. Windows you open
+  on purpose still open: sign-in and payment windows, share buttons and links you click.
+  Setting: "Block pop-unders and click hijacking".
+- **Notification prompts nobody asked for are silenced.** "Allow notifications?" requests that
+  appear without you clicking anything, come from an ad in a frame, or come from a page already
+  caught trying the tricks above are answered "not now" without showing. Sites you already
+  allowed keep working. Setting: "Block notification spam prompts".
+- Both are on by default and stop on a site where you chose "Also stop running script patches
+  here" in the popup. A breakage report now says which of these guards were on.
 - **More malware and phishing sites are blocked, the way uBlock Origin ships them.** The
   Malicious URL Blocklist (about 9,600 addresses from URLhaus) is now on by default and blocks
   those sites even when you open one directly. The Phishing URL Blocklist (about 66,000

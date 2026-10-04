@@ -29,6 +29,7 @@ const LONG_BASE64_TARGETS = new Set([
   'scriptlets-runtime-broad.js',
   'scriptlets-youtube.js',
   'scriptlets-youtube-frames.js',
+  'page-guard.js',
   'content.js',
   'extpay-bridge.js',
 ]);

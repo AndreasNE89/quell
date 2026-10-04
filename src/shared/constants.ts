@@ -25,6 +25,12 @@ export const YOUTUBE_SCRIPTLETS_SCRIPT_ID = 'quell-scriptlets-youtube';
 /** The same hooks for YouTube embeds (subframes), which follow the page they are embedded in. */
 export const YOUTUBE_FRAME_SCRIPTLETS_SCRIPT_ID = 'quell-scriptlets-youtube-frames';
 
+/**
+ * MAIN-world behaviour guards (pop-unders, click traps, notification prompts) for every frame.
+ * Registered while either of their switches is on and not paused.
+ */
+export const PAGE_GUARD_SCRIPT_ID = 'quell-page-guard';
+
 /** Legacy id — unregistered on sync so older builds don't double-inject. */
 export const SCRIPTLETS_SCRIPT_ID = 'quell-scriptlets';
 

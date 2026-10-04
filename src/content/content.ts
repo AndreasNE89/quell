@@ -26,6 +26,7 @@ import { refreshSponsorBlock, startSponsorBlock, stopSponsorBlock } from './spon
 import { startDarkModeSmart, stopDarkModeSmart } from './dark-mode-smart.js';
 import { frameScope } from '../shared/frame-scope.js';
 import { listenForOverlayReports, overlayHiddenElements, setOverlayGuard } from './overlay-guard.js';
+import { setPageGuards, startGuardRelay } from './guard-relay.js';
 
 /** Marks this extension context's copy in the frame (content scripts share one world per context). */
 const INSTANCE_KEY = '__stampstackContent';
@@ -150,6 +151,9 @@ async function start(): Promise<void> {
   // The manifest's copy runs while the document is still loading; the worker's, after an update,
   // into a page that may still hold sheets the previous version's worker inserted.
   const late = document.readyState !== 'loading';
+  // First and synchronous: the MAIN-world guards hand over their token only while the document
+  // is still empty.
+  teardowns.push(startGuardRelay());
 
   bootstrapYoutube(host);
 
@@ -253,6 +257,9 @@ function fetchCosmetics(refetch: boolean): Promise<CosmeticResponse | null> {
 }
 
 function applyCosmetics(resp: CosmeticResponse): void {
+  // Script patches, not element hiding: they follow their own switches, also on a page whose
+  // element hiding is off. No answer for them (an older worker) leaves them as registered.
+  if (resp.pageGuards) setPageGuards(resp.pageGuards.popups === true, resp.pageGuards.notifications === true);
   if (resp.allowlisted) {
     currentHide = [];
     injectSpecificCss([], []);

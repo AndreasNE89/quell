@@ -21,6 +21,8 @@ export function defaultSettings(): Settings {
     customFilters: '',
     sponsorBlockCategories: {},
     blockOverlayAds: true,
+    blockPopups: true,
+    blockNotificationPrompts: true,
   };
 }
 
@@ -60,6 +62,8 @@ export const PORTABLE_SETTING_KEYS = [
   'customFilters',
   'sponsorBlockCategories',
   'blockOverlayAds',
+  'blockPopups',
+  'blockNotificationPrompts',
 ] as const;
 
 export type PortableSettings = Pick<Settings, (typeof PORTABLE_SETTING_KEYS)[number]>;
@@ -78,6 +82,8 @@ export function portableSettings(s: Settings): PortableSettings {
     customFilters: s.customFilters ?? '',
     sponsorBlockCategories: { ...(s.sponsorBlockCategories ?? {}) },
     blockOverlayAds: s.blockOverlayAds !== false,
+    blockPopups: s.blockPopups !== false,
+    blockNotificationPrompts: s.blockNotificationPrompts !== false,
   };
 }
 
@@ -143,6 +149,10 @@ export function mergeSettings(partial: Partial<Settings>): Settings {
     next.youtubeSponsorBlock = partial.youtubeSponsorBlock;
   }
   if (typeof partial.blockOverlayAds === 'boolean') next.blockOverlayAds = partial.blockOverlayAds;
+  if (typeof partial.blockPopups === 'boolean') next.blockPopups = partial.blockPopups;
+  if (typeof partial.blockNotificationPrompts === 'boolean') {
+    next.blockNotificationPrompts = partial.blockNotificationPrompts;
+  }
   if (typeof partial.darkModeEnabled === 'boolean') next.darkModeEnabled = partial.darkModeEnabled;
   // Element types are validated, not just the container: these settings can now arrive from a
   // user-supplied import file, and a single non-string entry would throw inside

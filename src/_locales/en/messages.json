@@ -20,11 +20,23 @@
   "options_backup": {
     "message": "Backup"
   },
+  "options_block_notification_prompts": {
+    "message": "Block notification spam prompts"
+  },
+  "options_block_notification_prompts_hint": {
+    "message": "Silences “Allow notifications?” requests that appear without you clicking anything, or come from ads in frames"
+  },
   "options_block_overlay_ads": {
     "message": "Block pop-up ad overlays"
   },
   "options_block_overlay_ads_hint": {
     "message": "Hides fake chat and “Close Ad” pop-ups by how they look, including ones from sites no list knows yet"
+  },
+  "options_block_popups": {
+    "message": "Block pop-unders and click hijacking"
+  },
+  "options_block_popups_hint": {
+    "message": "Stops tabs that open when you click anywhere on a page, and invisible layers that steal your first click"
   },
   "options_blocked_count_dev_only": {
     "message": "blocked count (dev only)"

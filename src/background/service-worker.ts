@@ -54,6 +54,7 @@ import {
   SCRIPTLETS_SCRIPT_ID,
   YOUTUBE_SCRIPTLETS_SCRIPT_ID,
   YOUTUBE_FRAME_SCRIPTLETS_SCRIPT_ID,
+  PAGE_GUARD_SCRIPT_ID,
   DARK_MODE_SCRIPT_ID,
   DARK_MODE_FORCE_ON_SCRIPT_ID,
   DARK_MODE_CSS_PATH,
@@ -84,6 +85,12 @@ import {
   toLicenseData,
 } from './license.js';
 import { classifyHosts } from '../shared/page-report.js';
+import {
+  emptyGuardHitCounts,
+  isGuardKind,
+  parseGuardHit,
+  type GuardHitCounts,
+} from '../shared/page-guard.js';
 import {
   customCosmeticsFor,
   parseCustomFilters,
@@ -585,6 +592,22 @@ async function syncRegisteredScripts(settings: Settings): Promise<void> {
     persistAcrossSessions: true,
   };
   const youtubeOn = shouldExist && settings.youtubeBlockSponsored !== false;
+  // Behaviour guards are script patches: the same excludes as the scriptlets (allowlist and the
+  // "script patches off" step). Frames on other hosts than the page get the worker's per-page
+  // answer through their content script (cosmetic:get's pageGuards), which can switch them off.
+  const pageGuard: chrome.scripting.RegisteredContentScript = {
+    id: PAGE_GUARD_SCRIPT_ID,
+    js: ['page-guard.js'],
+    matches: ['<all_urls>'],
+    excludeMatches: allowlistExclude,
+    runAt: 'document_start',
+    allFrames: true,
+    matchOriginAsFallback: true,
+    world: 'MAIN',
+    persistAcrossSessions: true,
+  };
+  const pageGuardOn =
+    shouldExist && (settings.blockPopups !== false || settings.blockNotificationPrompts !== false);
 
   await settleEach('syncRegisteredScripts', [
     ['legacy scriptlets cleanup', removeLegacyScriptlets()],
@@ -597,6 +620,7 @@ async function syncRegisteredScripts(settings: Settings): Promise<void> {
     // Sponsored scrub runs only when the YouTube sponsored toggle is on.
     [youtube.id, syncOneRegisteredScript(youtube, youtubeOn)],
     [youtubeFrames.id, syncOneRegisteredScript(youtubeFrames, youtubeOn)],
+    [pageGuard.id, syncOneRegisteredScript(pageGuard, pageGuardOn)],
     ['scriptlet shards', syncScriptletShards(ids, allowlistExclude)],
   ]);
 }
@@ -1287,6 +1311,7 @@ const CONTENT_SCRIPT_MESSAGES: ReadonlySet<Message['type']> = new Set<Message['t
   'sponsorblock:getSegments',
   'darkmode:get',
   'customfilters:add',
+  'guard:hit',
 ]);
 
 /** The popup, Options, or another page of this extension (never a content script). */
@@ -1389,6 +1414,12 @@ async function handleMessage(
 
     case 'options:setOverlayGuard':
       return handleSetOverlayGuard(msg.enabled);
+
+    case 'options:setPageGuard':
+      return handleSetPageGuard(msg.guard, msg.enabled);
+
+    case 'guard:hit':
+      return handleGuardHit(msg, sender);
 
     case 'sponsorblock:getCategories':
       return handleSponsorCategoriesGet();
@@ -1513,6 +1544,8 @@ async function handleCosmetic(
       procedural: [],
       disableGeneric: true,
       disableSpecific: true,
+      // The element-hiding step leaves script patches on, and these guards with them.
+      pageGuards: pageGuardsFor(site, settings),
     };
   }
   // The user's own rules ride along with the list-derived ones. Their exceptions are applied
@@ -1563,6 +1596,22 @@ async function handleCosmetic(
     // The overlay guard hides by page template, not by selector: it follows the user's switch
     // and, like the generic sheet, a list's generichide/elemhide for the page.
     overlayGuard: settings.blockOverlayAds !== false && !m.disableGeneric,
+    pageGuards: pageGuardsFor(site, settings),
+  };
+}
+
+/**
+ * The behaviour guards on a page (src/content/page-guard.ts). They patch page globals, so they
+ * belong to the "script patches" rung of the repair ladder, like the scriptlets.
+ */
+function pageGuardsFor(site: string, settings: Settings): { popups: boolean; notifications: boolean } {
+  const off =
+    settings.paused ||
+    isSiteAllowlisted(site, settings.allowlist) ||
+    fixDisablesScriptlets(resolveSiteFix(site, settings.siteFixes));
+  return {
+    popups: !off && settings.blockPopups !== false,
+    notifications: !off && settings.blockNotificationPrompts !== false,
   };
 }
 
@@ -1803,6 +1852,9 @@ async function handlePopupGet(): Promise<PopupData> {
     youtubeBlockShorts: !!settings.youtubeBlockShorts,
     youtubeSponsorBlock: settings.youtubeSponsorBlock !== false,
     blockOverlayAds: settings.blockOverlayAds !== false,
+    blockPopups: settings.blockPopups !== false,
+    blockNotificationPrompts: settings.blockNotificationPrompts !== false,
+    guardHits: await guardHitsForTab(tab?.id, hostname),
   };
 }
 
@@ -1846,6 +1898,7 @@ async function handleBreakageReport(hostname: string): Promise<BreakageReport> {
     enabledLists: rows.filter((l) => l.active).map((l) => l.id),
     refusedLists: rows.filter((l) => l.refused).map((l) => l.id),
     customRules: custom.hide.length + custom.unhide.length + (custom.procedural?.length ?? 0),
+    guards: guardStateFor(host, settings),
     darkMode: isLicenseEffectivelyPaid(license) ? dark.apply : null,
     youtube: YOUTUBE_HOST_RE.test(host)
       ? {
@@ -1893,6 +1946,19 @@ async function handleSetYoutubeOptions(
   return handlePopupGet();
 }
 
+async function handleSetPageGuard(guard: 'popups' | 'notifications', enabled: boolean): Promise<PopupData> {
+  if (guard !== 'popups' && guard !== 'notifications') return handlePopupGet();
+  await mutateSettings((s) => {
+    if (guard === 'popups') s.blockPopups = enabled === true;
+    else s.blockNotificationPrompts = enabled === true;
+  });
+  // The registration exists while either switch is on; open pages follow the switch through
+  // cosmetic:get (a page loaded before it was registered gets it on its next load).
+  await withSettings((s) => syncRegisteredScripts(s));
+  void refreshCosmeticsInOpenTabs();
+  return handlePopupGet();
+}
+
 async function handleSetOverlayGuard(enabled: boolean): Promise<PopupData> {
   await mutateSettings((s) => {
     s.blockOverlayAds = enabled === true;
@@ -1900,6 +1966,137 @@ async function handleSetOverlayGuard(enabled: boolean): Promise<PopupData> {
   // Open pages pick the switch up from cosmetic:get; off also puts back what the guard hid.
   void refreshCosmeticsInOpenTabs();
   return handlePopupGet();
+}
+
+// ---------------------------------------------------------------------------
+// Behaviour guard hits (guard:hit)
+// ---------------------------------------------------------------------------
+// Per tab, for the page on screen: groundwork for a shady-page mode and a self-learning
+// blocklist. Kept in memory and mirrored to storage.session so a worker that sleeps between
+// hits does not forget them; nothing is persisted past the browser session. Hits come from
+// content scripts, so from pages: they are counts and hostnames to weigh, never instructions.
+
+interface TabGuardHits {
+  /** Top page the counts belong to; a hit for another host starts over. */
+  host: string;
+  counts: GuardHitCounts;
+  /** Hosts the guards blocked, most recent last (bounded). */
+  offenders: string[];
+}
+
+const GUARD_HITS_KEY = 'stampstack.guardHits';
+const GUARD_HIT_CAP = 9999;
+const GUARD_OFFENDERS_MAX = 20;
+/** Per tab, at most this many hits are counted per window. */
+const GUARD_RATE_MAX = 20;
+const GUARD_RATE_WINDOW_MS = 10_000;
+const GUARD_HITS_TABS_MAX = 200;
+
+let guardHitsLoad: Promise<Map<number, TabGuardHits>> | null = null;
+const guardRate = new Map<number, { start: number; n: number }>();
+let guardHitsFlush: ReturnType<typeof setTimeout> | null = null;
+
+function loadGuardHits(): Promise<Map<number, TabGuardHits>> {
+  guardHitsLoad ??= chrome.storage.session
+    .get(GUARD_HITS_KEY)
+    .then((stored) => {
+      const map = new Map<number, TabGuardHits>();
+      const raw = stored?.[GUARD_HITS_KEY] as Record<string, TabGuardHits> | undefined;
+      for (const [id, v] of Object.entries(raw ?? {})) {
+        if (!v || typeof v.host !== 'string' || !v.counts) continue;
+        map.set(Number(id), {
+          host: v.host,
+          counts: { ...emptyGuardHitCounts(), ...v.counts },
+          offenders: Array.isArray(v.offenders) ? v.offenders.slice(-GUARD_OFFENDERS_MAX) : [],
+        });
+      }
+      return map;
+    })
+    .catch(() => new Map<number, TabGuardHits>());
+  return guardHitsLoad;
+}
+
+function scheduleGuardHitsFlush(map: Map<number, TabGuardHits>): void {
+  if (guardHitsFlush) return;
+  guardHitsFlush = setTimeout(() => {
+    guardHitsFlush = null;
+    void chrome.storage.session.set({ [GUARD_HITS_KEY]: Object.fromEntries(map) }).catch(() => {});
+  }, 1000);
+}
+
+/** Top page of a hit: the tab's, as for every other per-page decision (policyHost). */
+function guardHitTopHost(sender: chrome.runtime.MessageSender, reported: unknown): string {
+  const topUrl = sender.tab?.url;
+  if (topUrl && isHttpOrHttpsUrl(topUrl)) {
+    try {
+      return normalizeHostname(new URL(topUrl).hostname);
+    } catch {
+      /* fall through */
+    }
+  }
+  const host = typeof reported === 'string' ? normalizeHostname(reported) : '';
+  return host && isValidMatchPatternHost(host) ? host : '';
+}
+
+async function handleGuardHit(
+  msg: Extract<Message, { type: 'guard:hit' }>,
+  sender: chrome.runtime.MessageSender,
+): Promise<null> {
+  const tabId = sender.tab?.id;
+  // A prerendered page is not the tab's page yet: its hits would land on the one on screen.
+  if (tabId == null || tabId < 0 || sender.documentLifecycle === 'prerender') return null;
+  const hit = parseGuardHit({ kind: msg.kind, offenderHost: msg.offenderHost });
+  if (!hit || !isGuardKind(hit.kind)) return null;
+  const now = Date.now();
+  const rate = guardRate.get(tabId);
+  if (!rate || now - rate.start > GUARD_RATE_WINDOW_MS) guardRate.set(tabId, { start: now, n: 1 });
+  else if (++rate.n > GUARD_RATE_MAX) return null;
+  const host = guardHitTopHost(sender, msg.topHost);
+  if (!host) return null;
+
+  const map = await loadGuardHits();
+  let entry = map.get(tabId);
+  if (!entry || entry.host !== host) {
+    entry = { host, counts: emptyGuardHitCounts(), offenders: [] };
+    map.set(tabId, entry);
+    if (map.size > GUARD_HITS_TABS_MAX) map.delete(map.keys().next().value as number);
+  }
+  entry.counts[hit.kind] = Math.min(GUARD_HIT_CAP, entry.counts[hit.kind] + 1);
+  const offender = hit.offenderHost;
+  if (offender && offender !== host) {
+    entry.offenders = [...entry.offenders.filter((h) => h !== offender), offender].slice(-GUARD_OFFENDERS_MAX);
+  }
+  scheduleGuardHitsFlush(map);
+  return null;
+}
+
+/** The active tab's counts, when they belong to the page it shows now. */
+async function guardHitsForTab(tabId: number | undefined, hostname: string | null): Promise<GuardHitCounts> {
+  if (tabId == null || !hostname) return emptyGuardHitCounts();
+  const entry = (await loadGuardHits()).get(tabId);
+  return entry && entry.host === normalizeHostname(hostname) ? { ...entry.counts } : emptyGuardHitCounts();
+}
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  guardRate.delete(tabId);
+  void loadGuardHits().then((map) => {
+    if (map.delete(tabId)) scheduleGuardHitsFlush(map);
+  });
+});
+
+/** Which guards act on `host` (the breakage report names them: each can break a page). */
+function guardStateFor(
+  host: string,
+  settings: Settings,
+): { overlays: boolean; popups: boolean; notifications: boolean } {
+  const pageOff = settings.paused || isSiteAllowlisted(host, settings.allowlist);
+  return {
+    overlays:
+      !pageOff &&
+      settings.blockOverlayAds !== false &&
+      !fixDisablesCosmetics(resolveSiteFix(host, settings.siteFixes)),
+    ...pageGuardsFor(host, settings),
+  };
 }
 
 async function handleSponsorBlockGetSegments(videoId: string): Promise<SponsorBlockSegmentsData> {

@@ -4,6 +4,7 @@
 
 import type { SponsorSegment } from './sponsorblock.js';
 import type { SiteRuleRefusal } from './site-rules.js';
+import type { GuardHitCounts, GuardKind } from './page-guard.js';
 
 export type ListGroup = 'ads' | 'privacy' | 'security' | 'annoyances';
 
@@ -69,6 +70,13 @@ export interface Settings {
    * the filter lists, which cannot keep up with the throwaway domains they are served from.
    */
   blockOverlayAds: boolean;
+  /**
+   * Block pop-unders and click traps (src/content/page-guard.ts): windows opened from catch-all
+   * click listeners, invisible full-page links, and the tab-under that follows them.
+   */
+  blockPopups: boolean;
+  /** Refuse notification permission prompts nobody asked for (no click, a third-party frame). */
+  blockNotificationPrompts: boolean;
 }
 
 /**
@@ -319,6 +327,13 @@ export type Message =
   | { type: 'youtube:getOptions'; hostname: string; topHost?: string | null }
   /** Options: the pop-up ad overlay guard switch. Answered with PopupData. */
   | { type: 'options:setOverlayGuard'; enabled: boolean }
+  /** Options: the pop-under and notification-prompt guard switches. Answered with PopupData. */
+  | { type: 'options:setPageGuard'; guard: 'popups' | 'notifications'; enabled: boolean }
+  /**
+   * Content script: a behaviour guard fired in this frame. `topHost` is the frame's own view of
+   * the top page; the worker uses the tab's URL where it has one. Answered with null.
+   */
+  | { type: 'guard:hit'; kind: GuardKind; topHost?: string | null; offenderHost?: string }
   | { type: 'sponsorblock:getSegments'; videoId: string }
   | { type: 'lists:get' }
   | { type: 'lists:setEnabled'; id: string; enabled: boolean }
@@ -368,6 +383,11 @@ export interface CosmeticResponse {
   actions?: CosmeticActionData[];
   /** Run the pop-up ad overlay guard in this frame (setting on, element hiding on for the page). */
   overlayGuard?: boolean;
+  /**
+   * The behaviour guards' switches for this page (src/content/page-guard.ts). They are script
+   * patches: off when paused, allowlisted, or under the "script patches off" repair step.
+   */
+  pageGuards?: { popups: boolean; notifications: boolean };
 }
 
 /** One action filter as the content script receives it. */
@@ -418,6 +438,10 @@ export interface PopupData {
   youtubeBlockShorts: boolean;
   youtubeSponsorBlock: boolean;
   blockOverlayAds: boolean;
+  blockPopups: boolean;
+  blockNotificationPrompts: boolean;
+  /** What the behaviour guards caught on the active tab's current page (in memory, per tab). */
+  guardHits?: GuardHitCounts;
 }
 
 /**

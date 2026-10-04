@@ -29,6 +29,7 @@ import {
   type FrameFeatures,
 } from '../shared/overlay-guard.js';
 import { frameScope } from '../shared/frame-scope.js';
+import { reportGuardHit } from './guard-relay.js';
 
 type GuardState = 'unknown' | 'on' | 'off';
 
@@ -213,7 +214,10 @@ function scanInjected(): void {
   for (const el of roots) {
     if (!(el instanceof HTMLElement) || hidden.has(el)) continue;
     if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'IFRAME') continue;
-    if (judgeInjected(el)) hideEl(el);
+    if (judgeInjected(el)) {
+      hideEl(el);
+      reportGuardHit('overlay');
+    }
   }
 }
 
@@ -238,6 +242,15 @@ function isEmptyBackdrop(el: Element): boolean {
   return r.width * r.height >= innerWidth * innerHeight * 0.8;
 }
 
+function frameHost(frame: HTMLElement): string | undefined {
+  try {
+    const src = frame.getAttribute('src');
+    return src ? new URL(src, document.baseURI).hostname.toLowerCase() || undefined : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function hideReportedFrame(source: MessageEventSource): void {
   let frame: HTMLElement | null = null;
   for (const f of Array.from(document.querySelectorAll('iframe, frame'))) {
@@ -255,6 +268,7 @@ function hideReportedFrame(source: MessageEventSource): void {
     if (isMaxZFixed(p)) target = p;
   }
   hideEl(target);
+  reportGuardHit('overlay', frameHost(frame));
   const parent = target.parentElement;
   if (parent) {
     for (const sib of Array.from(parent.children)) {

@@ -131,6 +131,8 @@ function chromeStub() {
     youtubeBlockShorts: false,
     youtubeSponsorBlock: true,
     blockOverlayAds: true,
+    blockPopups: true,
+    blockNotificationPrompts: true,
     ...state.popup,
   };
   const dark = {

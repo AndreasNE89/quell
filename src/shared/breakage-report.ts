@@ -38,6 +38,11 @@ export interface BreakageFacts {
   darkMode?: boolean | null;
   /** The YouTube switches, on a YouTube host; null elsewhere. */
   youtube?: { sponsored: boolean; shorts: boolean; sponsorBlock: boolean } | null;
+  /**
+   * The list-independent guards acting on this host: the overlay guard (element hiding) and the
+   * pop-under and notification-prompt guards (script patches). Each can break a page.
+   */
+  guards?: { overlays: boolean; popups: boolean; notifications: boolean };
   /** e.g. "Chrome 138" — best effort, "unknown" is fine. */
   browser: string;
   now: number;
@@ -92,6 +97,14 @@ function diagnostics(facts: BreakageFacts): string {
       'youtube',
       `sponsored ${y.sponsored ? 'hidden' : 'shown'}, shorts ${y.shorts ? 'hidden' : 'shown'}, ` +
         `sponsorblock ${y.sponsorBlock ? 'on' : 'off'}`,
+    ]);
+  }
+  if (facts.guards) {
+    const g = facts.guards;
+    const onOff = (b: boolean): string => (b ? 'on' : 'off');
+    rows.push([
+      'page guards',
+      `overlays ${onOff(g.overlays)}, pop-ups ${onOff(g.popups)}, notification prompts ${onOff(g.notifications)}`,
     ]);
   }
   rows.push(['browser', facts.browser]);
