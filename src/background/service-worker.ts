@@ -192,6 +192,21 @@ import {
 import scriptletShardJson from '../generated/scriptlet-shards.json';
 import metaJson from '../generated/meta.json';
 import trackerJson from '../generated/trackers.json';
+import type { RateCardData } from '../shared/types.js';
+import {
+  RATE_CARD_KEY,
+  RATE_CARD_BLOCKED_THRESHOLD,
+  RATE_CARD_PAGE_THRESHOLD,
+  addWins,
+  applyRateCardAction,
+  isRateCardEligible,
+  recordForInstall,
+  winsSettled,
+  WinBatcher,
+  type RateCardAction,
+  type RateCardRecord,
+} from '../shared/rate-card.js';
+import { feedbackUrl, storeReviewUrl, uninstallUrl } from '../shared/feedback-links.js';
 
 // Only the host index: the rules themselves ship as MAIN-world files (scriptlet-shards.ts).
 const SHARDS = scriptletShardJson as ShardIndex;
@@ -212,6 +227,101 @@ void chrome.storage.local
 
 // Per-tab blocked counters (rebuilt on SW wake; best-effort for the badge).
 const tabBlocked = new Map<number, number>();
+
+// ---------------------------------------------------------------------------
+// Rating card + uninstall survey (src/shared/rate-card.ts, src/shared/feedback-links.ts)
+// ---------------------------------------------------------------------------
+//
+// Wins are counted in memory (WinBatcher in src/shared/rate-card.ts), so the blocking path only
+// ever pays an increment. They are written once per RATE_WIN_FLUSH_MS, as soon as
+// RATE_WIN_FLUSH_BATCH are pending (a killed worker's timer never fires, so that bounds the
+// loss), when the popup asks for its card or stats, and on onSuspend. Once the record says the
+// card is answered or the wins are in, counting stops for the rest of the worker's life. Store
+// builds have no per-request events (see RATE_CARD_PAGE_THRESHOLD), so there a filtered page is
+// the win.
+
+const RATE_WIN_THRESHOLD = STATS_RELIABLE ? RATE_CARD_BLOCKED_THRESHOLD : RATE_CARD_PAGE_THRESHOLD;
+let rateWinsDone = false;
+
+let rateChain: Promise<unknown> = Promise.resolve();
+/** Serialized read-modify-write of the record: the win flush and a popup press can overlap. */
+function mutateRateCard(
+  fn: (current: unknown) => RateCardRecord | null,
+): Promise<RateCardRecord | null> {
+  const next = rateChain.then(async () => {
+    const got = await chrome.storage.local.get(RATE_CARD_KEY);
+    const rec = fn(got[RATE_CARD_KEY]);
+    if (rec) await chrome.storage.local.set({ [RATE_CARD_KEY]: rec });
+    return rec;
+  });
+  rateChain = next.catch(() => undefined);
+  return next;
+}
+
+const rateWins = new WinBatcher({
+  write: (add) =>
+    mutateRateCard((cur) => {
+      if (winsSettled(cur, RATE_WIN_THRESHOLD)) {
+        rateWinsDone = true;
+        return null;
+      }
+      const rec = addWins(cur, add, Date.now());
+      if (winsSettled(rec, RATE_WIN_THRESHOLD)) rateWinsDone = true;
+      return rec;
+    })
+      .then(() => {
+        if (rateWinsDone) rateWins.stop();
+      })
+      .catch((e) => console.warn('[StampStack] rate card count not saved', e)),
+  now: () => Date.now(),
+  setTimer: (fn, ms) => setTimeout(fn, ms),
+  clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
+});
+
+function noteRateWin(): void {
+  if (!rateWinsDone) rateWins.note();
+}
+
+/** Writes pending wins and waits for every queued record write. Never rejects. */
+async function settleRateWins(): Promise<void> {
+  await rateWins.flush().catch(() => undefined);
+  await rateChain;
+}
+
+// Best effort: Chrome may stop a worker without it, which is why the batch bound exists.
+chrome.runtime.onSuspend?.addListener(() => void rateWins.flush().catch(() => undefined));
+
+function feedbackLinks(): { uninstall: string; feedback: string } {
+  const version = chrome.runtime.getManifest().version;
+  const lang = chrome.i18n?.getUILanguage?.() ?? 'en';
+  return { uninstall: uninstallUrl(version, lang), feedback: feedbackUrl(version, lang) };
+}
+
+/** Set on every install, update and browser start, as Chrome documents; a no-op elsewhere. */
+function setUninstallSurvey(): void {
+  try {
+    const done = chrome.runtime.setUninstallURL(feedbackLinks().uninstall) as Promise<void> | undefined;
+    done?.catch((e: unknown) => console.warn('[StampStack] setUninstallURL failed', e));
+  } catch (e) {
+    console.warn('[StampStack] setUninstallURL failed', e);
+  }
+}
+
+async function handleRateCardGet(): Promise<RateCardData> {
+  await settleRateWins();
+  const got = await chrome.storage.local.get(RATE_CARD_KEY);
+  return {
+    show: isRateCardEligible(got[RATE_CARD_KEY], Date.now(), RATE_WIN_THRESHOLD),
+    reviewUrl: storeReviewUrl(chrome.runtime.id),
+    feedbackUrl: feedbackLinks().feedback,
+  };
+}
+
+async function handleRateCardAct(action: unknown): Promise<{ ok: boolean }> {
+  if (action !== 'rate' && action !== 'feedback' && action !== 'dismiss') return { ok: false };
+  await mutateRateCard((cur) => applyRateCardAction(cur, action as RateCardAction, Date.now()));
+  return { ok: true };
+}
 
 // ---------------------------------------------------------------------------
 // Compiled cosmetic data, read from the package when needed (REVIEW_2026-09-24 B35)
@@ -1316,6 +1426,10 @@ chrome.commands?.onCommand.addListener((command) => {
 initLicense(onLicenseUnlocked);
 
 chrome.runtime.onInstalled.addListener((details) => {
+  setUninstallSurvey();
+  void mutateRateCard((cur) => recordForInstall(cur, details.reason, Date.now())).catch((e) =>
+    console.warn('[StampStack] rate card record not saved', e),
+  );
   // Fresh installs only. On an update the user's toggles are already their own answer, and
   // re-applying a regional default would silently switch back on a list they turned off.
   if (details.reason === 'install') void applyLocaleDefaults();
@@ -1323,7 +1437,10 @@ chrome.runtime.onInstalled.addListener((details) => {
   void init('full');
   if (details.reason === 'install' || details.reason === 'update') void reinjectContentScripts();
 });
-chrome.runtime.onStartup.addListener(() => void init('full'));
+chrome.runtime.onStartup.addListener(() => {
+  setUninstallSurvey();
+  void init('full');
+});
 // Module scope: this is the every-wake path, not a start. Keep it cheap.
 void init('wake');
 
@@ -1396,6 +1513,7 @@ if (debug) {
     tabBlocked.set(tabId, next);
     void chrome.action.setBadgeText({ tabId, text: next > 999 ? '999+' : String(next) });
     void bumpTotal();
+    noteRateWin();
   });
 
   // Reset the per-tab badge counter on top-frame navigation. Only meaningful alongside
@@ -1486,6 +1604,7 @@ async function handleMessage(
 
     case 'popup:get':
       void maybeReverifyLicense().catch(() => {});
+      void settleRateWins();
       return handlePopupGet();
 
     case 'popup:toggleSite':
@@ -1590,6 +1709,7 @@ async function handleMessage(
       return handleListSetEnabled(msg.id, msg.enabled);
 
     case 'stats:get':
+      void settleRateWins();
       return handleStatsGet();
 
     case 'darkmode:get':
@@ -1626,6 +1746,12 @@ async function handleMessage(
 
     case 'license:devUnlock':
       return handleLicenseDevUnlock();
+
+    case 'rateCard:get':
+      return handleRateCardGet();
+
+    case 'rateCard:act':
+      return handleRateCardAct(msg.action);
 
     default:
       void (msg satisfies never);
@@ -1702,6 +1828,8 @@ async function handleCosmetic(
       pageGuards: pageGuardsFor(site, settings),
     };
   }
+  // Store builds' rating-card win: a fresh top document StampStack is filtering.
+  if (!STATS_RELIABLE && top && !refetch && sender.documentLifecycle !== 'prerender') noteRateWin();
   // The user's own rules ride along with the list-derived ones. Their exceptions are applied
   // inside customCosmeticsFor, and their unhides also cancel list hides, procedural rules and
   // actions (matchCosmetic's userUnhide) — a user must be able to override a filter list, not

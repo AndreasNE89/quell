@@ -525,6 +525,9 @@
   "options_save_filters": {
     "message": "保存过滤规则"
   },
+  "options_send_feedback": {
+    "message": "发送反馈"
+  },
   "options_setting_not_saved": {
     "message": "此更改未保存。请重试。"
   },
@@ -999,6 +1002,21 @@
   },
   "popup_picker_could_not_start": {
     "message": "选择器无法在此启动。"
+  },
+  "popup_rate_body": {
+    "message": "花几秒评个分，能帮更多人找到它。"
+  },
+  "popup_rate_it": {
+    "message": "去评分"
+  },
+  "popup_rate_not_now": {
+    "message": "以后再说"
+  },
+  "popup_rate_something_off": {
+    "message": "哪里不对劲？"
+  },
+  "popup_rate_title": {
+    "message": "喜欢 StampStack 吗？"
   },
   "popup_reload": {
     "message": "重新加载"

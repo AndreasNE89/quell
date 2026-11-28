@@ -204,4 +204,6 @@ When answering Chrome Web Store privacy practices, disclose:
 - ExtensionPay's library stores a license key and, once the user has paid or signed in, the purchase email in `chrome.storage.sync`, which Chrome syncs across the user's signed-in browsers (StampStack's own license cache is in `chrome.storage.local`); it always stores the install date there too
 - SponsorBlock: on by default; sends a 4-character SHA-256 hash prefix of the video id to sponsor.ajay.app (never the video id or page URL, no cookies), and can be turned off in Options
 - No browsing history shared with the payment provider
+- Optional uninstall survey and feedback page on ext-feedback.andreas-nelvik-engebretsen.workers.dev: receive only what the person chooses to submit, plus the extension name, version and UI language (in the page address); no identifiers. Opened as ordinary tabs, never fetched by the extension
+- Rating-card counters (install date, blocked-request or filtered-page count, card answer) stay in `chrome.storage.local` and are never sent
 - Update the hosted privacy policy URL after publishing `docs/privacy-policy.html`

@@ -5,6 +5,7 @@ import type {
   Message,
   PageReport,
   PopupData,
+  RateCardData,
   SiteFixLevel,
   SiteToggleData,
 } from '../shared/types.js';
@@ -88,6 +89,11 @@ const el = {
   missedAd: $('missedAd'),
   reportMissedAd: $<HTMLButtonElement>('reportMissedAd'),
   reportMissedAdNote: $('reportMissedAdNote'),
+  rateCard: $('rateCard'),
+  rateIt: $<HTMLButtonElement>('rateIt'),
+  rateOff: $<HTMLButtonElement>('rateOff'),
+  rateClose: $<HTMLButtonElement>('rateClose'),
+  darkGroup: $<HTMLDetailsElement>('darkGroup'),
 };
 
 /** `{ok:false}` answers from the worker. `code` is optional until the worker sends one. */
@@ -157,6 +163,9 @@ let currentSite: SiteState | null = null;
 let darkCurrent: DarkModeData | null = null;
 /** The picker shortcut Chrome actually assigned; '' when none. */
 let pickShortcut = '';
+/** popup:get got no answer: the panel is an error state, and nothing else belongs beside it. */
+let loadFailed = false;
+let rateCard: RateCardData | null = null;
 
 function statusLine(data: PopupData, site: SiteState): string {
   // chrome://, about:, file:, the PDF viewer and the Web Store: nothing is filtered there and
@@ -351,6 +360,8 @@ function renderRepair(data: PopupData, site: SiteState): void {
 }
 
 function renderLoadFailed(): void {
+  loadFailed = true;
+  syncRateCard();
   // Leave every control in the markup's disabled state: with no answer there is nothing true to
   // show, and the old defaults ("Blocking on this site", 0 blocked) were claims.
   el.siteSub.textContent = msg('popup_load_failed');
@@ -597,8 +608,10 @@ async function refresh(): Promise<void> {
     renderLoadFailed();
     return;
   }
+  loadFailed = false;
   show(data);
   await loadDark();
+  await loadRateCard();
   // Last: it round-trips to the content script, so never let it delay the main UI.
   await loadReport();
 }
@@ -1013,6 +1026,59 @@ el.darkResetBtn.addEventListener('click', async () => {
 // drawn the old state. Follow it; a check that changed nothing shown is ignored.
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && licenseChangeIsVisible(changes[LICENSE_STORAGE_KEY])) void loadDark();
+});
+
+// --- Rating card -------------------------------------------------------------
+
+/**
+ * Shown only when the worker says it is due, and never beside a warning, the reload prompt, the
+ * open repair panel or the dark-mode offer (the latter only counts while its group is open).
+ */
+function syncRateCard(): void {
+  const busy =
+    loadFailed ||
+    !el.strictNote.hidden ||
+    !el.reloadNote.hidden ||
+    !el.repairPanel.hidden ||
+    (el.darkGroup.open && !el.darkUpsell.hidden);
+  const hide = !rateCard?.show || busy;
+  // Only on a change: re-setting `hidden` queues a mutation, and the observer below would loop.
+  if (el.rateCard.hidden !== hide) el.rateCard.hidden = hide;
+}
+
+async function loadRateCard(): Promise<void> {
+  rateCard = await request<RateCardData>({ type: 'rateCard:get' }, 2);
+  syncRateCard();
+}
+
+async function rateCardAct(action: 'rate' | 'feedback' | 'dismiss'): Promise<void> {
+  const url =
+    action === 'rate' ? rateCard?.reviewUrl : action === 'feedback' ? rateCard?.feedbackUrl : null;
+  // Answered either way: the card does not come back on the next open while the write lands.
+  if (rateCard) rateCard.show = false;
+  syncRateCard();
+  // Record the answer first: opening an active tab closes the popup, which would cut off a
+  // write sent afterwards and leave the card pending for the next open.
+  await request({ type: 'rateCard:act', action }, 2);
+  if (url) {
+    try {
+      await chrome.tabs.create({ url, active: true });
+    } catch (e) {
+      console.warn('[StampStack] could not open', url, e);
+    }
+  }
+}
+
+el.rateIt.addEventListener('click', () => void rateCardAct('rate'));
+el.rateOff.addEventListener('click', () => void rateCardAct('feedback'));
+el.rateClose.addEventListener('click', () => void rateCardAct('dismiss'));
+el.darkGroup.addEventListener('toggle', syncRateCard);
+// The things the card must not sit beside are shown and hidden from many places; follow the
+// attribute instead of calling syncRateCard from each of them.
+new MutationObserver(syncRateCard).observe(document.body, {
+  subtree: true,
+  attributes: true,
+  attributeFilter: ['hidden'],
 });
 
 function openOptions(): void {

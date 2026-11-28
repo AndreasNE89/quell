@@ -185,7 +185,7 @@
       </div>
     </details>
 
-    <details class="group">
+    <details class="group" id="darkGroup">
       <summary class="group-head">
         <span class="group-title" data-i18n="popup_dark_mode">Dark mode</span>
         <span class="group-state" id="darkSummary"></span>
@@ -231,6 +231,20 @@
         <p class="dark-hint" id="darkHint" role="status" hidden></p>
       </div>
     </details>
+
+    <!-- Once-only rating card (src/shared/rate-card.ts). Inline above the footer so it never
+         covers a control, and popup.ts keeps it hidden while a warning, the reload prompt, the
+         repair panel or the dark-mode offer is on screen. Both actions always show together:
+         store policy forbids steering only happy users to the review page. -->
+    <section class="rate-card" id="rateCard" aria-label="Enjoying StampStack?" data-i18n-attr="aria-label:popup_rate_title" hidden>
+      <button type="button" class="rate-close" id="rateClose" title="Not now" aria-label="Not now" data-i18n-attr="title:popup_rate_not_now,aria-label:popup_rate_not_now">×</button>
+      <p class="rate-title" data-i18n="popup_rate_title">Enjoying StampStack?</p>
+      <p class="rate-body" data-i18n="popup_rate_body">A quick rating helps other people find it.</p>
+      <div class="rate-actions">
+        <button type="button" class="btn-buy rate-btn" id="rateIt" data-i18n="popup_rate_it">Rate it</button>
+        <button type="button" class="btn-buy btn-secondary rate-btn" id="rateOff" data-i18n="popup_rate_something_off">Something's off?</button>
+      </div>
+    </section>
 
     <footer class="foot">
       <label class="switch-row pause-row">

@@ -406,7 +406,18 @@ export type Message =
   | { type: 'license:openRestore' }
   | { type: 'license:refresh' }
   /** Unpacked installs only — unlocks paid gate for local QA. */
-  | { type: 'license:devUnlock' };
+  | { type: 'license:devUnlock' }
+  /** Popup: whether the once-only rating card may show now (src/shared/rate-card.ts). */
+  | { type: 'rateCard:get' }
+  /** Popup: a press on the rating card. The popup opens the page itself. */
+  | { type: 'rateCard:act'; action: 'rate' | 'feedback' | 'dismiss' };
+
+export interface RateCardData {
+  show: boolean;
+  /** Chrome Web Store reviews page for this install's id. */
+  reviewUrl: string;
+  feedbackUrl: string;
+}
 
 export interface CosmeticResponse {
   allowlisted: boolean;

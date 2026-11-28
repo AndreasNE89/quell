@@ -135,6 +135,8 @@ Permissions:
 - storage: settings and site allowlist in chrome.storage.local; the ExtensionPay payment library keeps its license key (and a buyer's email) in chrome.storage.sync
 - host <all_urls>: required for general-purpose blocking on websites
 
+Optional feedback: an uninstall survey (chrome.runtime.setUninstallURL) and a "Send feedback" link open pages on ext-feedback.andreas-nelvik-engebretsen.workers.dev in a normal tab. The URL carries only the extension name, version and UI language; the page receives only what the user submits. A one-time rating card in the popup is driven by on-device counters only.
+
 Network requests the extension makes itself: SponsorBlock segment lookups to sponsor.ajay.app (on by default; a 4-character SHA-256 prefix of the video id, no cookies) and, for the optional $2 dark-mode unlock, ExtensionPay (extensionpay.com) once the user opens checkout or restore.
 
 No remote code execution. No analytics. Privacy policy: <PASTE_YOUR_HTTPS_URL>

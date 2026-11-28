@@ -738,3 +738,56 @@ body.allowlisted .site {
 .missed-ad {
   margin: 8px 2px 0;
 }
+
+/* Once-only rating card. A card on the panel's own tokens, so it follows the dark theme. */
+.rate-card {
+  position: relative;
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.rate-title {
+  margin: 0 22px 2px 0;
+  font-weight: 600;
+}
+.rate-body {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.rate-actions {
+  display: flex;
+  gap: 6px;
+}
+.rate-actions .rate-btn {
+  flex: 1;
+  width: auto;
+  margin-top: 0;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+.rate-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.rate-close:hover {
+  color: var(--fg);
+}
+.rate-close:focus-visible,
+.rate-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

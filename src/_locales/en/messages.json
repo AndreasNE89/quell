@@ -525,6 +525,9 @@
   "options_save_filters": {
     "message": "Save filters"
   },
+  "options_send_feedback": {
+    "message": "Send feedback"
+  },
   "options_setting_not_saved": {
     "message": "That change was not saved. Try again."
   },
@@ -999,6 +1002,21 @@
   },
   "popup_picker_could_not_start": {
     "message": "The picker could not start here."
+  },
+  "popup_rate_body": {
+    "message": "A quick rating helps other people find it."
+  },
+  "popup_rate_it": {
+    "message": "Rate it"
+  },
+  "popup_rate_not_now": {
+    "message": "Not now"
+  },
+  "popup_rate_something_off": {
+    "message": "Something’s off?"
+  },
+  "popup_rate_title": {
+    "message": "Enjoying StampStack?"
   },
   "popup_reload": {
     "message": "Reload"

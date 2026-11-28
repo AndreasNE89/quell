@@ -525,6 +525,9 @@
   "options_save_filters": {
     "message": "儲存過濾規則"
   },
+  "options_send_feedback": {
+    "message": "傳送意見回饋"
+  },
   "options_setting_not_saved": {
     "message": "此變更未儲存。請再試一次。"
   },
@@ -999,6 +1002,21 @@
   },
   "popup_picker_could_not_start": {
     "message": "元素挑選器無法在此啟動。"
+  },
+  "popup_rate_body": {
+    "message": "花幾秒評個分，能幫更多人找到它。"
+  },
+  "popup_rate_it": {
+    "message": "去評分"
+  },
+  "popup_rate_not_now": {
+    "message": "以後再說"
+  },
+  "popup_rate_something_off": {
+    "message": "哪裡怪怪的？"
+  },
+  "popup_rate_title": {
+    "message": "喜歡 StampStack 嗎？"
   },
   "popup_reload": {
     "message": "重新載入"

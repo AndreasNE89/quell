@@ -22,6 +22,7 @@ import { siteFixLabel } from '../shared/site-fix.js';
 import { siteRuleCovers, siteRuleKeyFromInput, siteRuleScope } from '../shared/site-rules.js';
 import { listAge, localizedListDate } from '../shared/list-age.js';
 import { applyI18n, msg, uiLanguage } from '../shared/i18n.js';
+import { feedbackUrl } from '../shared/feedback-links.js';
 import { LICENSE_STORAGE_KEY, STORAGE_KEY } from '../shared/constants.js';
 import { licenseChangeIsVisible } from '../shared/dark-mode.js';
 import { listRowState } from './list-state.js';
@@ -768,6 +769,10 @@ function renderDarkMode(data: DarkModeData): void {
 async function loadVersion(): Promise<void> {
   const man = chrome.runtime.getManifest();
   $('ver').textContent = man.version;
+  $<HTMLAnchorElement>('sendFeedback').href = feedbackUrl(
+    man.version,
+    chrome.i18n?.getUILanguage?.() ?? 'en',
+  );
 }
 
 $<HTMLInputElement>('darkModeEnabled').addEventListener('change', async () => {
