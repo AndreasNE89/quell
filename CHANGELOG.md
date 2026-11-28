@@ -2,6 +2,23 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
+## 2.6.0
+
+A small release: an easier way to tell the developer what works and what does not. Blocking is
+unchanged from 2.5.0.
+
+- **"Enjoying StampStack?" card in the popup, shown once.** After about a week and 1,000 blocked
+  requests, the popup asks once for a rating, with "Something's off?" next to it for problems.
+  "Not now" puts it off; the second time, it is gone for good. The counters that decide this
+  stay on your device.
+- **"Send feedback" in Settings** opens a short feedback page.
+- **Optional uninstall survey.** If you remove StampStack, a short survey opens in a tab. You can
+  close it without answering.
+- **Privacy policy updated.** It describes the rating-card counters and what the feedback and
+  survey pages receive: only what you type, plus the extension name, version and interface
+  language. Your IP address is used only to limit how often answers can be sent, and is not
+  stored.
+
 ## 2.5.0
 
 StampStack now goes after the tricks shady sites use, not only the ads filter lists know about.
