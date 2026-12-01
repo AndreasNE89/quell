@@ -72,8 +72,11 @@ export const LICENSE_GRACE_MS = 14 * 24 * 60 * 60 * 1000;
  */
 export const LICENSE_FUTURE_SKEW_MS = 24 * 60 * 60 * 1000;
 
-/** User-facing price for dark mode (matches ExtensionPay plan). */
-export const DARK_MODE_PRICE_LABEL = '$2';
+/**
+ * User-facing price for dark mode (matches ExtensionPay plan). "US$", not "$": the plan is
+ * charged in US dollars, and in zh_TW a bare "$2" reads as NT$2.
+ */
+export const DARK_MODE_PRICE_LABEL = 'US$2';
 
 /** Where breakage reports go. Same address as the privacy policy's contact. */
 export const SUPPORT_EMAIL = 'andreas.nelvik.engebretsen@gmail.com';

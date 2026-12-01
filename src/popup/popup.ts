@@ -81,6 +81,7 @@ const el = {
   darkRestoreBtn: $<HTMLButtonElement>('darkRestoreBtn'),
   darkDevUnlockBtn: $<HTMLButtonElement>('darkDevUnlockBtn'),
   darkHint: $('darkHint'),
+  darkThanks: $('darkThanks'),
   strictNote: $('strictNote'),
   strictNoteText: $('strictNoteText'),
   strictOffBtn: $<HTMLButtonElement>('strictOffBtn'),
@@ -166,6 +167,8 @@ let pickShortcut = '';
 /** popup:get got no answer: the panel is an error state, and nothing else belongs beside it. */
 let loadFailed = false;
 let rateCard: RateCardData | null = null;
+/** The thank-you note was put on screen in this popup (the worker then stops reporting it due). */
+let thanksShown = false;
 
 function statusLine(data: PopupData, site: SiteState): string {
   // chrome://, about:, file:, the PDF viewer and the Web Store: nothing is filtered there and
@@ -396,6 +399,32 @@ async function loadShortcut(): Promise<void> {
 }
 
 function renderDarkMode(data: DarkModeData): void {
+  drawDarkMode(data);
+  syncDarkThanks();
+}
+
+/**
+ * The one-time thank-you after the first unlock. Never beside a darkHint message, warning or
+ * not: it waits for an open with nothing else to say. Its group is opened for it, since a note
+ * inside a collapsed group would count as shown unseen, and the worker is told straight away
+ * because the popup can close at any moment.
+ */
+function syncDarkThanks(): void {
+  const d = darkCurrent;
+  const show =
+    !loadFailed &&
+    !!d?.paid &&
+    d.enabled &&
+    (thanksShown || !!d.thanks) &&
+    el.darkHint.hidden;
+  if (el.darkThanks.hidden !== !show) el.darkThanks.hidden = !show;
+  if (!show || thanksShown) return;
+  thanksShown = true;
+  el.darkGroup.open = true;
+  void request({ type: 'darkmode:thanked' }, 2);
+}
+
+function drawDarkMode(data: DarkModeData): void {
   darkCurrent = data;
   el.darkUpsellText.textContent = msg('popup_dark_upsell', [data.license.priceLabel]);
   const host = data.hostname;
@@ -435,8 +464,9 @@ function renderDarkMode(data: DarkModeData): void {
     } else if (!data.license.configured) {
       note(el.darkHint, msg('popup_dark_hint_purchases_unavailable'), false);
     } else {
-      // Production unpaid: nudge restore so reinstalls convert without support tickets.
-      note(el.darkHint, msg('popup_dark_hint_already_paid'), false);
+      // Production unpaid: the upsell line already says how to restore; saying it twice cost
+      // a line of popup height and read as boilerplate.
+      note(el.darkHint, '', false);
     }
     return;
   }
@@ -1073,9 +1103,12 @@ el.rateIt.addEventListener('click', () => void rateCardAct('rate'));
 el.rateOff.addEventListener('click', () => void rateCardAct('feedback'));
 el.rateClose.addEventListener('click', () => void rateCardAct('dismiss'));
 el.darkGroup.addEventListener('toggle', syncRateCard);
-// The things the card must not sit beside are shown and hidden from many places; follow the
-// attribute instead of calling syncRateCard from each of them.
-new MutationObserver(syncRateCard).observe(document.body, {
+// The things the card (and the thank-you note) must not sit beside are shown and hidden from
+// many places; follow the attribute instead of calling the syncs from each of them.
+new MutationObserver(() => {
+  syncRateCard();
+  syncDarkThanks();
+}).observe(document.body, {
   subtree: true,
   attributes: true,
   attributeFilter: ['hidden'],

@@ -200,6 +200,7 @@ import {
   addWins,
   applyRateCardAction,
   isRateCardEligible,
+  reachWins,
   recordForInstall,
   winsSettled,
   WinBatcher,
@@ -1269,8 +1270,9 @@ async function runInit(mode: InitMode): Promise<void> {
 
   const cached = await loadLicense();
   const wasPaid = isLicenseEffectivelyPaid(cached);
-  // Someone who paid before the first-unlock marker existed has had their unlock already.
-  if (wasPaid) await markDarkModeUnlockedOnce();
+  // Someone who paid before the first-unlock marker existed has had their unlock already: no
+  // thank-you note, and no rating card on its account.
+  if (wasPaid) await markDarkModeUnlockedOnce(false);
 
   // One-shot migration, and already flag-guarded; onInstalled covers the upgrade case, so it
   // does not need to touch storage on every wake.
@@ -1315,15 +1317,38 @@ async function runInit(mode: InitMode): Promise<void> {
 
 const AUTO_OFF_RESET_KEY = 'stampstack.darkAutoOffReset.v1';
 const DARK_AUTO_ENABLE_KEY = 'stampstack.darkAutoEnable.v1';
-/** Set once dark mode has been switched on for a first unlock; later unlocks leave it alone. */
+/**
+ * Set once dark mode has been switched on for a first unlock; later unlocks leave it alone.
+ * `true`, or DARK_UNLOCK_THANKS while the popup still owes the buyer its one-time thank-you
+ * note (the same key rather than a new one: nothing else is stored for the note).
+ */
 const DARK_UNLOCKED_ONCE_KEY = 'stampstack.darkUnlockedOnce.v1';
+const DARK_UNLOCK_THANKS = 'thank';
 
-/** Record the first unlock. True only for the call that recorded it. */
-async function markDarkModeUnlockedOnce(): Promise<boolean> {
+/**
+ * Record the first unlock. True only for the call that recorded it. `celebrate` is for a real
+ * purchase or restore seen happening: the popup's thank-you note becomes due, and the unlock
+ * counts as all the rating card's wins (its week, "Not now" and at-most-twice rules still apply).
+ */
+async function markDarkModeUnlockedOnce(celebrate: boolean): Promise<boolean> {
   const flag = await chrome.storage.local.get(DARK_UNLOCKED_ONCE_KEY);
   if (flag[DARK_UNLOCKED_ONCE_KEY]) return false;
-  await chrome.storage.local.set({ [DARK_UNLOCKED_ONCE_KEY]: true });
+  await chrome.storage.local.set({ [DARK_UNLOCKED_ONCE_KEY]: celebrate ? DARK_UNLOCK_THANKS : true });
+  if (celebrate) {
+    await mutateRateCard((cur) => reachWins(cur, RATE_WIN_THRESHOLD, Date.now())).catch((e) =>
+      console.warn('[StampStack] rate card record not saved', e),
+    );
+  }
   return true;
+}
+
+/** The popup showed the thank-you note: it is not due again. */
+async function handleDarkModeThanked(): Promise<{ ok: boolean }> {
+  const flag = await chrome.storage.local.get(DARK_UNLOCKED_ONCE_KEY);
+  if (flag[DARK_UNLOCKED_ONCE_KEY] === DARK_UNLOCK_THANKS) {
+    await chrome.storage.local.set({ [DARK_UNLOCKED_ONCE_KEY]: true });
+  }
+  return { ok: true };
 }
 
 /** Remove force-off entries that were auto-persisted under the invert false-positive bug. */
@@ -1347,7 +1372,7 @@ async function clearBuggyAutoOffOverrides(): Promise<void> {
  * "unpaid" and then "paid" again.
  */
 async function onLicenseUnlocked(license: LicenseState): Promise<void> {
-  if (await markDarkModeUnlockedOnce()) {
+  if (await markDarkModeUnlockedOnce(true)) {
     await mutateSettings((s) => {
       s.darkModeEnabled = true;
     });
@@ -1724,6 +1749,9 @@ async function handleMessage(
 
     case 'darkmode:setSiteOverride':
       return handleDarkModeSetSiteOverride(msg.hostname, msg.override);
+
+    case 'darkmode:thanked':
+      return handleDarkModeThanked();
 
     case 'cosmetic:refresh':
     case 'darkmode:refresh':
@@ -3254,8 +3282,14 @@ async function handleDarkModeGet(hostname?: string | null): Promise<DarkModeData
       }
     }
   }
-  const license = await loadLicense();
-  return buildDarkModeData(settings, license, host);
+  const [license, flag] = await Promise.all([
+    loadLicense(),
+    chrome.storage.local.get(DARK_UNLOCKED_ONCE_KEY),
+  ]);
+  const data = await buildDarkModeData(settings, license, host);
+  // Extension pages only (content scripts get handleDarkModeGetForPage's two fields).
+  if (data.paid && flag[DARK_UNLOCKED_ONCE_KEY] === DARK_UNLOCK_THANKS) data.thanks = true;
+  return data;
 }
 
 /**
@@ -3332,7 +3366,8 @@ async function handleLicenseRefresh(): Promise<LicenseData> {
 async function handleLicenseDevUnlock(): Promise<{ ok: boolean; error?: string; darkMode?: DarkModeData }> {
   const result = await devUnlock();
   if (!result.ok || !result.license) return { ok: false, error: result.error };
-  await markDarkModeUnlockedOnce();
+  // Stands in for a purchase in unpacked QA, so it shows what a buyer sees after one.
+  await markDarkModeUnlockedOnce(true);
   await mutateSettings((s) => {
     s.darkModeEnabled = true;
   });

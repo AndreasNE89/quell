@@ -174,7 +174,7 @@ function license(over = {}) {
     provider: 'none',
     configured: true,
     unpacked: false,
-    priceLabel: '$2',
+    priceLabel: 'US$2',
     ...over,
   };
 }
@@ -419,6 +419,67 @@ test('popup: a purchase the worker verifies after the popup drew unlocks it in p
   assert.equal(await isHidden(page, '#darkUpsell'), true, 'still offering the purchase just made');
   assert.equal(await isHidden(page, '#darkBuyBtn'), true);
   assert.equal(await isHidden(page, '#darkModeRow'), false);
+});
+
+test('popup: the dark-mode offer says the price in US dollars and the restore once', async (t) => {
+  const ui = await open(t, 'popup', popupReplies());
+  if (!ui) return;
+  await ui.settle();
+  const { page } = ui;
+  assert.equal(await text(page, '#darkSummary'), 'US$2');
+  await page.click('details:has(#darkSummary) > summary');
+  const offer = await text(page, '#darkUpsellText');
+  assert.ok(offer.includes('One-time US$2 unlock'), offer);
+  // Restore works where the purchase can follow: Chrome, not "every browser".
+  assert.ok(offer.includes('Already paid? Restore it in any Chrome browser'), offer);
+  assert.equal(await isHidden(page, '#darkHint'), true, 'the restore line was said twice');
+});
+
+test('popup: the first unlock thanks the buyer once, in the open group, and tells the worker', async (t) => {
+  const paid = (over = {}) =>
+    darkData({ paid: true, enabled: true, apply: true, ...over }, { provider: 'extensionpay' });
+  const ui = await open(
+    t,
+    'popup',
+    popupReplies({}, { 'darkmode:get': paid({ thanks: true }), 'darkmode:setEnabled': null, 'darkmode:thanked': { ok: true } }),
+  );
+  if (!ui) return;
+  await ui.settle();
+  const { page, log } = ui;
+  assert.equal(await isHidden(page, '#darkThanks'), false);
+  assert.equal(await text(page, '#darkThanks'), 'Dark mode is on. Thanks for supporting StampStack.');
+  assert.equal(await page.locator('#darkGroup').evaluate((d) => d.open), true, 'shown inside a collapsed group');
+  assert.equal(log.filter((m) => m.type === 'darkmode:thanked').length, 1);
+  // A warning takes its place: never the two side by side.
+  await page.click('label:has(#darkModeToggle)');
+  // A null answer is retried for about half a second before it counts as failed.
+  await page.waitForTimeout(900);
+  assert.match(await text(page, '#darkHint'), /not saved/);
+  assert.equal(await isHidden(page, '#darkThanks'), true);
+  assert.equal(log.filter((m) => m.type === 'darkmode:thanked').length, 1);
+});
+
+test('popup: the thank-you waits while the dark-mode hint has something to say', async (t) => {
+  const ui = await open(
+    t,
+    'popup',
+    popupReplies(
+      { hostname: 'chromewebstore.google.com', url: 'https://chromewebstore.google.com/', siteActionable: false },
+      {
+        'darkmode:get': darkData(
+          { paid: true, enabled: true, apply: false, restricted: true, hostname: 'chromewebstore.google.com', thanks: true },
+          { provider: 'extensionpay' },
+        ),
+      },
+    ),
+    { tabUrl: 'https://chromewebstore.google.com/' },
+  );
+  if (!ui) return;
+  await ui.settle();
+  const { page, log } = ui;
+  assert.equal(await page.locator('#darkHint').evaluate((e) => e.hidden), false);
+  assert.equal(await isHidden(page, '#darkThanks'), true);
+  assert.equal(log.filter((m) => m.type === 'darkmode:thanked').length, 0, 'spent on an open that never showed it');
 });
 
 test('popup: Buy or Restore with no answer from the worker does not send the user to Options', async (t) => {
@@ -711,6 +772,50 @@ test('options: a paid user is not offered Buy again', async (t) => {
   await ui.settle();
   assert.equal(await isHidden(ui.page, '#darkBuy'), true);
   assert.equal(await isHidden(ui.page, '#darkRestore'), false);
+});
+
+test('options: unpaid hides the dark-mode switch and the override form instead of greying them', async (t) => {
+  const ui = await open(t, 'options', optionsReplies());
+  if (!ui) return;
+  await ui.settle();
+  const { page } = ui;
+  assert.equal(await isHidden(page, '#darkModeEnabled'), true);
+  assert.equal(await isHidden(page, '#darkOverrideForm'), true);
+  assert.equal(await isHidden(page, '#darkOverrides'), true);
+  assert.equal(await isHidden(page, '#darkBuy'), false);
+  assert.equal(await text(page, '#darkBuy'), 'Buy dark mode (US$2)');
+  assert.doesNotMatch(await text(page, '[data-i18n="options_optional_one_time_unlock_that_darkens_ordinary"]'), /invert/);
+
+  const paid = await open(
+    t,
+    'options',
+    optionsReplies({ 'darkmode:get': darkData({ paid: true, enabled: true }, { provider: 'extensionpay' }) }),
+  );
+  await paid.settle();
+  assert.equal(await isHidden(paid.page, '#darkModeEnabled'), false);
+  assert.equal(await paid.page.isEnabled('#darkModeEnabled'), true);
+  assert.equal(await isHidden(paid.page, '#darkOverrideForm'), false);
+});
+
+test('options: an override the worker refuses keeps what was typed and says so', async (t) => {
+  // The license lapsed while the page was open: the old form cleared the input anyway, and the
+  // list still said "None yet."
+  const ui = await open(
+    t,
+    'options',
+    optionsReplies({
+      'darkmode:get': darkData({ paid: true, enabled: true }, { provider: 'extensionpay' }),
+      'darkmode:setSiteOverride': darkData(),
+    }),
+  );
+  if (!ui) return;
+  await ui.settle();
+  const { page } = ui;
+  await page.fill('#darkOverrideHost', 'forum.example');
+  await page.click('#darkOverrideForm button[type=submit]');
+  await ui.settle();
+  assert.equal(await page.inputValue('#darkOverrideHost'), 'forum.example');
+  assert.match(await text(page, '#darkActionHint'), /not saved/);
 });
 
 test('options: a license the worker verifies after the page drew redraws dark mode', async (t) => {

@@ -89,6 +89,17 @@ export function winsSettled(existing: unknown, threshold: number): boolean {
   return rec.state === 'done' || rec.state === 'never' || rec.wins >= threshold;
 }
 
+/**
+ * A milestone (the first dark-mode unlock) is worth all the wins at once. Only the count moves:
+ * the week after install, "Not now" and the at-most-twice rule still decide when the card shows,
+ * so a buyer in their first week sees it once the week is over, not straight away.
+ */
+export function reachWins(existing: unknown, threshold: number, now: number): RateCardRecord {
+  const rec = normalizeRateCard(existing) ?? fresh(now);
+  const want = Math.floor(threshold);
+  return rec.wins >= want ? rec : { ...rec, wins: want };
+}
+
 export function isRateCardEligible(existing: unknown, now: number, threshold: number): boolean {
   const rec = normalizeRateCard(existing);
   if (!rec) return false;

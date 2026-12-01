@@ -42,14 +42,14 @@
     "message": "攔截次數（僅開發版）"
   },
   "options_buy_dark_mode_2": {
-    "message": "購買深色模式（$$2）"
+    "message": "購買深色模式（US$$2）"
   },
   "options_buy_dark_mode_price": {
     "message": "購買深色模式（$PRICE$）",
     "placeholders": {
       "price": {
         "content": "$1",
-        "example": "$2"
+        "example": "US$2"
       }
     }
   },
@@ -313,7 +313,7 @@
     "message": "在多個網站上開啟彈出視窗"
   },
   "options_license_buy_hint": {
-    "message": "購買會開啟 ExtensionPay / Stripe（一次性 $$2）。已經付款了嗎？請用收據上的電子郵件還原。無論如何，廣告攔截都維持免費。"
+    "message": "購買會開啟 ExtensionPay / Stripe（一次性 US$$2）。已經付款了嗎？請用收據上的電子郵件還原。無論如何，廣告攔截都維持免費。"
   },
   "options_license_free": {
     "message": "免費 — 需購買才能啟用"
@@ -475,7 +475,7 @@
     "message": "目前沒有。"
   },
   "options_optional_one_time_unlock_that_darkens_ordinary": {
-    "message": "選購的一次性解鎖，可把一般網頁變暗（智慧反轉）。原本就是深色的介面會保持原樣，不會被反轉成亮色。與暫停和網站白名單互不相干 — 廣告攔截維持免費。重新安裝了嗎？請用 ExtensionPay / Stripe 收據上的電子郵件執行還原購買。"
+    "message": "選購的一次性解鎖，用聰明的霧面深色主題讓一般網頁變暗。原本就是深色的介面會保持原樣。與暫停和網站白名單互不相干 — 廣告攔截維持免費。重新安裝了嗎？請用 ExtensionPay / Stripe 收據上的電子郵件執行還原購買。"
   },
   "options_override_value": {
     "message": "覆寫值"
@@ -862,9 +862,6 @@
   "popup_copies_a_draft_when_possible_and_opens": {
     "message": "會盡量複製一份草稿，並在有可用的郵件程式時開啟它。內容包含網站名稱與你的 StampStack 設定 — 不含頁面網址或內容。"
   },
-  "popup_dark_hint_already_paid": {
-    "message": "已經付款了嗎？請用收據上的電子郵件還原購買。廣告攔截維持免費。"
-  },
   "popup_dark_hint_dev_unlock": {
     "message": "未封裝開發版：可用開發解鎖免付費測試深色模式。"
   },
@@ -904,12 +901,15 @@
   "popup_dark_summary_unavailable": {
     "message": "此處無法使用"
   },
+  "popup_dark_unlocked": {
+    "message": "深色模式已開啟。感謝你支持 StampStack。"
+  },
   "popup_dark_upsell": {
-    "message": "用聰明的霧面深色主題讓任何網頁變暗。一次性 $PRICE$ 解鎖 — 與廣告攔截分開。重新安裝了嗎？請用收據上的電子郵件「還原購買」。",
+    "message": "用聰明的霧面深色主題讓任何網頁變暗。一次性 $PRICE$ 解鎖 — 廣告攔截維持免費。已經付款了嗎？在任何 Chrome 瀏覽器中，用收據上的電子郵件還原購買。",
     "placeholders": {
       "price": {
         "content": "$1",
-        "example": "$2"
+        "example": "US$2"
       }
     }
   },

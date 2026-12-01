@@ -230,9 +230,66 @@ test('the first unlock still switches dark mode on', async () => {
   });
   await sw.settle();
   assert.equal(sw.settings().darkModeEnabled, true);
-  assert.equal(sw.local()['stampstack.darkUnlockedOnce.v1'], true);
+  // Recorded, with the popup's thank-you note still due.
+  assert.equal(sw.local()['stampstack.darkUnlockedOnce.v1'], 'thank');
   await sw.settle();
   assert.ok(sw.script('quell-dark-mode'));
+});
+
+/** An unpaid cache that ExtensionPay now answers as paid: a purchase seen on this wake. */
+const unlocking = (over = {}) => ({
+  host: 'news.example',
+  settings: { darkModeEnabled: false },
+  license: { paid: false, provider: 'extensionpay', verifiedAt: Date.now() - 20 * DAY },
+  extpay: { getUser: async () => ({ paid: true }) },
+  ...over,
+});
+
+test('the first unlock owes the popup one thank-you note, cleared once it has shown', async () => {
+  const sw = await bootServiceWorker(unlocking());
+  await sw.settle();
+  assert.equal((await sw.send({ type: 'darkmode:get', hostname: 'news.example' })).thanks, true);
+  // A page cannot clear it: only the popup reports it shown.
+  const page = { id: 'test', url: 'https://news.example/', tab: { id: 1, url: 'https://news.example/' }, frameId: 0 };
+  assert.equal((await sw.send({ type: 'darkmode:thanked' }, page)) ?? null, null);
+  assert.equal(sw.local()['stampstack.darkUnlockedOnce.v1'], 'thank');
+  assert.deepEqual(await sw.send({ type: 'darkmode:thanked' }), { ok: true });
+  assert.equal(sw.local()['stampstack.darkUnlockedOnce.v1'], true);
+  assert.equal((await sw.send({ type: 'darkmode:get', hostname: 'news.example' })).thanks, undefined);
+  assert.equal(sw.settings().darkModeEnabled, true);
+});
+
+test("the first unlock counts as the rating card's wins, but not as its first week", async () => {
+  const card = (ageDays, over = {}) => ({
+    'rateCard.v1': { installedAt: Date.now() - ageDays * DAY, wins: 0, state: 'pending', dismissals: 0, ...over },
+  });
+  const old = await bootServiceWorker(unlocking({ local: card(8) }));
+  await old.settle();
+  assert.equal((await old.send({ type: 'rateCard:get' })).show, true);
+
+  const fresh = await bootServiceWorker(unlocking({ local: card(1) }));
+  await fresh.settle();
+  assert.equal((await fresh.send({ type: 'rateCard:get' })).show, false, 'a buyer in their first week');
+  assert.ok(fresh.local()['rateCard.v1'].wins >= 200, 'the wins are in for when the week is over');
+
+  // Answered for good before: an unlock does not bring it back.
+  const answered = await bootServiceWorker(unlocking({ local: card(90, { state: 'never', dismissals: 2 }) }));
+  await answered.settle();
+  assert.equal((await answered.send({ type: 'rateCard:get' })).show, false);
+});
+
+test('a buyer from before the first-unlock flag gets no thank-you and no rating shortcut', async () => {
+  const sw = await bootServiceWorker({
+    host: 'news.example',
+    license: PAID(),
+    local: { 'rateCard.v1': { installedAt: Date.now() - 90 * DAY, wins: 0, state: 'pending', dismissals: 0 } },
+    extpay: { getUser: async () => ({ paid: true }) },
+  });
+  sw.startup();
+  await sw.settle();
+  assert.equal(sw.local()['stampstack.darkUnlockedOnce.v1'], true);
+  assert.equal((await sw.send({ type: 'darkmode:get', hostname: 'news.example' })).thanks, undefined);
+  assert.equal((await sw.send({ type: 'rateCard:get' })).show, false);
 });
 
 test('a buyer who turned dark mode off after the first unlock keeps it off through a lapse', async () => {

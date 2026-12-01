@@ -228,6 +228,11 @@
           </button>
         </div>
 
+        <!-- Once, after the first unlock (popup.ts syncDarkThanks). Never shown while darkHint has
+             something to say: a thank-you beside a warning reads as if nothing went wrong. -->
+        <p class="dark-thanks" id="darkThanks" role="status" hidden data-i18n="popup_dark_unlocked">
+          Dark mode is on. Thanks for supporting StampStack.
+        </p>
         <p class="dark-hint" id="darkHint" role="status" hidden></p>
       </div>
     </details>

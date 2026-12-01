@@ -42,14 +42,14 @@
     "message": "blocked count (dev only)"
   },
   "options_buy_dark_mode_2": {
-    "message": "Buy dark mode ($$2)"
+    "message": "Buy dark mode (US$$2)"
   },
   "options_buy_dark_mode_price": {
     "message": "Buy dark mode ($PRICE$)",
     "placeholders": {
       "price": {
         "content": "$1",
-        "example": "$2"
+        "example": "US$2"
       }
     }
   },
@@ -313,7 +313,7 @@
     "message": "Opened pop-ups on several sites"
   },
   "options_license_buy_hint": {
-    "message": "Buy opens ExtensionPay / Stripe ($$2 one-time). Already paid? Restore with the email from your receipt. Ad blocking stays free either way."
+    "message": "Buy opens ExtensionPay / Stripe (US$$2 one-time). Already paid? Restore with the email from your receipt. Ad blocking stays free either way."
   },
   "options_license_free": {
     "message": "Free — purchase required to enable"
@@ -475,7 +475,7 @@
     "message": "None yet."
   },
   "options_optional_one_time_unlock_that_darkens_ordinary": {
-    "message": "Optional one-time unlock that darkens ordinary web pages (smart invert). Surfaces that are already dark are left alone rather than inverted into light. Independent of pause and the site allowlist — ad blocking stays free. Reinstalling? Use Restore purchase with the email from your ExtensionPay / Stripe receipt."
+    "message": "Optional one-time unlock that darkens ordinary web pages with a smart, matte dark theme. Surfaces that are already dark are left as they are. Independent of pause and the site allowlist — ad blocking stays free. Reinstalling? Use Restore purchase with the email from your ExtensionPay / Stripe receipt."
   },
   "options_override_value": {
     "message": "Override value"
@@ -862,9 +862,6 @@
   "popup_copies_a_draft_when_possible_and_opens": {
     "message": "Copies a draft when possible and opens your email app if one is available. Includes the site name and your StampStack settings — not the page URL or its content."
   },
-  "popup_dark_hint_already_paid": {
-    "message": "Already paid? Restore purchase with the email from your receipt. Ad blocking stays free."
-  },
   "popup_dark_hint_dev_unlock": {
     "message": "Unpacked dev: use Dev unlock to test dark mode without paying."
   },
@@ -904,12 +901,15 @@
   "popup_dark_summary_unavailable": {
     "message": "not available here"
   },
+  "popup_dark_unlocked": {
+    "message": "Dark mode is on. Thanks for supporting StampStack."
+  },
   "popup_dark_upsell": {
-    "message": "Darken any page with a smart, matte dark theme. One-time $PRICE$ unlock — separate from ad blocking. Reinstalling? Use Restore purchase with your receipt email.",
+    "message": "Darken any page with a smart, matte dark theme. One-time $PRICE$ unlock — ad blocking stays free. Already paid? Restore it in any Chrome browser with your receipt email.",
     "placeholders": {
       "price": {
         "content": "$1",
-        "example": "$2"
+        "example": "US$2"
       }
     }
   },

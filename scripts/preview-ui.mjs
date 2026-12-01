@@ -43,6 +43,11 @@ const STATES = {
     popup: { hostname: 'news.example', paused: false, allowlisted: false, siteFix: null },
     dark: { paid: true, enabled: true, apply: true, restricted: false, override: 'on' },
   },
+  thanks: {
+    label: 'first popup after the purchase: the one-time thank-you note',
+    popup: { hostname: 'news.example', paused: false, allowlisted: false, siteFix: null },
+    dark: { paid: true, enabled: true, apply: true, restricted: false, thanks: true },
+  },
   allowlisted: {
     label: 'blocking turned off for this site',
     popup: { hostname: 'news.example', paused: false, allowlisted: true, siteFix: null },
@@ -159,7 +164,7 @@ function chromeStub() {
       // Never true here: this harness stands in for a STORE build, where Dev unlock must not
       // appear at all. That is the bug this file exists to catch.
       unpacked: false,
-      priceLabel: '$2',
+      priceLabel: 'US$2',
     },
     ...state.dark,
   };

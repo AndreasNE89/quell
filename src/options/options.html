@@ -96,8 +96,8 @@
       <section>
         <h2 data-i18n="options_dark_mode_paid">Dark mode (paid)</h2>
         <p class="hint" data-i18n="options_optional_one_time_unlock_that_darkens_ordinary">
-          Optional one-time unlock that darkens ordinary web pages (smart invert).
-          Surfaces that are already dark are left alone rather than inverted into light.
+          Optional one-time unlock that darkens ordinary web pages with a smart, matte dark theme.
+          Surfaces that are already dark are left as they are.
           Independent of pause and the site allowlist — ad blocking stays free.
           Reinstalling? Use Restore purchase with the email from your ExtensionPay / Stripe receipt.
         </p>
@@ -107,14 +107,15 @@
               <div class="list-title" data-i18n="options_enable_dark_mode">Enable dark mode</div>
               <div class="list-meta" id="darkLicenseStatus" data-i18n="options_checking_license">Checking license…</div>
             </div>
-            <label class="switch">
+            <!-- Hidden, not greyed, while unpaid: options.ts renderDarkMode. -->
+            <label class="switch" id="darkModeSwitch" hidden>
               <input type="checkbox" id="darkModeEnabled" aria-label="Enable dark mode" data-i18n-attr="aria-label:options_enable_dark_mode" />
               <span class="slider"></span>
             </label>
           </div>
         </div>
         <div class="dark-actions">
-          <button type="button" class="btn" id="darkBuy" data-i18n="options_buy_dark_mode_2">Buy dark mode ($2)</button>
+          <button type="button" class="btn" id="darkBuy" data-i18n="options_buy_dark_mode_2">Buy dark mode (US$2)</button>
           <button type="button" class="btn btn-secondary" id="darkRestore" data-i18n="popup_restore_purchase">Restore purchase</button>
           <button type="button" class="btn btn-secondary" id="darkRefresh" data-i18n="options_refresh_license">Refresh license</button>
           <button type="button" class="btn btn-secondary" id="darkDevUnlock" hidden data-i18n="popup_dev_unlock_unpacked">
@@ -122,24 +123,27 @@
           </button>
         </div>
         <p class="hint" id="darkActionHint" role="status"></p>
-        <h3 class="subhead" data-i18n="options_per_site_overrides">Per-site overrides</h3>
-        <p class="hint" data-i18n="options_force_on_or_off_for_specific_hostnames">Force on or off for specific hostnames. Clear an entry to follow the global toggle.</p>
-        <div id="darkOverrides" class="lists" data-i18n="options_none_yet">None yet.</div>
-        <form class="override-form" id="darkOverrideForm">
-          <input
-            type="text"
-            id="darkOverrideHost"
-            placeholder="example.com"
-            aria-label="Hostname for dark mode override"
-            data-i18n-attr="placeholder:options_example_com,aria-label:options_dark_override_host"
-            autocomplete="off"
-          />
-          <select id="darkOverrideValue" aria-label="Override value" data-i18n-attr="aria-label:options_override_value">
-            <option value="on" data-i18n="options_force_on">Force on</option>
-            <option value="off" data-i18n="options_force_off">Force off</option>
-          </select>
-          <button type="submit" class="btn btn-secondary" data-i18n="options_add">Add</button>
-        </form>
+        <!-- Paid only: an unpaid add was refused by the worker and the form cleared itself anyway. -->
+        <div id="darkOverridesBlock" hidden>
+          <h3 class="subhead" data-i18n="options_per_site_overrides">Per-site overrides</h3>
+          <p class="hint" data-i18n="options_force_on_or_off_for_specific_hostnames">Force on or off for specific hostnames. Clear an entry to follow the global toggle.</p>
+          <div id="darkOverrides" class="lists" data-i18n="options_none_yet">None yet.</div>
+          <form class="override-form" id="darkOverrideForm">
+            <input
+              type="text"
+              id="darkOverrideHost"
+              placeholder="example.com"
+              aria-label="Hostname for dark mode override"
+              data-i18n-attr="placeholder:options_example_com,aria-label:options_dark_override_host"
+              autocomplete="off"
+            />
+            <select id="darkOverrideValue" aria-label="Override value" data-i18n-attr="aria-label:options_override_value">
+              <option value="on" data-i18n="options_force_on">Force on</option>
+              <option value="off" data-i18n="options_force_off">Force off</option>
+            </select>
+            <button type="submit" class="btn btn-secondary" data-i18n="options_add">Add</button>
+          </form>
+        </div>
       </section>
 
       <section>

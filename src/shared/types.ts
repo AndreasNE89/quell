@@ -390,6 +390,8 @@ export type Message =
       hostname: string;
       override: DarkModeSiteOverride | null;
     }
+  /** Popup: the one-time thank-you note after the first unlock was shown. */
+  | { type: 'darkmode:thanked' }
   /** Content script: page looks already dark — persist force-off if allowed. */
   /** SW → content: re-apply or remove dark styles without reloading the tab. */
   | { type: 'darkmode:refresh' }
@@ -622,6 +624,8 @@ export interface DarkModeData {
   restricted?: boolean;
   siteOverrides: Record<string, DarkModeSiteOverride>;
   license: LicenseData;
+  /** The popup's one-time thank-you note after the first unlock is due (darkmode:thanked). */
+  thanks?: boolean;
 }
 
 /**

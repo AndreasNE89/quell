@@ -25,6 +25,7 @@ const {
   applyRateCardAction,
   isRateCardEligible,
   normalizeRateCard,
+  reachWins,
   recordForInstall,
   winsSettled,
 } = rc;
@@ -78,6 +79,30 @@ test('addWins adds, creates a record when missing, and ignores nonsense', () => 
   assert.equal(created.wins, 3);
   assert.equal(addWins(rec({ wins: 5 }), -4, NOW).wins, 5);
   assert.equal(addWins(rec({ wins: 5 }), NaN, NOW).wins, 5);
+});
+
+test('reachWins: a milestone fills the count and leaves every other rule in place', () => {
+  // Short of wins: filled to the threshold, nothing else changes.
+  const short = rec({ wins: 12 });
+  assert.deepEqual(reachWins(short, T, NOW), { ...short, wins: T });
+  assert.equal(isRateCardEligible(reachWins(short, T, NOW), NOW, T), true);
+  // More than enough already: untouched.
+  assert.equal(reachWins(rec({ wins: T + 5 }), T, NOW).wins, T + 5);
+  // Still the first week: the wins are in, the card still waits.
+  const young = reachWins(rec({ wins: 0, installedAt: NOW - DAY_MS }), T, NOW);
+  assert.equal(young.wins, T);
+  assert.equal(isRateCardEligible(young, NOW, T), false);
+  assert.equal(isRateCardEligible(young, NOW + 6 * DAY_MS, T), true);
+  // "Not now" still runs its 30 days, and "never" stays never.
+  const later = reachWins(rec({ wins: 0, state: 'later', laterUntil: NOW + 10 * DAY_MS, dismissals: 1 }), T, NOW);
+  assert.equal(isRateCardEligible(later, NOW, T), false);
+  assert.equal(isRateCardEligible(later, NOW + 10 * DAY_MS, T), true);
+  assert.equal(isRateCardEligible(reachWins(rec({ wins: 0, state: 'never', dismissals: 2 }), T, NOW), NOW, T), false);
+  assert.equal(isRateCardEligible(reachWins(rec({ wins: 0, state: 'done' }), T, NOW), NOW, T), false);
+  // No record yet: the clock starts now.
+  const created = reachWins(undefined, T, NOW);
+  assert.equal(created.installedAt, NOW);
+  assert.equal(created.wins, T);
 });
 
 test('winsSettled stops counting once answered or once the wins are in', () => {

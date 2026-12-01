@@ -713,7 +713,11 @@ function renderDarkMode(data: DarkModeData): void {
 
   buy.textContent = msg('options_buy_dark_mode_price', [data.license.priceLabel]);
   toggle.checked = data.paid && data.enabled;
-  toggle.disabled = !data.paid;
+  // Hidden rather than greyed while unpaid: a dead switch looks like a broken one, and the
+  // status line and Buy already say what unlocks it. The override form goes with it, since the
+  // worker refuses an unpaid override.
+  $('darkModeSwitch').hidden = !data.paid;
+  $('darkOverridesBlock').hidden = !data.paid;
   status.classList.remove('list-warn');
 
   if (data.paid) {
@@ -833,8 +837,14 @@ $<HTMLFormElement>('darkOverrideForm').addEventListener('submit', async (e) => {
     setStatus($('darkActionHint'), msg('options_setting_not_saved'), true);
     return;
   }
-  input.value = '';
   renderDarkMode(data);
+  // The license lapsed while the page was open: the worker refused, so keep what was typed and
+  // say so instead of clearing it as if it had been added.
+  if (!data.paid) {
+    setStatus($('darkActionHint'), msg('options_setting_not_saved'), true);
+    return;
+  }
+  input.value = '';
 });
 
 // The Options page is long-lived — a user typically leaves it open in a tab and changes the

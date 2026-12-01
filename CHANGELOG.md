@@ -2,6 +2,21 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
+## Unreleased
+
+- **Dark mode purchase, clearer.** The price now reads "US$2". The popup offer says once, in
+  one line, how to restore a purchase (with your receipt email, in any Chrome browser), instead
+  of twice. Settings no longer describes dark mode as an "invert".
+- **A thank-you after unlocking dark mode.** The first time you open the popup after buying,
+  it says "Dark mode is on. Thanks for supporting StampStack." once. Nothing new is stored or
+  sent for this.
+- **Settings hides what you cannot use yet.** Without the purchase, the dark-mode switch and the
+  per-site override form are hidden rather than greyed out. Adding an override that is not
+  accepted no longer clears what you typed without a word.
+- **The rating card may appear sooner for buyers.** Unlocking dark mode counts toward when the
+  "Enjoying StampStack?" card shows. It still waits until StampStack has been installed for a
+  week, still offers "Something's off?" beside "Rate it", and still asks at most twice.
+
 ## 2.6.1
 
 - StampStack has a new name in the Chrome Web Store and on the extensions page:
