@@ -2,7 +2,9 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
-## Unreleased
+## 2.6.2
+
+A small dark-mode release. Blocking, permissions and filter lists are unchanged from 2.6.1.
 
 - **Dark mode purchase, clearer.** The price now reads "US$2". The popup offer says once, in
   one line, how to restore a purchase (with your receipt email, in any Chrome browser), instead
