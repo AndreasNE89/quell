@@ -79,14 +79,14 @@ Free ad blocker for ads, pop-ups and trackers. Cuts YouTube ads, skips sponsor s
 
 ### Description: dashboard, Store listing, Description
 
-6,262 characters, of 16,000 allowed. The lines are not hard-wrapped, because the dashboard keeps every line break.
+6,266 characters, of 16,000 allowed. The lines are not hard-wrapped, because the dashboard keeps every line break.
 
 ```
 StampStack is a free ad blocker. It blocks ads, pop-ups, pop-unders and trackers, cuts down YouTube ads and skips sponsor segments, and blocks known malware sites.
 It starts working as soon as you install it. No account, no telemetry, nothing to set up.
 If a site breaks, fix it in steps without turning ad blocking off. Point at anything else that annoys you and hide it with a click.
 Click the toolbar icon on any page to see which known trackers that page contacted, and which of them StampStack has rules for.
-Ad blocking is free and stays free. The only paid part is an optional dark mode ($2, one-time).
+Ad blocking is free and stays free. The only paid part is an optional dark mode (US$2, one-time).
 
 Ads, trackers and malware
 • About 130,000 rules are on from the start. They come from EasyList, EasyPrivacy, uBlock Origin's ads and badware filter lists and the Malicious URL Blocklist, and uBlock Origin's Unbreak list keeps them from breaking sites. Optional lists for cookie banners, phishing sites and Chinese-language sites bring the total to about 213,000
@@ -125,7 +125,7 @@ Hide anything with a click
 • StampStack avoids the auto-generated names many sites change with every update, so the rule is more likely to keep working after the site changes
 • You can also write your own rules in Settings, under My filters
 
-Optional dark mode ($2, one-time)
+Optional dark mode (US$2, one-time)
 • A dark theme for ordinary web pages, with per-site overrides
 • Pages that are already dark are left alone instead of being flipped to light
 • It is separate from ad blocking, which is free and stays free
@@ -221,7 +221,7 @@ StampStack — Ad, Pop-up & Tracker Blocker
 
 ### Description: Partner Center, Store listings, Details for English, Description
 
-6,284 characters. Edge requires at least 250 and allows up to 10,000. It is the Chrome text with the four
+6,288 characters. Edge requires at least 250 and allows up to 10,000. It is the Chrome text with the four
 places that said "Chrome" made browser-neutral.
 
 ```
@@ -229,7 +229,7 @@ StampStack is a free ad blocker. It blocks ads, pop-ups, pop-unders and trackers
 It starts working as soon as you install it. No account, no telemetry, nothing to set up.
 If a site breaks, fix it in steps without turning ad blocking off. Point at anything else that annoys you and hide it with a click.
 Click the toolbar icon on any page to see which known trackers that page contacted, and which of them StampStack has rules for.
-Ad blocking is free and stays free. The only paid part is an optional dark mode ($2, one-time).
+Ad blocking is free and stays free. The only paid part is an optional dark mode (US$2, one-time).
 
 Ads, trackers and malware
 • About 130,000 rules are on from the start. They come from EasyList, EasyPrivacy, uBlock Origin's ads and badware filter lists and the Malicious URL Blocklist, and uBlock Origin's Unbreak list keeps them from breaking sites. Optional lists for cookie banners, phishing sites and Chinese-language sites bring the total to about 213,000
@@ -268,7 +268,7 @@ Hide anything with a click
 • StampStack avoids the auto-generated names many sites change with every update, so the rule is more likely to keep working after the site changes
 • You can also write your own rules in Settings, under My filters
 
-Optional dark mode ($2, one-time)
+Optional dark mode (US$2, one-time)
 • A dark theme for ordinary web pages, with per-site overrides
 • Pages that are already dark are left alone instead of being flipped to light
 • It is separate from ad blocking, which is free and stays free
@@ -322,7 +322,7 @@ malware blocker
   synced storage". Before you submit, add a line to `docs/privacy-policy.md` and `.html` saying
   this applies to Edge in the same way. Until that line exists, the Edge text goes one word
   beyond the published policy.
-- **Test the $2 dark-mode checkout and restore in Edge** before you list it (market report, item
+- **Test the US$2 dark-mode checkout and restore in Edge** before you list it (market report, item
   2). The description promises restoring with the receipt email.
 - **Reviewer notes.** Reuse the "Review notes" block from `docs/CHROME_WEB_STORE.md`. Its single
   purpose and permission text apply to Edge unchanged.
@@ -368,14 +368,14 @@ StampStack — 广告拦截器：YouTube、弹窗广告与跟踪器
 拦截广告、弹窗广告和跟踪器，浏览器为中文时自动启用 EasyList China。减少 YouTube 广告、跳过赞助片段，网站出问题也不必关闭拦截。
 ```
 
-**Chrome Web Store description**: dashboard, language 中文 (简体). Needs native review. 2,641 characters.
+**Chrome Web Store description**: dashboard, language 中文 (简体). Needs native review. 2,645 characters.
 
 ```
 StampStack 是一款免费的广告拦截器。它拦截广告、弹窗广告、背投广告（在你当前窗口后面打开的窗口）和跟踪器，减少 YouTube 广告并跳过赞助片段，还会拦截已知的恶意网站。
 安装后立即生效。无需账号，没有遥测，什么都不用设置。浏览器语言是中文时，还会自动启用专门针对中文网站的 EasyList China。
 在任意页面点一下工具栏图标，就能看到这个页面连接了哪些已知跟踪器，以及其中哪些 StampStack 有对应规则。
 网站出问题时，不必关闭拦截也能分步修复。其他碍眼的东西，指一下就能隐藏。
-广告拦截免费，而且一直免费。唯一付费的是可选的深色模式（一次性 $2）。
+广告拦截免费，而且一直免费。唯一付费的是可选的深色模式（一次性 US$2）。
 
 拦截什么
 • 广告和跟踪器：一安装就启用约 13 万条规则，来自 EasyList、EasyPrivacy、uBlock Origin 的广告和恶意软件过滤列表以及 Malicious URL Blocklist（恶意网址列表），另有 uBlock Origin 的 Unbreak 列表防止它们弄坏网站。加上 Cookie 横幅、钓鱼网站和中文网站的可选列表，总数约 21.3 万条
@@ -415,7 +415,7 @@ YouTube
 • 跳过了想看的内容？提示条上可以撤销
 • YouTube 经常改版。这些功能能减少广告，但无法保证完全没有广告
 
-可选深色模式（一次性 $2）
+可选深色模式（一次性 US$2）
 • 为普通网页提供深色主题，支持按网站单独设置
 • 本来就是深色的页面会保持原样，不会被反转成亮色
 • 与广告拦截完全独立，广告拦截一直免费
@@ -441,14 +441,14 @@ YouTube
 • 重新安装了？用收据邮箱恢复深色模式购买
 ```
 
-**Edge description**: Partner Center, Details for Chinese (Simplified). Needs native review. 2,627 characters.
+**Edge description**: Partner Center, Details for Chinese (Simplified). Needs native review. 2,631 characters.
 
 ```
 StampStack 是一款免费的广告拦截器。它拦截广告、弹窗广告、背投广告（在你当前窗口后面打开的窗口）和跟踪器，减少 YouTube 广告并跳过赞助片段，还会拦截已知的恶意网站。
 安装后立即生效。无需账号，没有遥测，什么都不用设置。浏览器语言是中文时，还会自动启用专门针对中文网站的 EasyList China。
 在任意页面点一下工具栏图标，就能看到这个页面连接了哪些已知跟踪器，以及其中哪些 StampStack 有对应规则。
 网站出问题时，不必关闭拦截也能分步修复。其他碍眼的东西，指一下就能隐藏。
-广告拦截免费，而且一直免费。唯一付费的是可选的深色模式（一次性 $2）。
+广告拦截免费，而且一直免费。唯一付费的是可选的深色模式（一次性 US$2）。
 
 拦截什么
 • 广告和跟踪器：一安装就启用约 13 万条规则，来自 EasyList、EasyPrivacy、uBlock Origin 的广告和恶意软件过滤列表以及 Malicious URL Blocklist（恶意网址列表），另有 uBlock Origin 的 Unbreak 列表防止它们弄坏网站。加上 Cookie 横幅、钓鱼网站和中文网站的可选列表，总数约 21.3 万条
@@ -488,7 +488,7 @@ YouTube
 • 跳过了想看的内容？提示条上可以撤销
 • YouTube 经常改版。这些功能能减少广告，但无法保证完全没有广告
 
-可选深色模式（一次性 $2）
+可选深色模式（一次性 US$2）
 • 为普通网页提供深色主题，支持按网站单独设置
 • 本来就是深色的页面会保持原样，不会被反转成亮色
 • 与广告拦截完全独立，广告拦截一直免费
@@ -540,14 +540,14 @@ StampStack — 廣告攔截器：YouTube、彈出廣告與追蹤器
 攔截廣告、彈出廣告與追蹤器，瀏覽器為中文時自動啟用 EasyList China。減少 YouTube 廣告、略過贊助片段，網站出問題也不必關閉攔截。
 ```
 
-**Chrome Web Store description**: dashboard, language 中文 (繁體). Needs native review. 2,677 characters.
+**Chrome Web Store description**: dashboard, language 中文 (繁體). Needs native review. 2,681 characters.
 
 ```
 StampStack 是免費的廣告攔截器。它會攔截廣告、彈出廣告、背景彈出視窗（在你目前視窗後方開啟的視窗）與追蹤器，減少 YouTube 廣告並略過贊助片段，還會攔截已知的惡意網站。
 安裝後立即生效。不需帳號，沒有遙測，什麼都不用設定。瀏覽器語言為中文時，還會自動啟用專為中文網站設計的 EasyList China。
 在任何網頁點一下工具列圖示，就能看到這個網頁連線到哪些已知追蹤器，以及其中哪些 StampStack 有對應規則。
 網站出問題時，不必關閉攔截也能分步修復。其他礙眼的東西，指一下就能隱藏。
-廣告攔截免費，而且一直免費。唯一需要付費的是選購的深色模式（一次性 $2）。
+廣告攔截免費，而且一直免費。唯一需要付費的是選購的深色模式（一次性 US$2）。
 
 攔截什麼
 • 廣告與追蹤器：一安裝就啟用約 13 萬條規則，來自 EasyList、EasyPrivacy、uBlock Origin 的廣告與惡意軟體過濾清單，以及 Malicious URL Blocklist（惡意網址清單），另有 uBlock Origin 的 Unbreak 清單防止它們弄壞網站。加上 Cookie 橫幅、釣魚網站與中文網站的選用清單，總數約 21.3 萬條
@@ -587,7 +587,7 @@ YouTube
 • 略過了想看的內容？提示列上可以復原
 • YouTube 經常改版。這些功能可以減少廣告，但無法保證完全沒有廣告
 
-選購的深色模式（一次性 $2）
+選購的深色模式（一次性 US$2）
 • 為一般網頁提供深色主題，支援依網站個別設定
 • 原本就是深色的網頁會保持原樣，不會被反轉成亮色
 • 與廣告攔截完全獨立，廣告攔截一直免費
@@ -613,14 +613,14 @@ YouTube
 • 重新安裝了？用收據上的電子郵件還原深色模式購買
 ```
 
-**Edge description**: Partner Center, Details for Chinese (Traditional). Needs native review. 2,663 characters.
+**Edge description**: Partner Center, Details for Chinese (Traditional). Needs native review. 2,667 characters.
 
 ```
 StampStack 是免費的廣告攔截器。它會攔截廣告、彈出廣告、背景彈出視窗（在你目前視窗後方開啟的視窗）與追蹤器，減少 YouTube 廣告並略過贊助片段，還會攔截已知的惡意網站。
 安裝後立即生效。不需帳號，沒有遙測，什麼都不用設定。瀏覽器語言為中文時，還會自動啟用專為中文網站設計的 EasyList China。
 在任何網頁點一下工具列圖示，就能看到這個網頁連線到哪些已知追蹤器，以及其中哪些 StampStack 有對應規則。
 網站出問題時，不必關閉攔截也能分步修復。其他礙眼的東西，指一下就能隱藏。
-廣告攔截免費，而且一直免費。唯一需要付費的是選購的深色模式（一次性 $2）。
+廣告攔截免費，而且一直免費。唯一需要付費的是選購的深色模式（一次性 US$2）。
 
 攔截什麼
 • 廣告與追蹤器：一安裝就啟用約 13 萬條規則，來自 EasyList、EasyPrivacy、uBlock Origin 的廣告與惡意軟體過濾清單，以及 Malicious URL Blocklist（惡意網址清單），另有 uBlock Origin 的 Unbreak 清單防止它們弄壞網站。加上 Cookie 橫幅、釣魚網站與中文網站的選用清單，總數約 21.3 萬條
@@ -660,7 +660,7 @@ YouTube
 • 略過了想看的內容？提示列上可以復原
 • YouTube 經常改版。這些功能可以減少廣告，但無法保證完全沒有廣告
 
-選購的深色模式（一次性 $2）
+選購的深色模式（一次性 US$2）
 • 為一般網頁提供深色主題，支援依網站個別設定
 • 原本就是深色的網頁會保持原樣，不會被反轉成亮色
 • 與廣告攔截完全獨立，廣告攔截一直免費

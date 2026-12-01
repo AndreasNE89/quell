@@ -482,6 +482,28 @@ test('popup: the thank-you waits while the dark-mode hint has something to say',
   assert.equal(log.filter((m) => m.type === 'darkmode:thanked').length, 0, 'spent on an open that never showed it');
 });
 
+test('popup: the thank-you waits for a page dark mode can reach', async (t) => {
+  // The new-tab page has no host: "Dark mode is on" beside "not available here" contradicted it.
+  const ui = await open(
+    t,
+    'popup',
+    popupReplies(
+      { hostname: null, url: 'chrome://newtab/', siteActionable: false },
+      {
+        'darkmode:get': darkData({ paid: true, enabled: true, apply: false, hostname: null, thanks: true }, { provider: 'extensionpay' }),
+        'darkmode:thanked': { ok: true },
+      },
+    ),
+    { tabUrl: 'chrome://newtab/' },
+  );
+  if (!ui) return;
+  await ui.settle();
+  const { page, log } = ui;
+  assert.equal(await text(page, '#darkSummary'), 'not available here');
+  assert.equal(await isHidden(page, '#darkThanks'), true);
+  assert.equal(log.filter((m) => m.type === 'darkmode:thanked').length, 0, 'spent on an open that never showed it');
+});
+
 test('popup: Buy or Restore with no answer from the worker does not send the user to Options', async (t) => {
   // Options runs the same request through the same worker, so "open Options → Restore purchase"
   // was a second try at what had just failed.

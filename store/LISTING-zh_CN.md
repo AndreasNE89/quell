@@ -77,7 +77,7 @@ YouTube
 • 跳过了想看的内容？提示条上可以撤销
 • YouTube 经常改版。这些功能能减少广告，但无法保证完全没有广告
 
-可选深色模式（一次性 $2）
+可选深色模式（一次性 US$2）
 • 为普通网页提供深色主题，支持按网站单独设置
 • 本来就是深色的页面会保持原样，不会被反转成亮色
 • 与广告拦截完全独立，广告拦截一直免费
@@ -121,5 +121,5 @@ YouTube
   and Options with a Chinese-locale profile so the listing images match the listing language:
   `chrome://settings/languages`, move 中文 to the top, restart Chrome, then
   `npm run store-screenshots`.
-- The `$2` price is written literally in listing copy. That is dashboard text, not a
+- The `US$2` price is written literally in listing copy. That is dashboard text, not a
   `chrome.i18n` message, so the `$$` escaping rule does not apply here.

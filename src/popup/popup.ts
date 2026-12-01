@@ -398,6 +398,12 @@ async function loadShortcut(): Promise<void> {
   renderShortcut();
 }
 
+// chrome://, about:blank, the new-tab page and the PDF viewer have no host, and dark mode's
+// CSS never reaches them — "on here" there was a claim about a page it cannot touch.
+function darkUnavailableHere(data: DarkModeData): boolean {
+  return !!data.restricted || !data.hostname;
+}
+
 function renderDarkMode(data: DarkModeData): void {
   drawDarkMode(data);
   syncDarkThanks();
@@ -407,7 +413,8 @@ function renderDarkMode(data: DarkModeData): void {
  * The one-time thank-you after the first unlock. Never beside a darkHint message, warning or
  * not: it waits for an open with nothing else to say. Its group is opened for it, since a note
  * inside a collapsed group would count as shown unseen, and the worker is told straight away
- * because the popup can close at any moment.
+ * because the popup can close at any moment. It also waits for a page dark mode can reach: beside
+ * "not available here", "Dark mode is on" contradicted the summary.
  */
 function syncDarkThanks(): void {
   const d = darkCurrent;
@@ -415,6 +422,7 @@ function syncDarkThanks(): void {
     !loadFailed &&
     !!d?.paid &&
     d.enabled &&
+    !darkUnavailableHere(d) &&
     (thanksShown || !!d.thanks) &&
     el.darkHint.hidden;
   if (el.darkThanks.hidden !== !show) el.darkThanks.hidden = !show;
@@ -428,9 +436,7 @@ function drawDarkMode(data: DarkModeData): void {
   darkCurrent = data;
   el.darkUpsellText.textContent = msg('popup_dark_upsell', [data.license.priceLabel]);
   const host = data.hostname;
-  // chrome://, about:blank, the new-tab page and the PDF viewer have no host, and dark mode's
-  // CSS never reaches them — "on here" there was a claim about a page it cannot touch.
-  const unavailableHere = !!data.restricted || !host;
+  const unavailableHere = darkUnavailableHere(data);
 
   // Summary for the collapsed group. Unpaid shows the price so the group is still a hook.
   el.darkSummary.textContent = !data.paid

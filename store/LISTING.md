@@ -78,7 +78,7 @@ YouTube
 • Skipped something you wanted to see? The notice has an Undo
 • YouTube changes often. This cuts ads down; it can't promise a YouTube with no ads
 
-Optional dark mode ($2, one-time)
+Optional dark mode (US$2, one-time)
 • A dark theme for ordinary web pages, with per-site overrides
 • Pages that are already dark are left alone instead of being flipped to light
 • It is separate from ad blocking, which is free and stays free

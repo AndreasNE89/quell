@@ -56,6 +56,7 @@ test('the html policy and its markdown source say the same thing where it matter
     'It always records the date the extension was installed',
     'here or in another browser that shares your Chrome sync',
     'It never contains the text of your filters',
+    'the first time you buy or restore dark mode, that count is raised',
   ]) {
     assert.ok(html.includes(phrase), `html lacks "${phrase}"`);
     assert.ok(md.includes(phrase), `md lacks "${phrase}"`);
