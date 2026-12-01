@@ -109,11 +109,11 @@ test('every __MSG_ key in the manifest exists in every locale', () => {
 
 test('the store name comes from the package and matches the published listing', () => {
   // The dashboard shows the manifest name as "Title from package"; there is no separate field to
-  // correct it in. 2.2.3 was uploaded with this English name, so a later package that drifted
-  // from it would rename the listing without anyone deciding to.
+  // correct it in. 2.6.1 renamed the listing on purpose (store/LISTING-2026-12.md), so a later
+  // package that drifted from this name would rename it again without anyone deciding to.
   const man = JSON.parse(readFileSync('src/manifest.json', 'utf8'));
   assert.equal(man.name, '__MSG_extName__');
-  assert.equal(catalog(DEFAULT_LOCALE).extName.message, 'StampStack — Ad & Tracker Blocker');
+  assert.equal(catalog(DEFAULT_LOCALE).extName.message, 'StampStack — Ad Blocker for Pop-ups & Trackers, YouTube Sponsor Skip');
   // The toolbar tooltip is not the store name: it stays the short brand.
   assert.equal(man.action.default_title, 'StampStack');
   for (const locale of locales) {

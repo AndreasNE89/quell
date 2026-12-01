@@ -2,6 +2,12 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
+## 2.6.1
+
+- StampStack has a new name in the Chrome Web Store and on the extensions page:
+  "StampStack — Ad Blocker for Pop-ups & Trackers, YouTube Sponsor Skip", with a new short
+  description to match. Nothing else changed.
+
 ## 2.6.0
 
 A small release: an easier way to tell the developer what works and what does not. Blocking is

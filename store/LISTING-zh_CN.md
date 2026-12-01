@@ -13,19 +13,19 @@ different: EasyList China turning itself on is the reason to install, so it is i
 ## 商品名称 (Item name)
 
 "Title from package": the manifest `name`, which resolves to `extName` in
-`src/_locales/zh_CN/messages.json`. Edit it there and keep this copy identical. 22 characters.
+`src/_locales/zh_CN/messages.json`. Edit it there and keep this copy identical. 35 characters.
 
 ```
-StampStack — 广告与跟踪器拦截器
+StampStack — 广告拦截器：YouTube、弹窗广告与跟踪器
 ```
 
 ## 摘要 (Summary, ≤132 characters)
 
 "Summary from package": `extDescription` in `src/_locales/zh_CN/messages.json`. Edit it there
-and keep this copy identical. 50 characters.
+and keep this copy identical. 75 characters.
 
 ```
-拦截广告和跟踪器。查看页面连接了哪些已知跟踪器，一键隐藏任何碍眼的内容，网站出问题时也不必关闭拦截。
+拦截广告、弹窗广告和跟踪器，浏览器为中文时自动启用 EasyList China。减少 YouTube 广告、跳过赞助片段，网站出问题也不必关闭拦截。
 ```
 
 ## 详细说明 (Detailed description)

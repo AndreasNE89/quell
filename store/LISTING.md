@@ -11,10 +11,10 @@ to the store art only. It does not appear in this copy or anywhere in the produc
 
 The dashboard shows "Title from package". That is the manifest `name`, which resolves to
 `extName` in `src/_locales/en/messages.json` (each locale has its own). Edit it there, not in
-the dashboard, and keep this copy identical. 33 characters; the store allows 75.
+the dashboard, and keep this copy identical. 68 characters; the store allows 75.
 
 ```
-StampStack — Ad & Tracker Blocker
+StampStack — Ad Blocker for Pop-ups & Trackers, YouTube Sponsor Skip
 ```
 
 The toolbar tooltip (`action.default_title`) stays the short `StampStack`.
@@ -23,10 +23,10 @@ The toolbar tooltip (`action.default_title`) stays the short `StampStack`.
 
 The dashboard shows "Summary from package". That is the manifest `description`, which resolves
 to `extDescription` in `src/_locales/en/messages.json`. Edit it there, not in the dashboard, and
-keep this copy identical. 131 characters.
+keep this copy identical. 129 characters.
 
 ```
-Blocks ads and trackers. See which known trackers a page contacts, hide anything with a click, and keep blocking on if sites break.
+Free ad blocker for ads, pop-ups and trackers. Cuts YouTube ads, skips sponsor segments. Fix broken sites with blocking still on.
 ```
 
 ## Detailed description

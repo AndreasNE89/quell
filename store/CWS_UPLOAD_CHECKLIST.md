@@ -24,7 +24,7 @@ dashboard requires.
 `src/_locales/*/messages.json` (see `store/LISTING.md`). In English:
 
 ```
-StampStack — Ad & Tracker Blocker
+StampStack — Ad Blocker for Pop-ups & Trackers, YouTube Sponsor Skip
 ```
 
 **Summary** — nothing to paste. The dashboard shows "Summary from package": `extDescription` in
