@@ -3,24 +3,27 @@
 A small dark-mode release: purchase wording (US$2, one restore line), a one-time thank-you after
 the first unlock, the Options dark-mode switch and override form hidden (not greyed) while unpaid,
 the override form checking a host before sending and confirming it was stored, and the rating
-card counting the unlock. Blocking, permissions and filter lists are unchanged from 2.6.1.
+card counting the unlock (the privacy policy says so). Blocking, permissions and filter lists
+are unchanged from 2.6.1.
 
 **Package:** `release/stampstack-2.6.2.zip`
-**sha256:** `0c3c802517e32472b703f538a5c59c34554258bc956124e0fa7f03673dc93c6e`
-**Size:** 5.37 MiB (5,628,424 bytes) · 185 files · 213,012 DNR rules across 11 rulesets
+**sha256:** `dce7eb4196ab76f1493f7e63befd45b0ec74acd266c84828c6c97aadb35aade6`
+**Size:** 5.37 MiB (5,628,474 bytes) · 185 files · 213,012 DNR rules across 11 rulesets
 (same lists and lock as 2.6.1)
 **Toolchain:** node v22.23.2, Windows, `core.autocrlf=true`
-**Built from:** tag `v2.6.2` (commit `2983b36`)
-**Tagged commit:** `2983b36772fe76605281ce2232a56139fb839cee` (annotated tag `v2.6.2`)
+**Built from:** tag `v2.6.2` (commit `f13c1b3`)
+**Tagged commit:** `f13c1b367343b0d953febc8196b540fb30248ed5` (annotated tag `v2.6.2`, moved from
+`2983b36` before any upload: the thank-you now waits for a page dark mode can reach, and the
+privacy policy describes the unlock raising the rating count)
 
 Built with `npm run build:store`, then `npm run package -- --skip-lists`. Two runs of
 `npm run package -- --skip-lists` gave byte-identical zips with the hash above.
 `npm run scan-package` and `npm run smoke-extpay` passed, and `npm run check-lists` matches the
-lock (11 lists). The gate before packaging: `build`, `typecheck` and `npm test` (1,078 of 1,078
+lock (11 lists). The gate before packaging: `build`, `typecheck` and `npm test` (1,079 of 1,079
 pass, none skipped).
 
-Against the 2.6.1 zip, the same 185 files; ten differ: `manifest.json` (only `version`, `2.6.1`
-→ `2.6.2`), `background.js`, `options.{html,js}`, `popup.{html,css,js}` and
+Against the 2.6.1 zip, the same 185 files; eleven differ: `manifest.json` (only `version`, `2.6.1`
+→ `2.6.2`), `background.js`, `options.{html,js}`, `popup.{html,css,js}`, `privacy.html` and
 `_locales/{en,zh_CN,zh_TW}/messages.json`.
 
 ---
@@ -51,16 +54,19 @@ native speaker.
 
 **Permissions: unchanged.** The only manifest difference against the 2.6.1 zip is `version`.
 
-**Privacy policy: unchanged.** No new data, hosts or stored fields. The thank-you note reuses the
-existing `stampstack.darkUnlockedOnce.v1` key.
+**Privacy policy: changed** (last updated December 1, 2026). The "Rating prompt" row now says
+that the first dark-mode purchase or restore raises the stored count to the level at which the
+card can show. No new data, hosts or stored fields: the same rate-card record, and the thank-you
+note reuses the existing `stampstack.darkUnlockedOnce.v1` key. The packaged `privacy.html`
+changed with it; re-publish the hosted `docs/privacy-policy.html` when you upload.
 
 ---
 
 ## 3. Store listing
 
 - **Name and summary:** from the package (the 2.6.1 text).
-- **Detailed description:** as planned for 2.6.1 (`store/LISTING-2026-12.md`). If a description
-  quotes the price, it should say US$2 to match the extension.
+- **Detailed description:** as planned for 2.6.1 (`store/LISTING-2026-12.md`). The listing
+  copy now quotes the price as US$2, matching the extension (a bare $2 reads as NT$2 in zh_TW).
 - **Category, screenshots, icon, promo tiles, privacy practices:** unchanged.
 
 ---
@@ -85,6 +91,7 @@ web-accessible resource or ruleset changes.
 - [x] `git tag v2.6.2` (local), "Tagged commit" filled in above, this doc committed.
 - [x] From the tag, `npm run build:store` then `npm run package -- --skip-lists` prints the sha256
       above with node v22.23.2.
+- [ ] Re-publish the hosted privacy policy from `docs/privacy-policy.html` (section 2).
 - [ ] Native review of the zh_CN and zh_TW name and summary (from 2.6.1) and of the changed
       dark-mode strings (section 1).
 - [ ] Optional: the manual YouTube pre-roll watch, if you want the YouTube name instead (another
