@@ -1,5 +1,18 @@
 # StampStack store listing, December 2026 (written to be found in search)
 
+> **Shipped in 2.6.1 (tag `v2.6.1`, not uploaded yet; see `store/SUBMIT-2.6.1.md`):**
+>
+> - Section 1 **Name**: the fallback, "StampStack — Ad Blocker for Pop-ups & Trackers, YouTube
+>   Sponsor Skip". The YouTube gate was not passed: `npm run ad-audit` passed but saw no
+>   pre-roll even with blocking paused, and the manual watch with a known pre-roll was not done.
+> - Section 1 **Summary**, as written.
+> - Section 4 zh_CN and zh_TW **Name** and **Summary**, as written. Native review still pending.
+> - Paste checklist A (steps 1 to 3) is done. The "Item name" and "Summary" blocks in
+>   `store/LISTING*.md` already match the package; their descriptions do not yet (D).
+>
+> **Not shipped (pasted in the dashboards):** the descriptions in sections 1 and 4, everything in
+> section 3 (Edge), and checklists B, C and D.
+
 A new listing package for StampStack (Chrome Web Store id `hfioggmggaefiiaehnfoiaajcdodnkkd`) and
 a first Edge Add-ons listing. The aim is search. StampStack has about 6 users (Chrome-Stats,
 2026-11-30). The current title, "Ad & Tracker Blocker", leaves out the words people type: "ad
