@@ -831,17 +831,29 @@ $<HTMLFormElement>('darkOverrideForm').addEventListener('submit', async (e) => {
   const host = input.value.trim();
   const raw = $<HTMLSelectElement>('darkOverrideValue').value;
   if (!host) return;
+  // Checked with the worker's own rule (site-rules.ts) first, like the site-rule form: the worker
+  // silently refuses a host it cannot key, and the typed text would vanish with no entry.
+  const key = siteRuleKeyFromInput(host);
+  if (!key) {
+    setStatus($('darkActionHint'), msg('options_site_rule_invalid', [host]), true);
+    input.focus();
+    return;
+  }
   const override: DarkModeSiteOverride = raw === 'off' ? 'off' : 'on';
-  const data = await request<DarkModeData>({ type: 'darkmode:setSiteOverride', hostname: host, override });
+  const data = await request<DarkModeData>({ type: 'darkmode:setSiteOverride', hostname: key, override });
   if (!data) {
     setStatus($('darkActionHint'), msg('options_setting_not_saved'), true);
     return;
   }
   renderDarkMode(data);
-  // The license lapsed while the page was open: the worker refused, so keep what was typed and
-  // say so instead of clearing it as if it had been added.
-  if (!data.paid) {
+  // The license lapsed while the page was open: renderDarkMode hid the form and shows the buy
+  // hint, which is the actionable message; "try again" would point at a form that is gone.
+  if (!data.paid) return;
+  // Confirm against the stored overrides before clearing what was typed: the worker answers with
+  // the unchanged list when it refuses.
+  if (data.siteOverrides[key] !== override) {
     setStatus($('darkActionHint'), msg('options_setting_not_saved'), true);
+    input.focus();
     return;
   }
   input.value = '';

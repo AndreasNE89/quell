@@ -797,9 +797,9 @@ test('options: unpaid hides the dark-mode switch and the override form instead o
   assert.equal(await isHidden(paid.page, '#darkOverrideForm'), false);
 });
 
-test('options: an override the worker refuses keeps what was typed and says so', async (t) => {
-  // The license lapsed while the page was open: the old form cleared the input anyway, and the
-  // list still said "None yet."
+test('options: an override refused for a lapsed license hides the form and offers the purchase', async (t) => {
+  // The license lapsed while the page was open: "try again" would point at a form that is now
+  // hidden, so the buy hint is what shows.
   const ui = await open(
     t,
     'options',
@@ -814,8 +814,73 @@ test('options: an override the worker refuses keeps what was typed and says so',
   await page.fill('#darkOverrideHost', 'forum.example');
   await page.click('#darkOverrideForm button[type=submit]');
   await ui.settle();
+  assert.equal(await isHidden(page, '#darkOverridesBlock'), true);
+  assert.match(await text(page, '#darkActionHint'), /Buy opens ExtensionPay/);
+  assert.doesNotMatch(await text(page, '#darkActionHint'), /not saved/);
+});
+
+test('options: an override the worker does not store keeps what was typed and says so', async (t) => {
+  // Paid, but the answer has no entry for the host: the old form cleared the input anyway and
+  // the list still said "None yet."
+  const paid = darkData({ paid: true, enabled: true }, { provider: 'extensionpay' });
+  const ui = await open(
+    t,
+    'options',
+    optionsReplies({ 'darkmode:get': paid, 'darkmode:setSiteOverride': paid }),
+  );
+  if (!ui) return;
+  await ui.settle();
+  const { page } = ui;
+  await page.fill('#darkOverrideHost', 'forum.example');
+  await page.click('#darkOverrideForm button[type=submit]');
+  await ui.settle();
+  assert.equal(await isHidden(page, '#darkOverrideForm'), false);
   assert.equal(await page.inputValue('#darkOverrideHost'), 'forum.example');
   assert.match(await text(page, '#darkActionHint'), /not saved/);
+});
+
+test('options: a stored override clears the field and sends the keyed host', async (t) => {
+  const paid = darkData({ paid: true, enabled: true }, { provider: 'extensionpay' });
+  const ui = await open(
+    t,
+    'options',
+    optionsReplies({
+      'darkmode:get': paid,
+      'darkmode:setSiteOverride': (m) => ({ ...paid, siteOverrides: { [m.hostname]: m.override } }),
+    }),
+  );
+  if (!ui) return;
+  await ui.settle();
+  const { page } = ui;
+  await page.fill('#darkOverrideHost', 'https://Forum.Example/thread/1');
+  await page.selectOption('#darkOverrideValue', 'off');
+  await page.click('#darkOverrideForm button[type=submit]');
+  await ui.settle();
+  const sent = ui.log.filter((m) => m.type === 'darkmode:setSiteOverride');
+  assert.deepEqual(
+    sent.map((m) => [m.hostname, m.override]),
+    [['forum.example', 'off']],
+  );
+  assert.equal(await page.inputValue('#darkOverrideHost'), '');
+  assert.doesNotMatch(await text(page, '#darkActionHint'), /not saved/);
+});
+
+test('options: an override for a host that cannot be keyed is refused before sending', async (t) => {
+  const paid = darkData({ paid: true, enabled: true }, { provider: 'extensionpay' });
+  const ui = await open(
+    t,
+    'options',
+    optionsReplies({ 'darkmode:get': paid, 'darkmode:setSiteOverride': paid }),
+  );
+  if (!ui) return;
+  await ui.settle();
+  const { page } = ui;
+  await page.fill('#darkOverrideHost', 'not a host!');
+  await page.click('#darkOverrideForm button[type=submit]');
+  await ui.settle();
+  assert.equal(ui.log.filter((m) => m.type === 'darkmode:setSiteOverride').length, 0);
+  assert.equal(await page.inputValue('#darkOverrideHost'), 'not a host!');
+  assert.match(await text(page, '#darkActionHint'), /cannot be used/);
 });
 
 test('options: a license the worker verifies after the page drew redraws dark mode', async (t) => {

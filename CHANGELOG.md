@@ -11,8 +11,9 @@ Written for users, not for the commit log. Internal refactors and test-only work
   it says "Dark mode is on. Thanks for supporting StampStack." once. Nothing new is stored or
   sent for this.
 - **Settings hides what you cannot use yet.** Without the purchase, the dark-mode switch and the
-  per-site override form are hidden rather than greyed out. Adding an override that is not
-  accepted no longer clears what you typed without a word.
+  per-site override form are hidden rather than greyed out. A per-site override for something
+  that is not a site name now says so, and an override that was not saved keeps what you typed
+  and says it was not saved, instead of clearing the field without a word.
 - **The rating card may appear sooner for buyers.** Unlocking dark mode counts toward when the
   "Enjoying StampStack?" card shows. It still waits until StampStack has been installed for a
   week, still offers "Something's off?" beside "Rate it", and still asks at most twice.
