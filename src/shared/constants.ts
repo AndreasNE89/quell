@@ -79,7 +79,7 @@ export const LICENSE_FUTURE_SKEW_MS = 24 * 60 * 60 * 1000;
 export const DARK_MODE_PRICE_LABEL = 'US$2';
 
 /** Where breakage reports go. Same address as the privacy policy's contact. */
-export const SUPPORT_EMAIL = 'andreas.nelvik.engebretsen@gmail.com';
+export const SUPPORT_EMAIL = 'hakka_kanon@live.no';
 
 /**
  * Pre-rebrand settings keys — migrated once into STORAGE_KEY then removed.

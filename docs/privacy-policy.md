@@ -51,5 +51,5 @@ Filter lists are compiled into the extension when a release is built. StampStack
 
 ## Contact
 
-Email: andreas.nelvik.engebretsen@gmail.com  
+Email: hakka_kanon@live.no  
 Or contact the publisher via the Chrome Web Store listing for StampStack.

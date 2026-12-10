@@ -33,7 +33,7 @@ const facts = (over = {}) => ({
 test('the subject names the site so a triage inbox sorts itself', () => {
   const r = buildBreakageReport(facts());
   assert.equal(r.subject, 'StampStack breakage: shop.example.com');
-  assert.equal(r.to, 'andreas.nelvik.engebretsen@gmail.com');
+  assert.equal(r.to, 'hakka_kanon@live.no');
 });
 
 test('the body asks for a description before the diagnostics', () => {
@@ -88,7 +88,7 @@ test('an unknown list date does not fabricate an age', () => {
 
 test('the mailto round-trips the exact subject and body', () => {
   const r = buildBreakageReport(facts());
-  assert.ok(r.mailto.startsWith('mailto:andreas.nelvik.engebretsen@gmail.com?'));
+  assert.ok(r.mailto.startsWith('mailto:hakka_kanon@live.no?'));
   const q = new URLSearchParams(r.mailto.slice(r.mailto.indexOf('?') + 1));
   assert.equal(q.get('subject'), r.subject);
   assert.equal(q.get('body'), r.body);
