@@ -26,7 +26,7 @@ import { feedbackUrl } from '../shared/feedback-links.js';
 import { LICENSE_STORAGE_KEY, STORAGE_KEY } from '../shared/constants.js';
 import { licenseChangeIsVisible } from '../shared/dark-mode.js';
 import { listRowState } from './list-state.js';
-import { mergeFilterText } from './filter-merge.js';
+import { filterTextToSave } from './filter-merge.js';
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
@@ -1186,13 +1186,8 @@ $<HTMLButtonElement>('customSave').addEventListener('click', async () => {
     renderCustomStatus();
     return;
   }
-  let text = mine;
-  let merged = false;
-  if (custom.base != null && stored.text !== custom.base) {
-    const m = mergeFilterText(custom.base, mine, stored.text);
-    text = m.text;
-    merged = m.added > 0 || m.removed > 0;
-  }
+  // A base of null (the first load failed) merges against nothing, so stored rules survive.
+  const { text, merged } = filterTextToSave(custom.base, mine, stored.text);
   const data = await request<CustomFiltersData>({ type: 'customfilters:set', text });
   if (!data) {
     custom.failed = msg('options_custom_save_failed');
