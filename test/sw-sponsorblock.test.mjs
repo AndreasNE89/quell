@@ -38,3 +38,16 @@ test('an update from 2.3.0 leaves the categories alone', async () => {
   await sw.settle();
   assert.deepEqual(sw.settings().sponsorBlockCategories, { sponsor: false });
 });
+
+test('turning a SponsorBlock category on or off reaches the YouTube tabs already open', async () => {
+  // Every other YouTube switch told open tabs to re-read settings; the category toggle did not,
+  // so a video kept skipping (or not skipping) a category until the page was reloaded.
+  const sw = await bootServiceWorker({ host: 'www.youtube.com' });
+  await sw.settle();
+  const before = sw.tabMessages().length;
+  await sw.send({ type: 'sponsorblock:setCategory', category: 'intro', enabled: false });
+  await sw.settle();
+  const sent = sw.tabMessages().slice(before).map((m) => m.msg.type);
+  assert.ok(sent.includes('youtube:refresh'), `sent: ${JSON.stringify(sent)}`);
+  assert.equal(sw.settings().sponsorBlockCategories.intro, false);
+});

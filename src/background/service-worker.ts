@@ -2792,6 +2792,8 @@ async function handleSponsorCategorySet(
       if (!s.sponsorBlockCategories) s.sponsorBlockCategories = {};
       s.sponsorBlockCategories[category] = enabled;
     });
+    // Open videos read the categories once; tell them, as every other YouTube switch does.
+    void refreshYoutubeInOpenTabs();
   }
   return handleSponsorCategoriesGet();
 }
