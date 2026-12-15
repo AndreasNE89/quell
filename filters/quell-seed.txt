@@ -116,6 +116,7 @@
 ||googletagmanager.com/gtm.js$script,redirect=googletagmanager_gtm.js
 ||googletagmanager.com/gtag/js$script,redirect=googletagmanager_gtm.js
 ||googletagservices.com/tag/js/gpt.js$script,redirect=googletagservices_gpt.js
+||securepubads.g.doubleclick.net/tag/js/gpt.js$script,redirect=googletagservices_gpt.js
 
 ! ==========================================================================
 ! COSMETIC — generic element hiding (must be broadly safe; applied on all sites)
