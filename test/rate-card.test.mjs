@@ -229,3 +229,18 @@ test('win batcher defaults are bounded', () => {
   assert.ok(rc.RATE_WIN_FLUSH_BATCH > 0 && rc.RATE_WIN_FLUSH_BATCH <= 50);
   assert.equal(rc.RATE_WIN_FLUSH_MS, 30_000);
 });
+
+test('a stamp from a clock that ran ahead does not hide the card until that date', () => {
+  // Installed (or "Not now") while the system clock was a year fast, then corrected: the raw
+  // subtraction kept the card away for that year. An age further ahead than any skew is unknown,
+  // and an unknown age counts as elapsed, as the license and Brolly's clock rules do.
+  const YEAR = 365 * DAY_MS;
+  const ahead = { installedAt: NOW + YEAR, wins: T, state: 'pending', dismissals: 0 };
+  assert.equal(isRateCardEligible(ahead, NOW, T), true);
+  const snoozed = { installedAt: NOW - 60 * DAY_MS, wins: T, state: 'later', dismissals: 1, laterUntil: NOW + YEAR };
+  assert.equal(isRateCardEligible(snoozed, NOW, T), true);
+  // An honest snooze and a fresh install still wait.
+  assert.equal(isRateCardEligible({ ...snoozed, laterUntil: NOW + 10 * DAY_MS }, NOW, T), false);
+  assert.equal(isRateCardEligible({ ...ahead, installedAt: NOW - DAY_MS }, NOW, T), false);
+  assert.equal(isRateCardEligible({ ...ahead, installedAt: NOW + 60_000 }, NOW, T), false, 'a minute of skew is just skew');
+});

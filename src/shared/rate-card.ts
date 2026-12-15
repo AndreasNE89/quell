@@ -100,13 +100,21 @@ export function reachWins(existing: unknown, threshold: number, now: number): Ra
   return rec.wins >= want ? rec : { ...rec, wins: want };
 }
 
+/** A stamp further ahead than this is a clock that was wrong when it was written, not a race. */
+const CLOCK_SKEW_MS = 10 * 60_000;
+
 export function isRateCardEligible(existing: unknown, now: number, threshold: number): boolean {
   const rec = normalizeRateCard(existing);
   if (!rec) return false;
-  if (now - rec.installedAt < RATE_CARD_MIN_AGE_MS) return false;
+  // A stamp from a clock that ran ahead has an unknown age, which counts as elapsed; the raw
+  // subtraction kept the card away until the wrong date came round (up to a year).
+  const installedAhead = rec.installedAt - now > CLOCK_SKEW_MS;
+  if (!installedAhead && now - rec.installedAt < RATE_CARD_MIN_AGE_MS) return false;
   if (rec.wins < threshold) return false;
   if (rec.state === 'pending') return true;
-  return rec.state === 'later' && now >= (rec.laterUntil ?? 0);
+  if (rec.state !== 'later') return false;
+  const until = rec.laterUntil ?? 0;
+  return now >= until || until - now > RATE_CARD_LATER_MS + CLOCK_SKEW_MS;
 }
 
 function withoutLater(rec: RateCardRecord): RateCardRecord {
