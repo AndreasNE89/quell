@@ -670,12 +670,29 @@ test('a frame the registrations serve gets nothing more, unless its registration
 });
 
 test('a registration left behind is filled in without re-running what a live bundle already ran', async () => {
-  // yts.mx has rules in its bucket and, through `yts.*`, in the broad registration.
-  const top = { frameId: 0, documentId: 'TOP', url: 'https://yts.mx/', tab: { id: 1, url: 'https://yts.mx/' } };
-  const msg = { type: 'scriptlets:get', hostname: 'yts.mx', topHost: 'yts.mx', registered: true };
+  // A host with rules in its bucket AND, through an entity rule (`name.*`), in the broad
+  // registration. It is read from the compiled shards rather than named: the test named yts.mx
+  // until a list refresh dropped it, and from then on the scheduled refresh failed every run.
   const sw = await bootServiceWorker({ host: HOST });
   await sw.settle();
-  const bucket = shardScripts(sw).find((s) => s.matches.includes('*://*.yts.mx/*'));
+  const entities = new Set(
+    Object.values(SHARDS.lists).flatMap((l) => (l.broad?.keys ? l.broad.keys.split('|') : [])),
+  );
+  let bucket;
+  let host;
+  for (const s of shardScripts(sw)) {
+    if (s.id === 'quell-sl-broad') continue;
+    host = s.matches
+      .map((m) => /^\*:\/\/\*\.([^/*]+)\/\*$/.exec(m)?.[1])
+      .find((h) => h && /^[a-z0-9-]+\.[a-z]+$/.test(h) && entities.has(`${h.split('.')[0]}.*`));
+    if (host) {
+      bucket = s;
+      break;
+    }
+  }
+  assert.ok(host, 'the default lists have a host with rules in both its bucket and the broad data');
+  const top = { frameId: 0, documentId: 'TOP', url: `https://${host}/`, tab: { id: 1, url: `https://${host}/` } };
+  const msg = { type: 'scriptlets:get', hostname: host, topHost: host, registered: true };
   const broad = sw.script('quell-sl-broad');
   assert.deepEqual(bucket.js, [SHARDS.bundles[bucket.id].file]);
   // A restart finds the host's bucket in place and every other shard from an older build, and
