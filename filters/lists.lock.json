@@ -1,11 +1,11 @@
 {
   "comment": "Integrity record for the lists compiled into a release. Written by `npm run update-lists`; verify with `npm run check-lists`. The .txt files themselves are the source of truth.",
-  "updated": "2026-10-04T08:34:53.358Z",
+  "updated": "2026-12-15T13:28:23.684Z",
   "lists": {
     "quell-seed": {
       "file": "quell-seed.txt",
-      "bytes": 8660,
-      "sha256": "e94ea676050e65406d0c49f8378290a8f8133445bef15d6431add8c6ac0ca0da"
+      "bytes": 8748,
+      "sha256": "2c08f70f3c12ab2a6329e822a92238fb04146af185f6621c48e2721f5b366937"
     },
     "easylist": {
       "file": "easylist.txt",

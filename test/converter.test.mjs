@@ -974,3 +974,20 @@ test('type-only allows for narrow resource types still emit', () => {
   assert.equal(dnr.rule.action.type, 'allow');
   assert.deepEqual(dnr.rule.condition.resourceTypes, ['ping']);
 });
+
+test('the seed serves the GPT stub at both of the URLs Google publishes it at', () => {
+  // Google moved GPT to securepubads.g.doubleclick.net years ago. The seed redirected only the old
+  // googletagservices.com URL, so the new one met the plain `||doubleclick.net^` block, and a page
+  // that waits on googletag (googletag.cmd, apiReady) never got the stub it feature-detects.
+  const seed = readFileSync(join(FILTERS, 'quell-seed.txt'), 'utf8').split('\n');
+  const redirects = seed
+    .map((l) => convert(l.trim()).dnr?.rule)
+    .filter((r) => r?.action.type === 'redirect')
+    .map((r) => `${r.condition.urlFilter} -> ${r.action.redirect.extensionPath}`);
+  for (const host of ['googletagservices.com', 'securepubads.g.doubleclick.net']) {
+    assert.ok(
+      redirects.some((r) => r.includes(`${host}/tag/js/gpt.js`) && r.endsWith('/redirects/gpt.js')),
+      `${host}: ${JSON.stringify(redirects)}`,
+    );
+  }
+});
