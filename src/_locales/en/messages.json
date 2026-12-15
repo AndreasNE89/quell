@@ -1,4 +1,7 @@
 {
+  "cmd_pick_element": {
+    "message": "Hide an element on this page"
+  },
   "extDescription": {
     "message": "Free ad blocker for ads, pop-ups and trackers. Cuts YouTube ads, skips sponsor segments. Fix broken sites with blocking still on."
   },

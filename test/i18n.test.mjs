@@ -100,6 +100,11 @@ test('every __MSG_ key in the manifest exists in every locale', () => {
   const keys = [...readFileSync('src/manifest.json', 'utf8').matchAll(/__MSG_(\w+)__/g)].map((m) => m[1]);
   assert.ok(keys.includes('extName'), 'the manifest name must come from the catalog');
   assert.ok(keys.includes('extDescription'), 'the manifest description must come from the catalog');
+  // chrome://extensions/shortcuts lists the command by this text, in the browser's language.
+  const commands = JSON.parse(readFileSync('src/manifest.json', 'utf8')).commands ?? {};
+  for (const [name, c] of Object.entries(commands)) {
+    assert.match(c.description ?? '', /^__MSG_\w+__$/, `the ${name} shortcut's description must come from the catalog`);
+  }
   for (const locale of locales) {
     const cat = catalog(locale);
     const missing = keys.filter((k) => !(k in cat));

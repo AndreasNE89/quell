@@ -1,4 +1,7 @@
 {
+  "cmd_pick_element": {
+    "message": "隱藏此頁面上的元素"
+  },
   "extDescription": {
     "message": "攔截廣告、彈出廣告與追蹤器，瀏覽器為中文時自動啟用 EasyList China。減少 YouTube 廣告、略過贊助片段，網站出問題也不必關閉攔截。"
   },
