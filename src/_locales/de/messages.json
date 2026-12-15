@@ -1,0 +1,1408 @@
+{
+  "cmd_pick_element": {
+    "message": "Ein Element auf dieser Seite ausblenden"
+  },
+  "extDescription": {
+    "message": "Kostenloser Blocker für Werbung, Pop-ups und Tracker. Weniger YouTube-Werbung, Sponsor-Abschnitte überspringen. Seiten reparieren."
+  },
+  "extName": {
+    "message": "StampStack — Werbeblocker für Pop-ups & Tracker, YouTube-Sponsor-Skip"
+  },
+  "options_add": {
+    "message": "Hinzufügen"
+  },
+  "options_add_a_site": {
+    "message": "Website hinzufügen"
+  },
+  "options_attributions": {
+    "message": "Quellenangaben"
+  },
+  "options_auto_skip_sponsors_intros_outros_self_promo": {
+    "message": "Sponsor-Abschnitte automatisch überspringen. Unten weitere Kategorien wählen."
+  },
+  "options_backup": {
+    "message": "Sicherung"
+  },
+  "options_block_notification_prompts": {
+    "message": "Lästige Benachrichtigungsanfragen blockieren"
+  },
+  "options_block_notification_prompts_hint": {
+    "message": "Unterdrückt „Benachrichtigungen erlauben?“-Anfragen, die ohne deinen Klick erscheinen oder aus Werbe-Frames kommen"
+  },
+  "options_block_overlay_ads": {
+    "message": "Pop-up-Werbeebenen blockieren"
+  },
+  "options_block_overlay_ads_hint": {
+    "message": "Blendet gefälschte Chat- und „Werbung schließen“-Pop-ups anhand ihres Aussehens aus, auch von Seiten, die noch keine Liste kennt"
+  },
+  "options_block_popups": {
+    "message": "Pop-unders und Klick-Kapern blockieren"
+  },
+  "options_block_popups_hint": {
+    "message": "Stoppt Tabs, die sich bei einem Klick irgendwo auf der Seite öffnen, und unsichtbare Ebenen, die deinen ersten Klick abfangen"
+  },
+  "options_blocked_count_dev_only": {
+    "message": "blockiert (nur Entwicklung)"
+  },
+  "options_buy_dark_mode_2": {
+    "message": "Dunkelmodus kaufen (US$$2)"
+  },
+  "options_buy_dark_mode_price": {
+    "message": "Dunkelmodus kaufen ($PRICE$)",
+    "placeholders": {
+      "price": {
+        "content": "$1",
+        "example": "US$2"
+      }
+    }
+  },
+  "options_checking_license": {
+    "message": "Lizenz wird geprüft …"
+  },
+  "options_checkout_unavailable": {
+    "message": "Der Bezahlvorgang ließ sich nicht öffnen. Prüfe deine Verbindung und versuche es erneut."
+  },
+  "options_clear": {
+    "message": "Leeren"
+  },
+  "options_custom_changed_elsewhere": {
+    "message": "Deine Filter wurden anderswo geändert, zum Beispiel mit der Elementauswahl. Beim Speichern bleibt beides erhalten."
+  },
+  "options_custom_filters_intro": {
+    "message": "Deine eigenen Regeln zum Ausblenden von Elementen, eine pro Zeile. Die Elementauswahl im Pop-up schreibt hierher. Format: example.com##.selector — ein Hostname, dann ##, dann ein CSS-Selektor."
+  },
+  "options_custom_lines_ignored_one": {
+    "message": "$COUNT$ Zeile ignoriert.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_lines_ignored_other": {
+    "message": "$COUNT$ Zeilen ignoriert.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "options_custom_load_failed": {
+    "message": "Deine Filter konnten nicht geladen werden. Lade diese Seite neu und versuche es erneut."
+  },
+  "options_custom_merged": {
+    "message": "Zwischenzeitliche Änderungen von anderer Stelle wurden übernommen."
+  },
+  "options_custom_rules_active_one": {
+    "message": "$COUNT$ Regel aktiv",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_rules_active_other": {
+    "message": "$COUNT$ Regeln aktiv",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_custom_rules_paused_one": {
+    "message": "$COUNT$ Regel gespeichert — nicht angewendet, solange StampStack pausiert ist",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_rules_paused_other": {
+    "message": "$COUNT$ Regeln gespeichert — nicht angewendet, solange StampStack pausiert ist",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_custom_save_failed": {
+    "message": "Deine Filter konnten nicht gespeichert werden. Dein Text ist noch da — versuche es erneut."
+  },
+  "options_custom_saved_one": {
+    "message": "Gespeichert — $COUNT$ Regel aktiv.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_saved_other": {
+    "message": "Gespeichert — $COUNT$ Regeln aktiv.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_custom_saved_paused_one": {
+    "message": "Gespeichert — $COUNT$ Regel. Nicht angewendet, solange StampStack pausiert ist.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_saved_paused_other": {
+    "message": "Gespeichert — $COUNT$ Regeln. Nicht angewendet, solange StampStack pausiert ist.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_custom_truncated": {
+    "message": "Der Text war zu lang, daher wurden die letzten Zeilen nicht gespeichert."
+  },
+  "options_dark_mode_paid": {
+    "message": "Dunkelmodus (kostenpflichtig)"
+  },
+  "options_dark_override_host": {
+    "message": "Hostname für Dunkelmodus-Ausnahme"
+  },
+  "options_dev_unlock_applied": {
+    "message": "Entwickler-Freischaltung angewendet (nur entpackt)."
+  },
+  "options_element_hiding_off": {
+    "message": "Elemente ausblenden aus"
+  },
+  "options_element_hiding_scriptlets_off": {
+    "message": "Elemente ausblenden + Skript-Patches aus"
+  },
+  "options_enable_dark_mode": {
+    "message": "Dunkelmodus aktivieren"
+  },
+  "options_enable_filter_list": {
+    "message": "Filterliste $TITLE$ aktivieren",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "EasyPrivacy"
+      }
+    }
+  },
+  "options_every_site_where_you_changed_something_in": {
+    "message": "Alle Websites, bei denen du etwas geändert hast, an einem Ort. Reparaturschritte lassen die Werbeblockierung an und schalten nur den Teil ab, der die Seite kaputt gemacht hat; Websites auf der Ausnahmeliste werden gar nicht blockiert."
+  },
+  "options_example_com": {
+    "message": "example.com"
+  },
+  "options_export_failed": {
+    "message": "Export fehlgeschlagen."
+  },
+  "options_export_settings": {
+    "message": "Einstellungen exportieren"
+  },
+  "options_export_your_lists_site_rules_and_preferences": {
+    "message": "Exportiere deine Listen, Website-Regeln und Einstellungen als Datei oder stelle sie auf einem anderen Gerät wieder her. Käufe sind nicht enthalten — stelle sie mit der E-Mail-Adresse aus deiner Quittung wieder her."
+  },
+  "options_exported_file": {
+    "message": "$FILE$ exportiert",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "stampstack-settings.json"
+      }
+    }
+  },
+  "options_extensionpay_not_configured": {
+    "message": "ExtensionPay nicht eingerichtet"
+  },
+  "options_filter_error_line": {
+    "message": "Zeile $LINE$: $REASON$",
+    "placeholders": {
+      "line": {
+        "content": "$1",
+        "example": "12"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "unsupported network rule"
+      }
+    }
+  },
+  "options_filter_lists": {
+    "message": "Filterlisten"
+  },
+  "options_force_off": {
+    "message": "Immer aus"
+  },
+  "options_force_on": {
+    "message": "Immer an"
+  },
+  "options_force_on_or_off_for_specific_hostnames": {
+    "message": "Für bestimmte Hostnamen immer an oder aus. Leere einen Eintrag, damit er dem globalen Schalter folgt."
+  },
+  "options_group_ads": {
+    "message": "Werbung"
+  },
+  "options_group_annoyances": {
+    "message": "Störendes"
+  },
+  "options_group_privacy": {
+    "message": "Datenschutz"
+  },
+  "options_group_security": {
+    "message": "Sicherheit"
+  },
+  "options_hide_shorts_entry_points_and_redirect_shorts": {
+    "message": "Shorts-Einstiege ausblenden und Shorts-URLs umleiten"
+  },
+  "options_import_failed": {
+    "message": "Import fehlgeschlagen."
+  },
+  "options_import_filters_truncated": {
+    "message": "Deine Filter waren länger, als StampStack speichert, daher wurden die letzten Zeilen weggelassen."
+  },
+  "options_import_settings": {
+    "message": "Einstellungen importieren …"
+  },
+  "options_learn_ad_domains": {
+    "message": "Werbedomains automatisch lernen"
+  },
+  "options_learn_ad_domains_hint": {
+    "message": "Blockiert Domains, die bei Pop-up-Werbung erwischt wurden, nach Abgleich mit Websites, die du besuchst. Bleibt nur auf diesem Gerät"
+  },
+  "options_learned_clear": {
+    "message": "Alle gelernten Domains löschen"
+  },
+  "options_learned_domains_count": {
+    "message": "Gelernte Werbedomains ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_learned_domains_title": {
+    "message": "Gelernte Werbedomains"
+  },
+  "options_learned_paused_by_setting": {
+    "message": "nicht blockiert, solange das Lernen aus ist"
+  },
+  "options_learned_until": {
+    "message": "blockiert bis $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-11-03"
+      }
+    }
+  },
+  "options_learned_via_overlay": {
+    "message": "Hat eine Pop-up-Werbeebene ausgeliefert"
+  },
+  "options_learned_via_popup": {
+    "message": "Hat auf mehreren Websites Pop-ups geöffnet"
+  },
+  "options_license_buy_hint": {
+    "message": "Kaufen öffnet ExtensionPay / Stripe (einmalig US$$2). Schon bezahlt? Mit der E-Mail-Adresse aus deiner Quittung wiederherstellen. Die Werbeblockierung bleibt so oder so kostenlos."
+  },
+  "options_license_free": {
+    "message": "Kostenlos — zum Aktivieren ist ein Kauf nötig"
+  },
+  "options_license_local_cache_hint": {
+    "message": "Lokaler Lizenz-Cache wird verwendet (ExtensionPay-ID fehlt in diesem Build)."
+  },
+  "options_license_paid": {
+    "message": "Bezahlt — freigeschaltet"
+  },
+  "options_license_paid_email": {
+    "message": "Bezahlt — freigeschaltet · $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "user@example.com"
+      }
+    }
+  },
+  "options_license_paid_grace": {
+    "message": "Bezahlt — freigeschaltet (Offline-Kulanz)"
+  },
+  "options_license_paid_grace_email": {
+    "message": "Bezahlt — freigeschaltet (Offline-Kulanz) · $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "user@example.com"
+      }
+    }
+  },
+  "options_license_refresh_failed": {
+    "message": "Die Lizenz konnte nicht aktualisiert werden. Versuche es erneut."
+  },
+  "options_license_refresh_hint": {
+    "message": "Die Lizenz wird online über ExtensionPay aktualisiert. Die Offline-Kulanz gilt bis zu 14 Tage."
+  },
+  "options_license_refresh_unreachable": {
+    "message": "ExtensionPay war nicht erreichbar, daher ist dies die gespeicherte Lizenz. Versuche es erneut, wenn du online bist."
+  },
+  "options_license_unavailable_hint": {
+    "message": "Käufe sind in diesem Build nicht verfügbar — aktualisiere StampStack über den Chrome Web Store."
+  },
+  "options_license_unpacked_hint": {
+    "message": "ExtensionPay ist in diesem Build nicht eingerichtet. Entpackt: Nutze die Entwickler-Freischaltung, um den Dunkelmodus zu testen."
+  },
+  "options_list_age_aging": {
+    "message": "Filterlisten aktualisiert $WHEN$ ($DATE$) — ein StampStack-Update frischt sie bald auf.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "date": {
+        "content": "$2"
+      }
+    }
+  },
+  "options_list_age_day_one": {
+    "message": "vor $DAYS$ Tag",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_list_age_day_other": {
+    "message": "vor $DAYS$ Tagen",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_list_age_fresh": {
+    "message": "Filterlisten aktualisiert $WHEN$ ($DATE$)",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "date": {
+        "content": "$2"
+      }
+    }
+  },
+  "options_list_age_stale": {
+    "message": "Filterlisten aktualisiert $WHEN$ ($DATE$) — nicht mehr aktuell. Eine neue StampStack-Version frischt sie auf.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "date": {
+        "content": "$2"
+      }
+    }
+  },
+  "options_list_age_today": {
+    "message": "heute"
+  },
+  "options_list_age_unknown": {
+    "message": "Datum der Filterlisten für diesen Build nicht verfügbar."
+  },
+  "options_list_not_active": {
+    "message": "Nicht aktiv — Chromes gemeinsames Regellimit ist erreicht. $COUNT$ Netzwerkregeln sind nicht geladen; das Ausblenden von Elementen dieser Liste funktioniert weiterhin.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120,377"
+      }
+    }
+  },
+  "options_list_paused": {
+    "message": "$COUNT$ Netzwerkregeln · pausiert — sie werden wieder geladen, wenn StampStack weiterläuft",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "54,522"
+      }
+    }
+  },
+  "options_list_rule_count": {
+    "message": "$COUNT$ Netzwerkregeln · Elemente ausblenden folgt diesem Schalter",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120,377"
+      }
+    }
+  },
+  "options_list_toggle_failed": {
+    "message": "„$TITLE$“ konnte nicht geändert werden. Versuche es erneut.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "EasyList"
+      }
+    }
+  },
+  "options_load_failed": {
+    "message": "Konnte nicht geladen werden. Lade die Seite neu und versuche es erneut."
+  },
+  "options_loading": {
+    "message": "Wird geladen …"
+  },
+  "options_my_filters": {
+    "message": "Meine Filter"
+  },
+  "options_network_rules_active": {
+    "message": "Netzwerkregeln aktiv"
+  },
+  "options_no_blocking_at_all": {
+    "message": "Gar keine Blockierung"
+  },
+  "options_no_filter_lists": {
+    "message": "Keine Filterlisten verfügbar. Installiere StampStack neu oder wende dich an den Support."
+  },
+  "options_none_yet": {
+    "message": "Noch keine."
+  },
+  "options_optional_one_time_unlock_that_darkens_ordinary": {
+    "message": "Optionale einmalige Freischaltung, die normale Webseiten mit einem smarten, matten dunklen Design abdunkelt. Bereits dunkle Flächen bleiben, wie sie sind. Unabhängig von Pause und Ausnahmeliste — die Werbeblockierung bleibt kostenlos. Neu installiert? Nutze „Kauf wiederherstellen“ mit der E-Mail-Adresse aus deiner ExtensionPay-/Stripe-Quittung."
+  },
+  "options_override_value": {
+    "message": "Ausnahmewert"
+  },
+  "options_paid_sponsored_feed_tiles_and_in_player": {
+    "message": "Bezahlte / „Gesponserte“ Feed-Kacheln und Werbung im Player"
+  },
+  "options_paused_banner": {
+    "message": "StampStack ist überall pausiert, also wird nichts blockiert. Schalte es über die Schaltfläche in der Symbolleiste wieder ein."
+  },
+  "options_per_site_overrides": {
+    "message": "Ausnahmen pro Website"
+  },
+  "options_privacy": {
+    "message": "Datenschutz"
+  },
+  "options_refresh_license": {
+    "message": "Lizenz aktualisieren"
+  },
+  "options_regex_rules_1000": {
+    "message": "Regex-Regeln / 1000"
+  },
+  "options_remove": {
+    "message": "Entfernen"
+  },
+  "options_remove_site_rule": {
+    "message": "Regel für $HOST$ entfernen",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_requests_blocked": {
+    "message": "Anfragen blockiert"
+  },
+  "options_restore_unavailable": {
+    "message": "„Kauf wiederherstellen“ ließ sich nicht öffnen. Prüfe deine Verbindung und versuche es erneut."
+  },
+  "options_rule": {
+    "message": "Regel"
+  },
+  "options_rules_active_reduced": {
+    "message": "Regeln aktiv (reduziert)"
+  },
+  "options_save_filters": {
+    "message": "Filter speichern"
+  },
+  "options_send_feedback": {
+    "message": "Feedback senden"
+  },
+  "options_setting_not_saved": {
+    "message": "Diese Änderung wurde nicht gespeichert. Versuche es erneut."
+  },
+  "options_settings_imported": {
+    "message": "Einstellungen importiert."
+  },
+  "options_settings_imported_ignored": {
+    "message": "Einstellungen importiert. Diese blieben unverändert, weil die Datei dafür einen falschen Werttyp enthielt: $FIELDS$.",
+    "placeholders": {
+      "fields": {
+        "content": "$1",
+        "example": "allowlist, siteFixes"
+      }
+    }
+  },
+  "options_shady_load_failed": {
+    "message": "Websites im strengen Modus und gelernte Domains konnten nicht geladen werden."
+  },
+  "options_shady_not_applied": {
+    "message": "Chrome hat das nicht angenommen — der Eintrag gilt weiterhin."
+  },
+  "options_shady_sites": {
+    "message": "Strenger Modus und gelernte Domains"
+  },
+  "options_shady_sites_intro": {
+    "message": "Was die Pop-up-Schutzfunktionen selbst entschieden haben. Beides bleibt auf diesem Gerät und ist nicht Teil von Einstellungs-Sicherungen."
+  },
+  "options_shady_trimmed": {
+    "message": "Einige Einträge haben keine Regel: Chromes Limit für dynamische Regeln ist erreicht (deine Ausnahmeliste hat Vorrang)."
+  },
+  "options_site_rule_add_failed": {
+    "message": "„$HOST$“ wurde nicht gespeichert. Versuche es erneut.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rule_covered_by": {
+    "message": "auch abgedeckt durch $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rule_exact_scope": {
+    "message": "nur diese Adresse"
+  },
+  "options_site_rule_host": {
+    "message": "Hostname der Website"
+  },
+  "options_site_rule_invalid": {
+    "message": "„$HOST$“ kann nicht für eine Website-Regel verwendet werden. Gib einen Website-Namen wie example.com ein oder eine vollständige IP-Adresse wie 192.168.1.1.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "10.0.0"
+      }
+    }
+  },
+  "options_site_rule_not_applied": {
+    "message": "Chrome hat die Änderung nicht angenommen, daher ist die Blockierung für „$HOST$“ weiterhin an. Nichts wurde gespeichert. Versuche es erneut.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rule_remove_failed": {
+    "message": "Die Regel für „$HOST$“ konnte nicht entfernt werden. Versuche es erneut.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rule_remove_not_applied": {
+    "message": "Chrome hat die Änderung nicht angenommen, daher ist die Blockierung für „$HOST$“ weiterhin aus. Versuche es erneut.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rules": {
+    "message": "Website-Regeln"
+  },
+  "options_site_rules_load_failed": {
+    "message": "Website-Regeln konnten nicht geladen werden."
+  },
+  "options_skip_segments": {
+    "message": "$CATEGORY$-Abschnitte überspringen",
+    "placeholders": {
+      "category": {
+        "content": "$1",
+        "example": "Sponsor"
+      }
+    }
+  },
+  "options_sponsor_all_categories_off": {
+    "message": "Alle Kategorien sind aus — StampStack kontaktiert SponsorBlock nicht."
+  },
+  "options_sponsor_cat_interaction_hint": {
+    "message": "„Liken, kommentieren und abonnieren“-Einschübe."
+  },
+  "options_sponsor_cat_interaction_label": {
+    "message": "Interaktions-Erinnerung"
+  },
+  "options_sponsor_cat_intro_hint": {
+    "message": "Titelkarten und animierte Intros ohne Inhalt."
+  },
+  "options_sponsor_cat_intro_label": {
+    "message": "Intro / Pause"
+  },
+  "options_sponsor_cat_music_offtopic_hint": {
+    "message": "Teile eines Musikvideos ohne Musik."
+  },
+  "options_sponsor_cat_music_offtopic_label": {
+    "message": "Abschnitt ohne Musik"
+  },
+  "options_sponsor_cat_outro_hint": {
+    "message": "Abspann und Endkarten nach dem Inhalt."
+  },
+  "options_sponsor_cat_outro_label": {
+    "message": "Outro / Endkarten"
+  },
+  "options_sponsor_cat_preview_hint": {
+    "message": "Rückblicke auf dieses oder ein früheres Video."
+  },
+  "options_sponsor_cat_preview_label": {
+    "message": "Vorschau / Rückblick"
+  },
+  "options_sponsor_cat_selfpromo_hint": {
+    "message": "Unbezahlte Werbung für eigenes Merch oder die Fan-Finanzierungsseite des Creators."
+  },
+  "options_sponsor_cat_selfpromo_label": {
+    "message": "Eigenwerbung"
+  },
+  "options_sponsor_cat_sponsor_hint": {
+    "message": "Bezahlte Werbung, bezahlte Empfehlungen, direkte Werbung."
+  },
+  "options_sponsor_cat_sponsor_label": {
+    "message": "Sponsor"
+  },
+  "options_sponsorblock_skip": {
+    "message": "Sponsor-Abschnitte überspringen"
+  },
+  "options_stampstack_settings": {
+    "message": "StampStack — Einstellungen"
+  },
+  "options_stat_unavailable": {
+    "message": "k. A."
+  },
+  "options_strict_auto": {
+    "message": "Automatisch eingeschaltet, bis $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-11-03"
+      }
+    }
+  },
+  "options_strict_manual": {
+    "message": "Von dir eingeschaltet"
+  },
+  "options_strict_paused_by_setting": {
+    "message": "nicht angewendet, solange die Einstellung oben aus ist"
+  },
+  "options_strict_shady": {
+    "message": "Strenger Modus für zwielichtige Seiten"
+  },
+  "options_strict_shady_hint": {
+    "message": "Wenn eine Website immer wieder Pop-ups und Overlays versucht, blockiert er 30 Tage lang ihre Frames und Skripte von Drittanbietern. Pro Website im Pop-up abschaltbar"
+  },
+  "options_strict_sites": {
+    "message": "Websites im strengen Modus"
+  },
+  "options_subtitle": {
+    "message": "Werbe- und Trackerblocker · kein Konto, keine Telemetrie"
+  },
+  "options_toggle_lists_on_or_off_this_enables": {
+    "message": "Listen ein- oder ausschalten. Damit werden Netzwerkregeln, Elementausblendung und Skript-Patches jeder Liste gemeinsam aktiviert oder deaktiviert. Die Listeninhalte werden mit der Erweiterung ausgeliefert; Updates kommen mit neuen StampStack-Versionen."
+  },
+  "options_which_segments_hint": {
+    "message": "Gilt nur, solange „Sponsor-Abschnitte überspringen“ an ist. StampStack fragt die SponsorBlock-Datenbank nur nach den hier gewählten Arten; sind alle aus, wird SponsorBlock nie kontaktiert."
+  },
+  "options_which_segments_to_skip": {
+    "message": "Welche Abschnitte überspringen"
+  },
+  "options_youtube_intro": {
+    "message": "Zusätzliche Optionen für YouTube. Das Ausblenden beworbener Videos entfernt bezahlte Feed-Kacheln und Werbedaten im Player. Das Blockieren von Shorts blendet Shorts-Regale aus und verlässt /shorts/-Seiten. SponsorBlock überspringt Sponsor-Abschnitte mitten im Video mithilfe der Community-Datenbank auf sponsor.ajay.app."
+  },
+  "picker_click_to_close": {
+    "message": "Klicken oder Esc drücken zum Schließen."
+  },
+  "picker_hiding_off": {
+    "message": "Das Ausblenden von Elementen ist auf dieser Website aus (pausiert, erlaubt oder ein Reparaturschritt), eine Auswahl würde also nicht greifen."
+  },
+  "picker_hint_cancel": {
+    "message": "abbrechen"
+  },
+  "picker_hint_click": {
+    "message": "Klicken zum Ausblenden"
+  },
+  "picker_hint_widen": {
+    "message": "erweitern oder eingrenzen"
+  },
+  "picker_host_refused": {
+    "message": "Für diese Adresse können keine Filter gespeichert werden."
+  },
+  "picker_match_many": {
+    "message": "$COUNT$ Treffer",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "picker_match_one": {
+    "message": "1 Treffer"
+  },
+  "picker_refuse_structural": {
+    "message": "Hier ist nichts zuverlässig auswählbar — drücke ↑, um den umgebenden Kasten zu wählen."
+  },
+  "picker_save_failed": {
+    "message": "Nicht gespeichert:"
+  },
+  "picker_saving": {
+    "message": "Wird gespeichert …"
+  },
+  "popup_block_on_this_site": {
+    "message": "Auf dieser Website blockieren"
+  },
+  "popup_block_shorts": {
+    "message": "Shorts blockieren"
+  },
+  "popup_blocked_here": {
+    "message": "hier blockiert"
+  },
+  "popup_blocked_total": {
+    "message": "insgesamt blockiert"
+  },
+  "popup_blocking_is_off_here": {
+    "message": "Blockierung ist hier aus"
+  },
+  "popup_blocking_off_allowlisted": {
+    "message": "Blockierung aus (Ausnahmeliste)"
+  },
+  "popup_blocking_off_via": {
+    "message": "Blockierung aus (über $HOST$)",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_blocking_on_fix_cosmetics": {
+    "message": "Blockierung an · Elementausblendung hier aus"
+  },
+  "popup_blocking_on_fix_injection": {
+    "message": "Blockierung an · Elementausblendung und Skript-Patches hier aus"
+  },
+  "popup_blocking_on_this_site": {
+    "message": "Blockierung auf dieser Website"
+  },
+  "popup_breakage_build_failed": {
+    "message": "Bericht konnte nicht erstellt werden. Kontakt: $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_breakage_copied": {
+    "message": "Entwurf kopiert — dein E-Mail-Programm wird geöffnet, falls vorhanden. Sende ihn an $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_breakage_no_app": {
+    "message": "Kein E-Mail-Programm geöffnet. Melde $HOST$ an $EMAIL$",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      },
+      "email": {
+        "content": "$2",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_breakage_no_app_copied": {
+    "message": "Kein E-Mail-Programm geöffnet — der Bericht ist in deiner Zwischenablage. Sende ihn an $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_breakage_opening": {
+    "message": "Dein E-Mail-Programm wird geöffnet, falls vorhanden — sende an $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_buy_dark_mode": {
+    "message": "Dunkelmodus kaufen"
+  },
+  "popup_checkout_unavailable": {
+    "message": "Der Bezahlvorgang ließ sich nicht öffnen. Prüfe deine Verbindung und versuche es erneut."
+  },
+  "popup_checkout_unavailable_unpacked": {
+    "message": "Bezahlvorgang nicht verfügbar — nutze die Entwickler-Freischaltung oder trage die ExtensionPay-ID in extpay-config.local.ts ein und baue neu."
+  },
+  "popup_copies_a_draft_when_possible_and_opens": {
+    "message": "Kopiert wenn möglich einen Entwurf und öffnet dein E-Mail-Programm, falls vorhanden. Enthält den Website-Namen und deine StampStack-Einstellungen — nicht die Seiten-URL oder ihren Inhalt."
+  },
+  "popup_dark_hint_dev_unlock": {
+    "message": "Entpackte Entwicklerversion: Nutze die Entwickler-Freischaltung, um den Dunkelmodus kostenlos zu testen."
+  },
+  "popup_dark_hint_extpay_unconfigured": {
+    "message": "ExtensionPay nicht eingerichtet — nutze hier die Entwickler-Freischaltung oder die Optionen."
+  },
+  "popup_dark_hint_purchases_unavailable": {
+    "message": "Käufe sind in diesem Build nicht verfügbar — aktualisiere StampStack über den Store."
+  },
+  "popup_dark_hint_restricted_page": {
+    "message": "Auf Seiten des Chrome Web Store nicht verfügbar — Chrome verbietet Erweiterungen, sie zu verändern."
+  },
+  "popup_dark_mode": {
+    "message": "Dunkelmodus"
+  },
+  "popup_dark_mode_is_off_here": {
+    "message": "Dunkelmodus ist hier aus"
+  },
+  "popup_dark_mode_is_on_here": {
+    "message": "Dunkelmodus ist hier an"
+  },
+  "popup_dark_mode_on_all_sites": {
+    "message": "Dunkelmodus auf allen Websites"
+  },
+  "popup_dark_mode_on_this_page": {
+    "message": "Dunkelmodus auf dieser Seite"
+  },
+  "popup_dark_summary_off": {
+    "message": "aus"
+  },
+  "popup_dark_summary_off_here": {
+    "message": "hier aus"
+  },
+  "popup_dark_summary_on_here": {
+    "message": "hier an"
+  },
+  "popup_dark_summary_unavailable": {
+    "message": "hier nicht verfügbar"
+  },
+  "popup_dark_unlocked": {
+    "message": "Der Dunkelmodus ist an. Danke, dass du StampStack unterstützt."
+  },
+  "popup_dark_upsell": {
+    "message": "Dunkelt jede Seite mit einem smarten, matten dunklen Design ab. Einmalig $PRICE$ — die Werbeblockierung bleibt kostenlos. Schon bezahlt? In jedem Chrome-Browser mit der E-Mail-Adresse aus deiner Quittung wiederherstellen.",
+    "placeholders": {
+      "price": {
+        "content": "$1",
+        "example": "US$2"
+      }
+    }
+  },
+  "popup_details": {
+    "message": "Details"
+  },
+  "popup_dev_unlock_failed": {
+    "message": "Entwickler-Freischaltung fehlgeschlagen"
+  },
+  "popup_dev_unlock_unpacked": {
+    "message": "Entwickler-Freischaltung (entpackt)"
+  },
+  "popup_does_not_run_on_this_page": {
+    "message": "StampStack läuft auf dieser Seite nicht"
+  },
+  "popup_enable_on_all_sites": {
+    "message": "Auf allen Websites aktivieren"
+  },
+  "popup_error_network": {
+    "message": "Der Zahlungsdienst war nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+  },
+  "popup_error_not_export": {
+    "message": "Diese Datei ist kein Export von StampStack-Einstellungen."
+  },
+  "popup_error_not_json": {
+    "message": "Diese Datei ist kein gültiges JSON."
+  },
+  "popup_error_provider": {
+    "message": "Der Zahlungsdienst hat einen Fehler gemeldet. Versuche es später erneut."
+  },
+  "popup_error_unconfigured": {
+    "message": "Käufe sind in diesem Build nicht verfügbar."
+  },
+  "popup_everything_is_on_for_this_site": {
+    "message": "Für diese Website ist alles an."
+  },
+  "popup_filter_lists_amp_settings": {
+    "message": "Filterlisten & Einstellungen →"
+  },
+  "popup_hide": {
+    "message": "Ausblenden"
+  },
+  "popup_hide_an_element": {
+    "message": "Ein Element ausblenden"
+  },
+  "popup_hide_promoted_videos": {
+    "message": "Beworbene Videos ausblenden"
+  },
+  "popup_incognito_note": {
+    "message": "Ein Schalter, den du in diesem Inkognito-Fenster setzt, wird gespeichert und gilt auch in normalen Fenstern."
+  },
+  "popup_load_failed": {
+    "message": "StampStack ist nicht erreichbar. Schließe dieses Fenster und öffne es erneut."
+  },
+  "popup_not_available_on_this_page": {
+    "message": "Auf dieser Seite nicht verfügbar"
+  },
+  "popup_on_this_page": {
+    "message": "Auf dieser Seite"
+  },
+  "popup_pause_everywhere": {
+    "message": "Überall pausieren"
+  },
+  "popup_pause_failed": {
+    "message": "Pause konnte nicht geändert werden. Versuche es erneut."
+  },
+  "popup_pause_stampstack_everywhere": {
+    "message": "StampStack überall pausieren"
+  },
+  "popup_paused_globally": {
+    "message": "Überall pausiert"
+  },
+  "popup_paused_no_rules_active": {
+    "message": "Pausiert — keine Regeln aktiv"
+  },
+  "popup_pick_unavailable_allowlisted": {
+    "message": "Die Blockierung ist auf dieser Website aus, ein ausgeblendetes Element käme also zurück."
+  },
+  "popup_pick_unavailable_fix": {
+    "message": "Das Ausblenden von Elementen ist hier aus, ein gewähltes Element käme beim nächsten Laden zurück. Mache den Reparaturschritt rückgängig, um die Auswahl zu nutzen."
+  },
+  "popup_pick_unavailable_host": {
+    "message": "Für diese Adresse kann die Auswahl keine Regeln speichern."
+  },
+  "popup_pick_unavailable_paused": {
+    "message": "StampStack ist pausiert, ein ausgeblendetes Element käme also zurück."
+  },
+  "popup_pick_which_segment_types_to_skip_in": {
+    "message": "Wähle in den Einstellungen, welche Abschnittsarten übersprungen werden."
+  },
+  "popup_picker_could_not_start": {
+    "message": "Die Elementauswahl konnte hier nicht starten."
+  },
+  "popup_rate_body": {
+    "message": "Eine kurze Bewertung hilft anderen, die Erweiterung zu finden."
+  },
+  "popup_rate_it": {
+    "message": "Bewerten"
+  },
+  "popup_rate_not_now": {
+    "message": "Nicht jetzt"
+  },
+  "popup_rate_something_off": {
+    "message": "Stimmt etwas nicht?"
+  },
+  "popup_rate_title": {
+    "message": "Gefällt dir StampStack?"
+  },
+  "popup_reload": {
+    "message": "Neu laden"
+  },
+  "popup_reload_the_page_to_apply_this": {
+    "message": "Lade die Seite neu, um das anzuwenden."
+  },
+  "popup_repair_failed": {
+    "message": "Das hat nicht geklappt. Versuche es erneut."
+  },
+  "popup_repair_hint_allowlist": {
+    "message": "Letzter Ausweg — diese Website bekommt ihre Werbung und Tracker zurück."
+  },
+  "popup_repair_hint_cosmetics": {
+    "message": "Behebt zusammengefallene Layouts, leere Lücken und hängende Menüs."
+  },
+  "popup_repair_hint_injection": {
+    "message": "Behebt Player und Anmeldungen, die ein Skript-Patch kaputt gemacht hat."
+  },
+  "popup_repair_hint_strict": {
+    "message": "Bringt eingebettete Videos, Kommentare und Anmeldungen von anderen Websites zurück. Die Werbeblockierung bleibt an."
+  },
+  "popup_repair_inherited": {
+    "message": "Das kommt von der Regel für $HOST$.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_repair_next_allowlist": {
+    "message": "Blockierung für diese Website ausschalten"
+  },
+  "popup_repair_next_cosmetics": {
+    "message": "Hier keine Elemente mehr ausblenden"
+  },
+  "popup_repair_next_injection": {
+    "message": "Hier auch keine Skript-Patches mehr ausführen"
+  },
+  "popup_repair_next_strict": {
+    "message": "Strengen Modus hier ausschalten"
+  },
+  "popup_repair_no_effect": {
+    "message": "Für diese Website hat sich nichts geändert. Versuche es erneut oder sag es unten dem Entwickler."
+  },
+  "popup_repair_state_allowlisted": {
+    "message": "Die Blockierung ist für diese Website aus — hier wird nichts gefiltert."
+  },
+  "popup_repair_state_cosmetics": {
+    "message": "Das Ausblenden von Elementen ist hier aus. Werbeblockierung und Skript-Patches sind weiterhin an."
+  },
+  "popup_repair_state_injection": {
+    "message": "Elementausblendung und Skript-Patches sind hier aus. Die Netzwerkblockierung ist weiterhin an."
+  },
+  "popup_repair_state_injection_youtube": {
+    "message": "Elementausblendung und Skript-Patches sind hier aus, ebenso der Schutz vor YouTube-Videowerbung. Die übrige Netzwerkblockierung ist weiterhin an."
+  },
+  "popup_repair_state_strict": {
+    "message": "Der strenge Modus ist hier an: Frames und Skripte von Drittanbietern werden blockiert."
+  },
+  "popup_repair_state_unsupported_host": {
+    "message": "Für $HOST$ können keine Reparaturschritte gespeichert werden. Du kannst es trotzdem dem Entwickler sagen.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_report_ad_slot_one": {
+    "message": "$COUNT$ Werbefläche durch Regeln für diese Website ausgeblendet.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "popup_report_ad_slots_many": {
+    "message": "$COUNT$ Werbeflächen durch Regeln für diese Website ausgeblendet.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "popup_report_list_truncated": {
+    "message": "Liste gekürzt"
+  },
+  "popup_report_missed_ad": {
+    "message": "Werbung gesehen? Melde sie"
+  },
+  "popup_report_missed_ad_note": {
+    "message": "Kopiert wenn möglich einen Entwurf und öffnet dein E-Mail-Programm, falls vorhanden. Enthält den Website-Namen, deine StampStack-Einstellungen und was die Seitenschutzfunktionen hier gestoppt haben."
+  },
+  "popup_report_no_known_trackers": {
+    "message": "Hier wurden keine bekannten Tracker erkannt."
+  },
+  "popup_report_no_third_party": {
+    "message": "Keine Verbindungen zu Drittanbietern gesehen."
+  },
+  "popup_report_other_host_one": {
+    "message": "$COUNT$ weiterer Drittanbieter-Host, nicht namentlich erkannt",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "popup_report_other_hosts_many": {
+    "message": "$COUNT$ weitere Drittanbieter-Hosts, nicht namentlich erkannt",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "popup_report_reload_to_see": {
+    "message": "Lade die Seite neu, um zu sehen, womit sie sich verbindet."
+  },
+  "popup_report_state_blocked": {
+    "message": "blockiert"
+  },
+  "popup_report_state_partial": {
+    "message": "teilweise blockiert"
+  },
+  "popup_report_state_unlisted": {
+    "message": "nicht in unseren Listen"
+  },
+  "popup_report_tracker_one": {
+    "message": "Hat $COUNT$ bekannten Tracker kontaktiert.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "popup_report_tracker_one_rules": {
+    "message": "Hat $COUNT$ bekannten Tracker kontaktiert — StampStack hat Regeln für $BLOCKED$.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      },
+      "blocked": {
+        "content": "$2",
+        "example": "1"
+      }
+    }
+  },
+  "popup_report_trackers_many": {
+    "message": "Hat $COUNT$ bekannte Tracker kontaktiert.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "7"
+      }
+    }
+  },
+  "popup_report_trackers_many_rules": {
+    "message": "Hat $COUNT$ bekannte Tracker kontaktiert — StampStack hat Regeln für $BLOCKED$.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "7"
+      },
+      "blocked": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "popup_reset_to_global_default": {
+    "message": "↺ Auf globale Vorgabe zurücksetzen"
+  },
+  "popup_restore_purchase": {
+    "message": "Kauf wiederherstellen"
+  },
+  "popup_restore_unavailable": {
+    "message": "„Kauf wiederherstellen“ ließ sich nicht öffnen. Prüfe deine Verbindung und versuche es erneut."
+  },
+  "popup_restricted_page": {
+    "message": "Chrome lässt Erweiterungen nicht auf Seiten des Chrome Web Store laufen."
+  },
+  "popup_rules_active": {
+    "message": "$COUNT$ Blockierregeln aktiv",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120,377"
+      }
+    }
+  },
+  "popup_rules_active_degraded": {
+    "message": "$COUNT$ Regeln aktiv — eine Liste konnte nicht geladen werden, siehe Einstellungen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120,377"
+      }
+    }
+  },
+  "popup_setting_not_saved": {
+    "message": "Diese Änderung wurde nicht gespeichert. Versuche es erneut."
+  },
+  "popup_settings": {
+    "message": "Einstellungen"
+  },
+  "popup_shortcut_tip": {
+    "message": "Tipp: $SHORTCUT$ startet die Auswahl, ohne dieses Fenster zu öffnen.",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1",
+        "example": "Alt+Shift+X"
+      }
+    }
+  },
+  "popup_site_broken": {
+    "message": "Website kaputt?"
+  },
+  "popup_site_toggle_failed": {
+    "message": "Diese Website konnte nicht geändert werden. Versuche es erneut."
+  },
+  "popup_site_toggle_not_applied_off": {
+    "message": "Chrome hat das nicht angenommen — die Blockierung ist weiterhin an"
+  },
+  "popup_site_toggle_not_applied_on": {
+    "message": "Chrome hat das nicht angenommen — die Blockierung ist weiterhin aus"
+  },
+  "popup_site_toggle_unchanged_off": {
+    "message": "Nichts geändert — die Blockierung ist hier weiterhin aus."
+  },
+  "popup_site_toggle_unchanged_on": {
+    "message": "Nichts geändert — die Blockierung ist hier weiterhin an."
+  },
+  "popup_site_unsupported_host": {
+    "message": "StampStack kann für $HOST$ keine Einstellung speichern. Nutze „Überall pausieren“, um hier nicht zu blockieren.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_site_unsupported_ipv6": {
+    "message": "Einstellungen pro Website funktionieren nicht mit IPv6-Adressen. Nutze „Überall pausieren“, um hier nicht zu blockieren."
+  },
+  "popup_skip_sponsor_segments": {
+    "message": "Sponsor-Abschnitte überspringen"
+  },
+  "popup_stampstack": {
+    "message": "StampStack"
+  },
+  "popup_stampstack_is_paused": {
+    "message": "StampStack ist pausiert"
+  },
+  "popup_still_broken_tell_the_developer": {
+    "message": "Immer noch kaputt? Sag es dem Entwickler"
+  },
+  "popup_strict_not_applied": {
+    "message": "Chrome hat das nicht angenommen — der strenge Modus ist unverändert"
+  },
+  "popup_strict_on_manual": {
+    "message": "Strenger Modus für diese Website an. Frames und Skripte von Drittanbietern werden blockiert."
+  },
+  "popup_strict_on_notice": {
+    "message": "Strenger Modus an: Diese Seite hat Pop-ups oder Overlays versucht. Frames und Skripte von Drittanbietern werden blockiert."
+  },
+  "popup_strict_turn_off": {
+    "message": "Für diese Website ausschalten"
+  },
+  "popup_strict_turn_on": {
+    "message": "Strengen Modus hier einschalten"
+  },
+  "popup_strict_turn_on_hint": {
+    "message": "Blockiert Frames und Skripte von Drittanbietern auf dieser Website, für Seiten, die ständig Pop-ups öffnen."
+  },
+  "popup_summary_paused": {
+    "message": "pausiert"
+  },
+  "popup_this_page": {
+    "message": "Diese Seite"
+  },
+  "popup_undo_for_host": {
+    "message": "Rückgängig — Filterung für ganz $HOST$ wieder einschalten",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_undo_turn_filtering_back_on": {
+    "message": "Rückgängig — Filterung wieder einschalten"
+  },
+  "popup_youtube": {
+    "message": "YouTube"
+  },
+  "popup_youtube_off_here_note": {
+    "message": "Die Blockierung ist auf dieser Website aus, daher läuft hier nichts davon."
+  },
+  "popup_youtube_summary_off_here": {
+    "message": "auf dieser Website aus"
+  },
+  "popup_youtube_summary_on": {
+    "message": "$COUNT$ von 3 an",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "sponsorblock_toast_cat_interaction": {
+    "message": "Interaktions-Erinnerung"
+  },
+  "sponsorblock_toast_cat_intro": {
+    "message": "Intro"
+  },
+  "sponsorblock_toast_cat_music_offtopic": {
+    "message": "Abschnitt ohne Musik"
+  },
+  "sponsorblock_toast_cat_outro": {
+    "message": "Outro"
+  },
+  "sponsorblock_toast_cat_preview": {
+    "message": "Vorschau"
+  },
+  "sponsorblock_toast_cat_selfpromo": {
+    "message": "Eigenwerbung"
+  },
+  "sponsorblock_toast_cat_sponsor": {
+    "message": "Sponsor"
+  },
+  "sponsorblock_toast_skipped": {
+    "message": "$CATEGORY$ übersprungen",
+    "placeholders": {
+      "category": {
+        "content": "$1",
+        "example": "sponsor"
+      }
+    }
+  },
+  "sponsorblock_toast_undo": {
+    "message": "Rückgängig"
+  },
+  "ui_lang": {
+    "message": "de"
+  },
+  "popup_dark_preview_try": {
+    "message": "Hier 10 Minuten ausprobieren"
+  },
+  "popup_dark_preview_running": {
+    "message": "Vorschau auf $HOST$ — noch $MINUTES$ Min. Freischalten, um ihn zu behalten.",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "7"
+      },
+      "host": {
+        "content": "$2",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_more_from_maker": {
+    "message": "Mehr vom selben Entwickler:"
+  },
+  "options_sibling_tagsentry": {
+    "message": "GA4-, GTM- und Consent-Mode-Tags auf jeder Website prüfen"
+  },
+  "options_sibling_clipwell": {
+    "message": "Videos und Audio von Webseiten speichern"
+  },
+  "options_sibling_brolly": {
+    "message": "Die Temperatur in der Symbolleiste, mit kostenlosen Unwetterwarnungen"
+  },
+  "options_sibling_tamis": {
+    "message": "Beiträge auf X nach Land oder Sprache der Verfasser filtern"
+  }
+}

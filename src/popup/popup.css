@@ -138,6 +138,12 @@ body {
   font-size: 12px;
   line-height: 1.35;
 }
+.dark-preview-note {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .btn-buy {
   display: block;
   width: 100%;

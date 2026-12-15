@@ -1373,5 +1373,36 @@
   },
   "ui_lang": {
     "message": "zh-TW"
+  },
+  "popup_dark_preview_try": {
+    "message": "在此網站試用 10 分鐘"
+  },
+  "popup_dark_preview_running": {
+    "message": "正在 $HOST$ 上試用，還剩 $MINUTES$ 分鐘。解鎖即可保留。",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "7"
+      },
+      "host": {
+        "content": "$2",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_more_from_maker": {
+    "message": "同一開發者的其他擴充功能："
+  },
+  "options_sibling_tagsentry": {
+    "message": "在任何網站檢查 GA4、GTM 和 Consent Mode 標籤"
+  },
+  "options_sibling_clipwell": {
+    "message": "儲存網頁中的影片和音訊"
+  },
+  "options_sibling_brolly": {
+    "message": "在工具列顯示氣溫，並免費提供惡劣天氣警報"
+  },
+  "options_sibling_tamis": {
+    "message": "依作者的國家或語言篩選 X 上的貼文"
   }
 }

@@ -78,6 +78,8 @@ const el = {
   darkUpsell: $('darkUpsell'),
   darkUpsellText: $('darkUpsellText'),
   darkBuyBtn: $<HTMLButtonElement>('darkBuyBtn'),
+  darkPreviewBtn: $<HTMLButtonElement>('darkPreviewBtn'),
+  darkPreviewNote: $('darkPreviewNote'),
   darkRestoreBtn: $<HTMLButtonElement>('darkRestoreBtn'),
   darkDevUnlockBtn: $<HTMLButtonElement>('darkDevUnlockBtn'),
   darkHint: $('darkHint'),
@@ -449,6 +451,8 @@ function drawDarkMode(data: DarkModeData): void {
           ? msg('popup_dark_summary_off_here')
           : msg('popup_dark_summary_off');
 
+  drawDarkPreview(data);
+
   if (!data.paid) {
     // Locked: only the upsell + config hint. Hide the toggles.
     el.darkSiteRow.hidden = true;
@@ -506,6 +510,29 @@ function drawDarkMode(data: DarkModeData): void {
   }
   // Show the reset link only when this page overrides the global default.
   el.darkResetBtn.hidden = !(hasHost && data.override != null);
+}
+
+/**
+ * The unpaid preview: a button to try dark mode on this site for ten minutes, or, while one runs,
+ * a line saying how long is left and where. Only when purchases work, so the price that follows
+ * can actually be paid.
+ */
+function drawDarkPreview(data: DarkModeData): void {
+  const running = !data.paid ? data.preview ?? null : null;
+  if (running) {
+    const left = Math.max(1, Math.ceil((running.until - Date.now()) / 60_000));
+    el.darkPreviewNote.textContent = msg('popup_dark_preview_running', [String(left), running.host]);
+    el.darkPreviewNote.hidden = false;
+  } else {
+    el.darkPreviewNote.hidden = true;
+  }
+  el.darkPreviewBtn.hidden =
+    data.paid ||
+    !!running ||
+    !data.previewAvailable ||
+    !data.hostname ||
+    darkUnavailableHere(data) ||
+    !data.license.configured;
 }
 
 /**
@@ -1008,6 +1035,15 @@ el.darkRestoreBtn.addEventListener('click', async () => {
   await loadDark();
   if (!r?.ok) darkFailed(workerError(r, 'popup_restore_unavailable'));
   el.darkRestoreBtn.disabled = !darkCurrent?.license.configured;
+});
+
+el.darkPreviewBtn.addEventListener('click', async () => {
+  const host = darkCurrent?.hostname;
+  if (!host || darkCurrent?.paid) return;
+  el.darkPreviewBtn.disabled = true;
+  const data = await request<DarkModeData>({ type: 'darkmode:preview', hostname: host });
+  el.darkPreviewBtn.disabled = false;
+  if (data) renderDarkMode(data);
 });
 
 el.darkDevUnlockBtn.addEventListener('click', async () => {

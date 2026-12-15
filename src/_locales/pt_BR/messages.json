@@ -1,0 +1,1408 @@
+{
+  "cmd_pick_element": {
+    "message": "Ocultar um elemento desta página"
+  },
+  "extDescription": {
+    "message": "Bloqueador grátis de anúncios, pop-ups e rastreadores. Menos anúncios no YouTube, pula patrocínios. Conserta sites sem desligar."
+  },
+  "extName": {
+    "message": "StampStack — Bloqueia anúncios, pop-ups e rastreadores, pula patrocínios"
+  },
+  "options_add": {
+    "message": "Adicionar"
+  },
+  "options_add_a_site": {
+    "message": "Adicionar um site"
+  },
+  "options_attributions": {
+    "message": "Atribuições"
+  },
+  "options_auto_skip_sponsors_intros_outros_self_promo": {
+    "message": "Pular segmentos patrocinados automaticamente. Escolha mais categorias abaixo."
+  },
+  "options_backup": {
+    "message": "Backup"
+  },
+  "options_block_notification_prompts": {
+    "message": "Bloquear pedidos de notificação abusivos"
+  },
+  "options_block_notification_prompts_hint": {
+    "message": "Silencia pedidos de “Permitir notificações?” que aparecem sem você clicar em nada ou que vêm de anúncios em frames"
+  },
+  "options_block_overlay_ads": {
+    "message": "Bloquear anúncios sobrepostos"
+  },
+  "options_block_overlay_ads_hint": {
+    "message": "Oculta chats falsos e pop-ups de “Fechar anúncio” pela aparência, incluindo os de sites que nenhuma lista conhece ainda"
+  },
+  "options_block_popups": {
+    "message": "Bloquear pop-unders e sequestro de cliques"
+  },
+  "options_block_popups_hint": {
+    "message": "Impede abas que abrem quando você clica em qualquer lugar da página e camadas invisíveis que roubam seu primeiro clique"
+  },
+  "options_blocked_count_dev_only": {
+    "message": "bloqueados (só desenvolvimento)"
+  },
+  "options_buy_dark_mode_2": {
+    "message": "Comprar modo escuro (US$$2)"
+  },
+  "options_buy_dark_mode_price": {
+    "message": "Comprar modo escuro ($PRICE$)",
+    "placeholders": {
+      "price": {
+        "content": "$1",
+        "example": "US$2"
+      }
+    }
+  },
+  "options_checking_license": {
+    "message": "Verificando a licença…"
+  },
+  "options_checkout_unavailable": {
+    "message": "Não foi possível abrir o pagamento. Verifique sua conexão e tente de novo."
+  },
+  "options_clear": {
+    "message": "Limpar"
+  },
+  "options_custom_changed_elsewhere": {
+    "message": "Seus filtros foram alterados em outro lugar, por exemplo pelo seletor de elementos. Salvar mantém os dois."
+  },
+  "options_custom_filters_intro": {
+    "message": "Suas próprias regras para ocultar elementos, uma por linha. O seletor de elementos do pop-up escreve aqui. Formato: example.com##.selector — um nome de host, depois ##, depois um seletor CSS."
+  },
+  "options_custom_lines_ignored_one": {
+    "message": "$COUNT$ linha ignorada.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_lines_ignored_other": {
+    "message": "$COUNT$ linhas ignoradas.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "options_custom_load_failed": {
+    "message": "Não foi possível carregar seus filtros. Recarregue esta página para tentar de novo."
+  },
+  "options_custom_merged": {
+    "message": "As alterações feitas em outro lugar nesse meio-tempo foram mescladas."
+  },
+  "options_custom_rules_active_one": {
+    "message": "$COUNT$ regra ativa",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_rules_active_other": {
+    "message": "$COUNT$ regras ativas",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_custom_rules_paused_one": {
+    "message": "$COUNT$ regra salva — não aplicada enquanto o StampStack está pausado",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_rules_paused_other": {
+    "message": "$COUNT$ regras salvas — não aplicadas enquanto o StampStack está pausado",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_custom_save_failed": {
+    "message": "Não foi possível salvar seus filtros. Seu texto continua aqui — tente de novo."
+  },
+  "options_custom_saved_one": {
+    "message": "Salvo — $COUNT$ regra ativa.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_saved_other": {
+    "message": "Salvo — $COUNT$ regras ativas.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_custom_saved_paused_one": {
+    "message": "Salvo — $COUNT$ regra. Não aplicada enquanto o StampStack está pausado.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_saved_paused_other": {
+    "message": "Salvo — $COUNT$ regras. Não aplicadas enquanto o StampStack está pausado.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_custom_truncated": {
+    "message": "O texto era longo demais, então as últimas linhas não foram salvas."
+  },
+  "options_dark_mode_paid": {
+    "message": "Modo escuro (pago)"
+  },
+  "options_dark_override_host": {
+    "message": "Nome de host para a exceção do modo escuro"
+  },
+  "options_dev_unlock_applied": {
+    "message": "Desbloqueio de desenvolvimento aplicado (só sem empacotar)."
+  },
+  "options_element_hiding_off": {
+    "message": "Ocultação de elementos desligada"
+  },
+  "options_element_hiding_scriptlets_off": {
+    "message": "Ocultação de elementos + patches de script desligados"
+  },
+  "options_enable_dark_mode": {
+    "message": "Ativar modo escuro"
+  },
+  "options_enable_filter_list": {
+    "message": "Ativar a lista de filtros $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "EasyPrivacy"
+      }
+    }
+  },
+  "options_every_site_where_you_changed_something_in": {
+    "message": "Todos os sites em que você mudou algo, em um só lugar. As etapas de reparo mantêm o bloqueio de anúncios e só desligam a parte que quebrou a página; sites permitidos não têm nenhum bloqueio."
+  },
+  "options_example_com": {
+    "message": "example.com"
+  },
+  "options_export_failed": {
+    "message": "Falha ao exportar."
+  },
+  "options_export_settings": {
+    "message": "Exportar configurações"
+  },
+  "options_export_your_lists_site_rules_and_preferences": {
+    "message": "Exporte suas listas, regras de sites e preferências em um arquivo, ou restaure-as em outro computador. Compras não estão incluídas — restaure-as com o e-mail do seu recibo."
+  },
+  "options_exported_file": {
+    "message": "$FILE$ exportado",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "stampstack-settings.json"
+      }
+    }
+  },
+  "options_extensionpay_not_configured": {
+    "message": "ExtensionPay não configurado"
+  },
+  "options_filter_error_line": {
+    "message": "Linha $LINE$: $REASON$",
+    "placeholders": {
+      "line": {
+        "content": "$1",
+        "example": "12"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "unsupported network rule"
+      }
+    }
+  },
+  "options_filter_lists": {
+    "message": "Listas de filtros"
+  },
+  "options_force_off": {
+    "message": "Forçar desligado"
+  },
+  "options_force_on": {
+    "message": "Forçar ligado"
+  },
+  "options_force_on_or_off_for_specific_hostnames": {
+    "message": "Forçar ligado ou desligado para nomes de host específicos. Limpe uma entrada para seguir a chave global."
+  },
+  "options_group_ads": {
+    "message": "Anúncios"
+  },
+  "options_group_annoyances": {
+    "message": "Incômodos"
+  },
+  "options_group_privacy": {
+    "message": "Privacidade"
+  },
+  "options_group_security": {
+    "message": "Segurança"
+  },
+  "options_hide_shorts_entry_points_and_redirect_shorts": {
+    "message": "Ocultar os acessos ao Shorts e redirecionar URLs do Shorts"
+  },
+  "options_import_failed": {
+    "message": "Falha ao importar."
+  },
+  "options_import_filters_truncated": {
+    "message": "Seus filtros eram maiores do que o StampStack guarda, então as últimas linhas ficaram de fora."
+  },
+  "options_import_settings": {
+    "message": "Importar configurações…"
+  },
+  "options_learn_ad_domains": {
+    "message": "Aprender domínios de anúncios automaticamente"
+  },
+  "options_learn_ad_domains_hint": {
+    "message": "Bloqueia domínios pegos servindo anúncios pop-up, após verificação com os sites que você visita. Fica só neste dispositivo"
+  },
+  "options_learned_clear": {
+    "message": "Limpar todos os domínios aprendidos"
+  },
+  "options_learned_domains_count": {
+    "message": "Domínios de anúncios aprendidos ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_learned_domains_title": {
+    "message": "Domínios de anúncios aprendidos"
+  },
+  "options_learned_paused_by_setting": {
+    "message": "não bloqueado enquanto o aprendizado está desligado"
+  },
+  "options_learned_until": {
+    "message": "bloqueado até $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-11-03"
+      }
+    }
+  },
+  "options_learned_via_overlay": {
+    "message": "Serviu um anúncio sobreposto"
+  },
+  "options_learned_via_popup": {
+    "message": "Abriu pop-ups em vários sites"
+  },
+  "options_license_buy_hint": {
+    "message": "Comprar abre o ExtensionPay / Stripe (pagamento único de US$$2). Já pagou? Restaure com o e-mail do seu recibo. O bloqueio de anúncios continua grátis de qualquer forma."
+  },
+  "options_license_free": {
+    "message": "Grátis — é preciso comprar para ativar"
+  },
+  "options_license_local_cache_hint": {
+    "message": "Usando um cache local da licença (falta o ID do ExtensionPay nesta versão)."
+  },
+  "options_license_paid": {
+    "message": "Pago — desbloqueado"
+  },
+  "options_license_paid_email": {
+    "message": "Pago — desbloqueado · $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "user@example.com"
+      }
+    }
+  },
+  "options_license_paid_grace": {
+    "message": "Pago — desbloqueado (tolerância off-line)"
+  },
+  "options_license_paid_grace_email": {
+    "message": "Pago — desbloqueado (tolerância off-line) · $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "user@example.com"
+      }
+    }
+  },
+  "options_license_refresh_failed": {
+    "message": "Não foi possível atualizar a licença. Tente de novo."
+  },
+  "options_license_refresh_hint": {
+    "message": "A licença é atualizada pelo ExtensionPay quando você está on-line. A tolerância off-line dura até 14 dias."
+  },
+  "options_license_refresh_unreachable": {
+    "message": "Não foi possível acessar o ExtensionPay, então esta é a licença salva. Tente de novo quando estiver on-line."
+  },
+  "options_license_unavailable_hint": {
+    "message": "Compras indisponíveis nesta versão — atualize o StampStack pela Chrome Web Store."
+  },
+  "options_license_unpacked_hint": {
+    "message": "O ExtensionPay não está configurado nesta versão. Sem empacotar: use o desbloqueio de desenvolvimento para testar o modo escuro."
+  },
+  "options_list_age_aging": {
+    "message": "Listas de filtros atualizadas $WHEN$ ($DATE$) — uma atualização do StampStack vai renová-las em breve.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "date": {
+        "content": "$2"
+      }
+    }
+  },
+  "options_list_age_day_one": {
+    "message": "há $DAYS$ dia",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_list_age_day_other": {
+    "message": "há $DAYS$ dias",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_list_age_fresh": {
+    "message": "Listas de filtros atualizadas $WHEN$ ($DATE$)",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "date": {
+        "content": "$2"
+      }
+    }
+  },
+  "options_list_age_stale": {
+    "message": "Listas de filtros atualizadas $WHEN$ ($DATE$) — desatualizadas. Uma nova versão do StampStack vai renová-las.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "date": {
+        "content": "$2"
+      }
+    }
+  },
+  "options_list_age_today": {
+    "message": "hoje"
+  },
+  "options_list_age_unknown": {
+    "message": "Data das listas de filtros indisponível nesta versão."
+  },
+  "options_list_not_active": {
+    "message": "Inativa — o limite compartilhado de regras do Chrome está cheio. $COUNT$ regras de rede não foram carregadas; a ocultação de elementos desta lista continua funcionando.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120,377"
+      }
+    }
+  },
+  "options_list_paused": {
+    "message": "$COUNT$ regras de rede · pausadas — voltam a carregar quando o StampStack é retomado",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "54,522"
+      }
+    }
+  },
+  "options_list_rule_count": {
+    "message": "$COUNT$ regras de rede · a ocultação de elementos segue esta chave",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120,377"
+      }
+    }
+  },
+  "options_list_toggle_failed": {
+    "message": "Não foi possível alterar “$TITLE$”. Tente de novo.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "EasyList"
+      }
+    }
+  },
+  "options_load_failed": {
+    "message": "Não foi possível carregar. Recarregue a página para tentar de novo."
+  },
+  "options_loading": {
+    "message": "Carregando…"
+  },
+  "options_my_filters": {
+    "message": "Meus filtros"
+  },
+  "options_network_rules_active": {
+    "message": "regras de rede ativas"
+  },
+  "options_no_blocking_at_all": {
+    "message": "Nenhum bloqueio"
+  },
+  "options_no_filter_lists": {
+    "message": "Nenhuma lista de filtros disponível. Reinstale o StampStack ou fale com o suporte."
+  },
+  "options_none_yet": {
+    "message": "Nenhum ainda."
+  },
+  "options_optional_one_time_unlock_that_darkens_ordinary": {
+    "message": "Desbloqueio opcional de pagamento único que escurece páginas comuns com um tema escuro fosco e inteligente. Superfícies que já são escuras ficam como estão. Independente da pausa e da lista de sites permitidos — o bloqueio de anúncios continua grátis. Reinstalando? Use Restaurar compra com o e-mail do seu recibo do ExtensionPay / Stripe."
+  },
+  "options_override_value": {
+    "message": "Valor da exceção"
+  },
+  "options_paid_sponsored_feed_tiles_and_in_player": {
+    "message": "Blocos pagos / “Patrocinados” no feed e anúncios no player"
+  },
+  "options_paused_banner": {
+    "message": "O StampStack está pausado em todos os sites, então nada é bloqueado. Ligue-o de novo pelo botão na barra de ferramentas."
+  },
+  "options_per_site_overrides": {
+    "message": "Exceções por site"
+  },
+  "options_privacy": {
+    "message": "Privacidade"
+  },
+  "options_refresh_license": {
+    "message": "Atualizar licença"
+  },
+  "options_regex_rules_1000": {
+    "message": "regras regex / 1000"
+  },
+  "options_remove": {
+    "message": "Remover"
+  },
+  "options_remove_site_rule": {
+    "message": "Remover a regra de $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_requests_blocked": {
+    "message": "solicitações bloqueadas"
+  },
+  "options_restore_unavailable": {
+    "message": "Não foi possível abrir Restaurar compra. Verifique sua conexão e tente de novo."
+  },
+  "options_rule": {
+    "message": "Regra"
+  },
+  "options_rules_active_reduced": {
+    "message": "regras ativas (reduzidas)"
+  },
+  "options_save_filters": {
+    "message": "Salvar filtros"
+  },
+  "options_send_feedback": {
+    "message": "Enviar feedback"
+  },
+  "options_setting_not_saved": {
+    "message": "Essa alteração não foi salva. Tente de novo."
+  },
+  "options_settings_imported": {
+    "message": "Configurações importadas."
+  },
+  "options_settings_imported_ignored": {
+    "message": "Configurações importadas. Estas ficaram como estavam porque o arquivo tinha o tipo de valor errado para elas: $FIELDS$.",
+    "placeholders": {
+      "fields": {
+        "content": "$1",
+        "example": "allowlist, siteFixes"
+      }
+    }
+  },
+  "options_shady_load_failed": {
+    "message": "Não foi possível carregar os sites em modo rigoroso e os domínios aprendidos."
+  },
+  "options_shady_not_applied": {
+    "message": "O Chrome não aceitou — a entrada continua valendo."
+  },
+  "options_shady_sites": {
+    "message": "Modo rigoroso e domínios aprendidos"
+  },
+  "options_shady_sites_intro": {
+    "message": "O que as proteções contra pop-ups decidiram sozinhas. Os dois ficam neste dispositivo e não entram nos backups de configurações."
+  },
+  "options_shady_trimmed": {
+    "message": "Algumas entradas não têm regra: o limite de regras dinâmicas do Chrome foi atingido (sua lista de sites permitidos vem primeiro)."
+  },
+  "options_site_rule_add_failed": {
+    "message": "“$HOST$” não foi salvo. Tente de novo.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rule_covered_by": {
+    "message": "também coberto por $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rule_exact_scope": {
+    "message": "só este endereço"
+  },
+  "options_site_rule_host": {
+    "message": "Nome de host do site"
+  },
+  "options_site_rule_invalid": {
+    "message": "“$HOST$” não pode ser usado em uma regra de site. Digite um nome de site como example.com ou um endereço IP completo como 192.168.1.1.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "10.0.0"
+      }
+    }
+  },
+  "options_site_rule_not_applied": {
+    "message": "O Chrome não aceitou a alteração, então o bloqueio continua ligado para “$HOST$”. Nada foi salvo. Tente de novo.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rule_remove_failed": {
+    "message": "Não foi possível remover a regra de “$HOST$”. Tente de novo.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rule_remove_not_applied": {
+    "message": "O Chrome não aceitou a alteração, então o bloqueio continua desligado para “$HOST$”. Tente de novo.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rules": {
+    "message": "Regras de sites"
+  },
+  "options_site_rules_load_failed": {
+    "message": "Não foi possível carregar as regras de sites."
+  },
+  "options_skip_segments": {
+    "message": "Pular segmentos de $CATEGORY$",
+    "placeholders": {
+      "category": {
+        "content": "$1",
+        "example": "Sponsor"
+      }
+    }
+  },
+  "options_sponsor_all_categories_off": {
+    "message": "Todas as categorias estão desligadas — o StampStack não vai contatar o SponsorBlock."
+  },
+  "options_sponsor_cat_interaction_hint": {
+    "message": "Pedidos de “curta, comente e se inscreva”."
+  },
+  "options_sponsor_cat_interaction_label": {
+    "message": "Lembrete de interação"
+  },
+  "options_sponsor_cat_intro_hint": {
+    "message": "Vinhetas e intros animadas sem conteúdo."
+  },
+  "options_sponsor_cat_intro_label": {
+    "message": "Intro / intervalo"
+  },
+  "options_sponsor_cat_music_offtopic_hint": {
+    "message": "Partes sem música de um clipe musical."
+  },
+  "options_sponsor_cat_music_offtopic_label": {
+    "message": "Trecho sem música"
+  },
+  "options_sponsor_cat_outro_hint": {
+    "message": "Créditos e telas finais depois do conteúdo."
+  },
+  "options_sponsor_cat_outro_label": {
+    "message": "Encerramento / telas finais"
+  },
+  "options_sponsor_cat_preview_hint": {
+    "message": "Resumos deste vídeo ou de um anterior."
+  },
+  "options_sponsor_cat_preview_label": {
+    "message": "Prévia / resumo"
+  },
+  "options_sponsor_cat_selfpromo_hint": {
+    "message": "Divulgação não paga dos produtos do criador ou da página de apoio dele."
+  },
+  "options_sponsor_cat_selfpromo_label": {
+    "message": "Autopromoção"
+  },
+  "options_sponsor_cat_sponsor_hint": {
+    "message": "Promoção paga, indicações pagas, publicidade direta."
+  },
+  "options_sponsor_cat_sponsor_label": {
+    "message": "Patrocínio"
+  },
+  "options_sponsorblock_skip": {
+    "message": "Pular segmentos patrocinados"
+  },
+  "options_stampstack_settings": {
+    "message": "StampStack — Configurações"
+  },
+  "options_stat_unavailable": {
+    "message": "n/d"
+  },
+  "options_strict_auto": {
+    "message": "Ligado automaticamente, até $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-11-03"
+      }
+    }
+  },
+  "options_strict_manual": {
+    "message": "Ligado por você"
+  },
+  "options_strict_paused_by_setting": {
+    "message": "não aplicado enquanto a configuração acima está desligada"
+  },
+  "options_strict_shady": {
+    "message": "Modo rigoroso para páginas suspeitas"
+  },
+  "options_strict_shady_hint": {
+    "message": "Quando um site insiste em pop-ups e sobreposições, bloqueia os frames e scripts de terceiros dele por 30 dias. Dá para desligar por site no pop-up"
+  },
+  "options_strict_sites": {
+    "message": "Sites em modo rigoroso"
+  },
+  "options_subtitle": {
+    "message": "Bloqueador de anúncios e rastreadores · sem conta, sem telemetria"
+  },
+  "options_toggle_lists_on_or_off_this_enables": {
+    "message": "Ligue ou desligue listas. Isso ativa ou desativa juntos as regras de rede, a ocultação de elementos e os patches de script de cada lista. O conteúdo das listas vem com a extensão; as atualizações chegam com novas versões do StampStack."
+  },
+  "options_which_segments_hint": {
+    "message": "Só vale enquanto “Pular segmentos patrocinados” está ligado. O StampStack consulta o banco de dados do SponsorBlock apenas sobre os tipos escolhidos aqui; desligue todos e ele nunca contata o SponsorBlock."
+  },
+  "options_which_segments_to_skip": {
+    "message": "Quais segmentos pular"
+  },
+  "options_youtube_intro": {
+    "message": "Controles extras para o YouTube. Ocultar vídeos promovidos remove blocos pagos do feed e limpa os dados de anúncio do player. Bloquear Shorts oculta as prateleiras de Shorts e sai das páginas /shorts/. O SponsorBlock pula segmentos patrocinados no meio do vídeo com o banco de dados da comunidade em sponsor.ajay.app."
+  },
+  "picker_click_to_close": {
+    "message": "Clique ou pressione Esc para fechar."
+  },
+  "picker_hiding_off": {
+    "message": "A ocultação de elementos está desligada neste site (pausado, permitido ou etapa de reparo), então uma seleção não seria aplicada."
+  },
+  "picker_hint_cancel": {
+    "message": "cancelar"
+  },
+  "picker_hint_click": {
+    "message": "Clique para ocultar"
+  },
+  "picker_hint_widen": {
+    "message": "ampliar ou reduzir"
+  },
+  "picker_host_refused": {
+    "message": "Não é possível salvar filtros para este endereço."
+  },
+  "picker_match_many": {
+    "message": "$COUNT$ correspondências",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "picker_match_one": {
+    "message": "1 correspondência"
+  },
+  "picker_refuse_structural": {
+    "message": "Não há nada aqui para selecionar com segurança — pressione ↑ para escolher a caixa ao redor."
+  },
+  "picker_save_failed": {
+    "message": "Não salvo:"
+  },
+  "picker_saving": {
+    "message": "Salvando…"
+  },
+  "popup_block_on_this_site": {
+    "message": "Bloquear neste site"
+  },
+  "popup_block_shorts": {
+    "message": "Bloquear Shorts"
+  },
+  "popup_blocked_here": {
+    "message": "bloqueados aqui"
+  },
+  "popup_blocked_total": {
+    "message": "bloqueados no total"
+  },
+  "popup_blocking_is_off_here": {
+    "message": "O bloqueio está desligado aqui"
+  },
+  "popup_blocking_off_allowlisted": {
+    "message": "Bloqueio desligado (site permitido)"
+  },
+  "popup_blocking_off_via": {
+    "message": "Bloqueio desligado (via $HOST$)",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_blocking_on_fix_cosmetics": {
+    "message": "Bloqueio ligado · ocultação de elementos desligada aqui"
+  },
+  "popup_blocking_on_fix_injection": {
+    "message": "Bloqueio ligado · ocultação de elementos e patches de script desligados aqui"
+  },
+  "popup_blocking_on_this_site": {
+    "message": "Bloqueio neste site"
+  },
+  "popup_breakage_build_failed": {
+    "message": "Não foi possível criar um relatório. Escreva para $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_breakage_copied": {
+    "message": "Rascunho copiado — abrindo seu app de e-mail, se houver. Envie para $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_breakage_no_app": {
+    "message": "Nenhum app de e-mail abriu. Informe $HOST$ para $EMAIL$",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      },
+      "email": {
+        "content": "$2",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_breakage_no_app_copied": {
+    "message": "Nenhum app de e-mail abriu — o relatório está na sua área de transferência. Envie para $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_breakage_opening": {
+    "message": "Abrindo seu app de e-mail, se houver — envie para $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_buy_dark_mode": {
+    "message": "Comprar modo escuro"
+  },
+  "popup_checkout_unavailable": {
+    "message": "Não foi possível abrir o pagamento. Verifique sua conexão e tente de novo."
+  },
+  "popup_checkout_unavailable_unpacked": {
+    "message": "Pagamento indisponível — use o desbloqueio de desenvolvimento ou defina o ID do ExtensionPay em extpay-config.local.ts e compile de novo."
+  },
+  "popup_copies_a_draft_when_possible_and_opens": {
+    "message": "Copia um rascunho quando possível e abre seu app de e-mail, se houver. Inclui o nome do site e suas configurações do StampStack — não a URL da página nem o conteúdo dela."
+  },
+  "popup_dark_hint_dev_unlock": {
+    "message": "Desenvolvimento sem empacotar: use o desbloqueio de desenvolvimento para testar o modo escuro sem pagar."
+  },
+  "popup_dark_hint_extpay_unconfigured": {
+    "message": "ExtensionPay não configurado — use aqui o desbloqueio de desenvolvimento, ou as Opções."
+  },
+  "popup_dark_hint_purchases_unavailable": {
+    "message": "Compras indisponíveis nesta versão — atualize o StampStack pela loja."
+  },
+  "popup_dark_hint_restricted_page": {
+    "message": "Indisponível nas páginas da Chrome Web Store — o Chrome impede que extensões as modifiquem."
+  },
+  "popup_dark_mode": {
+    "message": "Modo escuro"
+  },
+  "popup_dark_mode_is_off_here": {
+    "message": "O modo escuro está desligado aqui"
+  },
+  "popup_dark_mode_is_on_here": {
+    "message": "O modo escuro está ligado aqui"
+  },
+  "popup_dark_mode_on_all_sites": {
+    "message": "Modo escuro em todos os sites"
+  },
+  "popup_dark_mode_on_this_page": {
+    "message": "Modo escuro nesta página"
+  },
+  "popup_dark_summary_off": {
+    "message": "desligado"
+  },
+  "popup_dark_summary_off_here": {
+    "message": "desligado aqui"
+  },
+  "popup_dark_summary_on_here": {
+    "message": "ligado aqui"
+  },
+  "popup_dark_summary_unavailable": {
+    "message": "indisponível aqui"
+  },
+  "popup_dark_unlocked": {
+    "message": "O modo escuro está ligado. Obrigado por apoiar o StampStack."
+  },
+  "popup_dark_upsell": {
+    "message": "Escurece qualquer página com um tema escuro fosco e inteligente. Pagamento único de $PRICE$ — o bloqueio de anúncios continua grátis. Já pagou? Restaure em qualquer navegador Chrome com o e-mail do seu recibo.",
+    "placeholders": {
+      "price": {
+        "content": "$1",
+        "example": "US$2"
+      }
+    }
+  },
+  "popup_details": {
+    "message": "Detalhes"
+  },
+  "popup_dev_unlock_failed": {
+    "message": "Falha no desbloqueio de desenvolvimento"
+  },
+  "popup_dev_unlock_unpacked": {
+    "message": "Desbloqueio de desenvolvimento (sem empacotar)"
+  },
+  "popup_does_not_run_on_this_page": {
+    "message": "O StampStack não funciona nesta página"
+  },
+  "popup_enable_on_all_sites": {
+    "message": "Ativar em todos os sites"
+  },
+  "popup_error_network": {
+    "message": "Não foi possível acessar o serviço de pagamento. Verifique sua conexão e tente de novo."
+  },
+  "popup_error_not_export": {
+    "message": "Esse arquivo não é uma exportação de configurações do StampStack."
+  },
+  "popup_error_not_json": {
+    "message": "Esse arquivo não é um JSON válido."
+  },
+  "popup_error_provider": {
+    "message": "O serviço de pagamento retornou um erro. Tente mais tarde."
+  },
+  "popup_error_unconfigured": {
+    "message": "Compras não estão disponíveis nesta versão."
+  },
+  "popup_everything_is_on_for_this_site": {
+    "message": "Tudo está ligado para este site."
+  },
+  "popup_filter_lists_amp_settings": {
+    "message": "Listas de filtros e configurações →"
+  },
+  "popup_hide": {
+    "message": "Ocultar"
+  },
+  "popup_hide_an_element": {
+    "message": "Ocultar um elemento"
+  },
+  "popup_hide_promoted_videos": {
+    "message": "Ocultar vídeos promovidos"
+  },
+  "popup_incognito_note": {
+    "message": "Uma chave que você mudar nesta janela anônima é salva e vale também nas janelas normais."
+  },
+  "popup_load_failed": {
+    "message": "Não foi possível acessar o StampStack. Feche este painel e abra de novo."
+  },
+  "popup_not_available_on_this_page": {
+    "message": "Indisponível nesta página"
+  },
+  "popup_on_this_page": {
+    "message": "Nesta página"
+  },
+  "popup_pause_everywhere": {
+    "message": "Pausar em todos os sites"
+  },
+  "popup_pause_failed": {
+    "message": "Não foi possível mudar a pausa. Tente de novo."
+  },
+  "popup_pause_stampstack_everywhere": {
+    "message": "Pausar o StampStack em todos os sites"
+  },
+  "popup_paused_globally": {
+    "message": "Pausado em todos os sites"
+  },
+  "popup_paused_no_rules_active": {
+    "message": "Pausado — nenhuma regra ativa"
+  },
+  "popup_pick_unavailable_allowlisted": {
+    "message": "O bloqueio está desligado neste site, então um elemento oculto voltaria."
+  },
+  "popup_pick_unavailable_fix": {
+    "message": "A ocultação de elementos está desligada aqui, então um elemento escolhido voltaria no próximo carregamento. Desfaça a etapa de reparo para usar o seletor."
+  },
+  "popup_pick_unavailable_host": {
+    "message": "O seletor não pode salvar regras para este endereço."
+  },
+  "popup_pick_unavailable_paused": {
+    "message": "O StampStack está pausado, então um elemento oculto voltaria."
+  },
+  "popup_pick_which_segment_types_to_skip_in": {
+    "message": "Escolha em Configurações quais tipos de segmento pular."
+  },
+  "popup_picker_could_not_start": {
+    "message": "O seletor não pôde iniciar aqui."
+  },
+  "popup_rate_body": {
+    "message": "Uma avaliação rápida ajuda outras pessoas a encontrá-lo."
+  },
+  "popup_rate_it": {
+    "message": "Avaliar"
+  },
+  "popup_rate_not_now": {
+    "message": "Agora não"
+  },
+  "popup_rate_something_off": {
+    "message": "Algo errado?"
+  },
+  "popup_rate_title": {
+    "message": "Está gostando do StampStack?"
+  },
+  "popup_reload": {
+    "message": "Recarregar"
+  },
+  "popup_reload_the_page_to_apply_this": {
+    "message": "Recarregue a página para aplicar."
+  },
+  "popup_repair_failed": {
+    "message": "Não deu certo. Tente de novo."
+  },
+  "popup_repair_hint_allowlist": {
+    "message": "Último recurso — este site volta a ter anúncios e rastreadores."
+  },
+  "popup_repair_hint_cosmetics": {
+    "message": "Conserta layouts desmontados, espaços em branco e menus travados."
+  },
+  "popup_repair_hint_injection": {
+    "message": "Conserta players e logins que um patch de script quebrou."
+  },
+  "popup_repair_hint_strict": {
+    "message": "Traz de volta vídeos incorporados, comentários e logins servidos por outros sites. O bloqueio de anúncios continua ligado."
+  },
+  "popup_repair_inherited": {
+    "message": "Isso vem da regra de $HOST$.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_repair_next_allowlist": {
+    "message": "Desligar o bloqueio neste site"
+  },
+  "popup_repair_next_cosmetics": {
+    "message": "Parar de ocultar elementos aqui"
+  },
+  "popup_repair_next_injection": {
+    "message": "Parar também de executar patches de script aqui"
+  },
+  "popup_repair_next_strict": {
+    "message": "Desligar o modo rigoroso aqui"
+  },
+  "popup_repair_no_effect": {
+    "message": "Nada mudou neste site. Tente de novo ou avise o desenvolvedor abaixo."
+  },
+  "popup_repair_state_allowlisted": {
+    "message": "O bloqueio está desligado neste site — nada é filtrado aqui."
+  },
+  "popup_repair_state_cosmetics": {
+    "message": "A ocultação de elementos está desligada aqui. O bloqueio de anúncios e os patches de script continuam ligados."
+  },
+  "popup_repair_state_injection": {
+    "message": "A ocultação de elementos e os patches de script estão desligados aqui. O bloqueio de rede continua ligado."
+  },
+  "popup_repair_state_injection_youtube": {
+    "message": "A ocultação de elementos e os patches de script estão desligados aqui, assim como a proteção contra anúncios em vídeo do YouTube. O restante do bloqueio de rede continua ligado."
+  },
+  "popup_repair_state_strict": {
+    "message": "O modo rigoroso está ligado aqui: frames e scripts de terceiros são bloqueados."
+  },
+  "popup_repair_state_unsupported_host": {
+    "message": "Não é possível salvar etapas de reparo para $HOST$. Você ainda pode avisar o desenvolvedor.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_report_ad_slot_one": {
+    "message": "$COUNT$ espaço de anúncio oculto pelas regras deste site.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "popup_report_ad_slots_many": {
+    "message": "$COUNT$ espaços de anúncio ocultos pelas regras deste site.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "popup_report_list_truncated": {
+    "message": "lista cortada"
+  },
+  "popup_report_missed_ad": {
+    "message": "Viu um anúncio? Informe"
+  },
+  "popup_report_missed_ad_note": {
+    "message": "Copia um rascunho quando possível e abre seu app de e-mail, se houver. Inclui o nome do site, suas configurações do StampStack e o que as proteções da página bloquearam aqui."
+  },
+  "popup_report_no_known_trackers": {
+    "message": "Nenhum rastreador conhecido reconhecido aqui."
+  },
+  "popup_report_no_third_party": {
+    "message": "Nenhuma conexão de terceiros vista."
+  },
+  "popup_report_other_host_one": {
+    "message": "Mais $COUNT$ host de terceiros não reconhecido pelo nome",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "popup_report_other_hosts_many": {
+    "message": "Mais $COUNT$ hosts de terceiros não reconhecidos pelo nome",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "popup_report_reload_to_see": {
+    "message": "Recarregue a página para ver a que ela se conecta."
+  },
+  "popup_report_state_blocked": {
+    "message": "bloqueado"
+  },
+  "popup_report_state_partial": {
+    "message": "bloqueado em parte"
+  },
+  "popup_report_state_unlisted": {
+    "message": "fora das nossas listas"
+  },
+  "popup_report_tracker_one": {
+    "message": "Contatou $COUNT$ rastreador conhecido.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "popup_report_tracker_one_rules": {
+    "message": "Contatou $COUNT$ rastreador conhecido — o StampStack tem regras para $BLOCKED$.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      },
+      "blocked": {
+        "content": "$2",
+        "example": "1"
+      }
+    }
+  },
+  "popup_report_trackers_many": {
+    "message": "Contatou $COUNT$ rastreadores conhecidos.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "7"
+      }
+    }
+  },
+  "popup_report_trackers_many_rules": {
+    "message": "Contatou $COUNT$ rastreadores conhecidos — o StampStack tem regras para $BLOCKED$.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "7"
+      },
+      "blocked": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "popup_reset_to_global_default": {
+    "message": "↺ Voltar ao padrão global"
+  },
+  "popup_restore_purchase": {
+    "message": "Restaurar compra"
+  },
+  "popup_restore_unavailable": {
+    "message": "Não foi possível abrir Restaurar compra. Verifique sua conexão e tente de novo."
+  },
+  "popup_restricted_page": {
+    "message": "O Chrome não deixa extensões funcionarem nas páginas da Chrome Web Store."
+  },
+  "popup_rules_active": {
+    "message": "$COUNT$ regras de bloqueio ativas",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120,377"
+      }
+    }
+  },
+  "popup_rules_active_degraded": {
+    "message": "$COUNT$ regras ativas — uma lista não carregou, veja Configurações",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120,377"
+      }
+    }
+  },
+  "popup_setting_not_saved": {
+    "message": "Essa alteração não foi salva. Tente de novo."
+  },
+  "popup_settings": {
+    "message": "Configurações"
+  },
+  "popup_shortcut_tip": {
+    "message": "Dica: $SHORTCUT$ inicia o seletor sem abrir este painel.",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1",
+        "example": "Alt+Shift+X"
+      }
+    }
+  },
+  "popup_site_broken": {
+    "message": "Site quebrado?"
+  },
+  "popup_site_toggle_failed": {
+    "message": "Não foi possível alterar este site. Tente de novo."
+  },
+  "popup_site_toggle_not_applied_off": {
+    "message": "O Chrome não aceitou — o bloqueio continua ligado"
+  },
+  "popup_site_toggle_not_applied_on": {
+    "message": "O Chrome não aceitou — o bloqueio continua desligado"
+  },
+  "popup_site_toggle_unchanged_off": {
+    "message": "Nada mudou — o bloqueio continua desligado aqui."
+  },
+  "popup_site_toggle_unchanged_on": {
+    "message": "Nada mudou — o bloqueio continua ligado aqui."
+  },
+  "popup_site_unsupported_host": {
+    "message": "O StampStack não consegue guardar uma configuração para $HOST$. Use Pausar em todos os sites para parar de bloquear aqui.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_site_unsupported_ipv6": {
+    "message": "Configurações por site não funcionam com endereços IPv6. Use Pausar em todos os sites para parar de bloquear aqui."
+  },
+  "popup_skip_sponsor_segments": {
+    "message": "Pular segmentos patrocinados"
+  },
+  "popup_stampstack": {
+    "message": "StampStack"
+  },
+  "popup_stampstack_is_paused": {
+    "message": "O StampStack está pausado"
+  },
+  "popup_still_broken_tell_the_developer": {
+    "message": "Ainda quebrado? Avise o desenvolvedor"
+  },
+  "popup_strict_not_applied": {
+    "message": "O Chrome não aceitou — o modo rigoroso não mudou"
+  },
+  "popup_strict_on_manual": {
+    "message": "Modo rigoroso ligado neste site. Frames e scripts de terceiros são bloqueados."
+  },
+  "popup_strict_on_notice": {
+    "message": "Modo rigoroso ligado: esta página tentou pop-ups ou sobreposições. Frames e scripts de terceiros são bloqueados."
+  },
+  "popup_strict_turn_off": {
+    "message": "Desligar neste site"
+  },
+  "popup_strict_turn_on": {
+    "message": "Ligar o modo rigoroso aqui"
+  },
+  "popup_strict_turn_on_hint": {
+    "message": "Bloqueia frames e scripts de terceiros neste site, para páginas que não param de abrir pop-ups."
+  },
+  "popup_summary_paused": {
+    "message": "pausado"
+  },
+  "popup_this_page": {
+    "message": "Esta página"
+  },
+  "popup_undo_for_host": {
+    "message": "Desfazer — ligar a filtragem de novo em todo $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_undo_turn_filtering_back_on": {
+    "message": "Desfazer — ligar a filtragem de novo"
+  },
+  "popup_youtube": {
+    "message": "YouTube"
+  },
+  "popup_youtube_off_here_note": {
+    "message": "O bloqueio está desligado neste site, então nada disso funciona aqui."
+  },
+  "popup_youtube_summary_off_here": {
+    "message": "desligado neste site"
+  },
+  "popup_youtube_summary_on": {
+    "message": "$COUNT$ de 3 ligados",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "sponsorblock_toast_cat_interaction": {
+    "message": "lembrete de interação"
+  },
+  "sponsorblock_toast_cat_intro": {
+    "message": "intro"
+  },
+  "sponsorblock_toast_cat_music_offtopic": {
+    "message": "trecho sem música"
+  },
+  "sponsorblock_toast_cat_outro": {
+    "message": "encerramento"
+  },
+  "sponsorblock_toast_cat_preview": {
+    "message": "prévia"
+  },
+  "sponsorblock_toast_cat_selfpromo": {
+    "message": "autopromoção"
+  },
+  "sponsorblock_toast_cat_sponsor": {
+    "message": "patrocínio"
+  },
+  "sponsorblock_toast_skipped": {
+    "message": "Pulado: $CATEGORY$",
+    "placeholders": {
+      "category": {
+        "content": "$1",
+        "example": "sponsor"
+      }
+    }
+  },
+  "sponsorblock_toast_undo": {
+    "message": "Desfazer"
+  },
+  "ui_lang": {
+    "message": "pt-BR"
+  },
+  "popup_dark_preview_try": {
+    "message": "Experimentar aqui por 10 minutos"
+  },
+  "popup_dark_preview_running": {
+    "message": "Testando em $HOST$ — faltam $MINUTES$ min. Desbloqueie para manter.",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "7"
+      },
+      "host": {
+        "content": "$2",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_more_from_maker": {
+    "message": "Mais do mesmo desenvolvedor:"
+  },
+  "options_sibling_tagsentry": {
+    "message": "Confira tags de GA4, GTM e Consent Mode em qualquer site"
+  },
+  "options_sibling_clipwell": {
+    "message": "Salve vídeos e áudio de páginas da web"
+  },
+  "options_sibling_brolly": {
+    "message": "A temperatura na barra de ferramentas, com alertas de tempo severo grátis"
+  },
+  "options_sibling_tamis": {
+    "message": "Filtre posts do X pelo país ou idioma do autor"
+  }
+}

@@ -219,6 +219,11 @@
           <!-- One message with the price as a placeholder, rendered by popup.ts: the price sits
                mid-sentence, and where it goes is the translator's call. -->
           <p class="dark-upsell-text" id="darkUpsellText"></p>
+          <!-- Ten minutes on this site, once a day (src/shared/dark-preview.ts). -->
+          <button type="button" class="btn-buy btn-secondary" id="darkPreviewBtn" hidden data-i18n="popup_dark_preview_try">
+            Try it here for 10 minutes
+          </button>
+          <p class="dark-preview-note" id="darkPreviewNote" role="status" hidden></p>
           <button type="button" class="btn-buy" id="darkBuyBtn" data-i18n="popup_buy_dark_mode">Buy dark mode</button>
           <button type="button" class="btn-buy btn-secondary" id="darkRestoreBtn" data-i18n="popup_restore_purchase">
             Restore purchase

@@ -1373,5 +1373,36 @@
   },
   "ui_lang": {
     "message": "zh-CN"
+  },
+  "popup_dark_preview_try": {
+    "message": "在此网站试用 10 分钟"
+  },
+  "popup_dark_preview_running": {
+    "message": "正在 $HOST$ 上试用，还剩 $MINUTES$ 分钟。解锁即可保留。",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "7"
+      },
+      "host": {
+        "content": "$2",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_more_from_maker": {
+    "message": "同一开发者的其他扩展："
+  },
+  "options_sibling_tagsentry": {
+    "message": "在任意网站检查 GA4、GTM 和 Consent Mode 标签"
+  },
+  "options_sibling_clipwell": {
+    "message": "保存网页中的视频和音频"
+  },
+  "options_sibling_brolly": {
+    "message": "工具栏显示气温，并免费提供恶劣天气警报"
+  },
+  "options_sibling_tamis": {
+    "message": "按作者的国家或语言筛选 X 上的帖子"
   }
 }

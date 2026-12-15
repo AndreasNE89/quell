@@ -1373,5 +1373,43 @@
   },
   "ui_lang": {
     "message": "en"
+  },
+  "popup_dark_preview_try": {
+    "message": "Try it here for 10 minutes",
+    "description": "Button in the dark mode upsell (unpaid). Turns dark mode on for the current site for ten minutes, once a day."
+  },
+  "popup_dark_preview_running": {
+    "message": "Previewing on $HOST$ — $MINUTES$ min left. Unlock to keep it.",
+    "description": "Shown while the free ten-minute preview runs. $MINUTES$ is whole minutes left, $HOST$ the site.",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "7"
+      },
+      "host": {
+        "content": "$2",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_more_from_maker": {
+    "message": "More from the same developer:",
+    "description": "Footer of the settings page, followed by links to the developer's other extensions."
+  },
+  "options_sibling_tagsentry": {
+    "message": "Check GA4, GTM and Consent Mode tags on any site",
+    "description": "Tooltip for the TagSentry link in the settings footer."
+  },
+  "options_sibling_clipwell": {
+    "message": "Save videos and audio from web pages",
+    "description": "Tooltip for the Clipwell link in the settings footer."
+  },
+  "options_sibling_brolly": {
+    "message": "The temperature in your toolbar, with free severe weather alerts",
+    "description": "Tooltip for the Brolly link in the settings footer."
+  },
+  "options_sibling_tamis": {
+    "message": "Filter posts on X by the author's country or language",
+    "description": "Tooltip for the Tamis link in the settings footer."
   }
 }

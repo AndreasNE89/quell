@@ -72,10 +72,13 @@ export function startDarkModeSmart(): void {
 /** Stand down for good and undo the recoloring: an updated content script has taken over. */
 export function stopDarkModeSmart(): void {
   runGeneration++;
+  clearTimeout(previewTimer);
   unlisten?.();
   unlisten = null;
   stopDynamicDark();
 }
+
+let previewTimer: ReturnType<typeof setTimeout> | undefined;
 
 async function run(): Promise<void> {
   // Each run supersedes older ones so a slow initial run can't apply after a newer toggle.
@@ -92,6 +95,14 @@ async function run(): Promise<void> {
     return;
   }
   if (gen !== runGeneration) return;
+
+  // An unpaid preview ends on time even with no one touching the popup: look again just after
+  // it runs out, and the answer then is "off".
+  clearTimeout(previewTimer);
+  if (data?.previewUntil) {
+    const wait = Math.max(0, data.previewUntil - Date.now()) + 1000;
+    previewTimer = setTimeout(() => void run(), Math.min(wait, 11 * 60_000));
+  }
 
   if (!data?.paid || !data.apply) {
     stopDynamicDark();

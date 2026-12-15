@@ -777,6 +777,36 @@ async function loadVersion(): Promise<void> {
     man.version,
     chrome.i18n?.getUILanguage?.() ?? 'en',
   );
+  renderSiblings();
+}
+
+/**
+ * Cross-promotion: one line in the footer naming the developer's other Chrome extensions, each a
+ * plain link to its store page with a one-line description as the tooltip. Options only — never
+ * the popup, never a notification.
+ */
+const SIBLINGS: ReadonlyArray<{ name: string; id: string; key: string }> = [
+  { name: 'TagSentry', id: 'okhpllfgdakpjmdmgeejdeljdhfgdknp', key: 'options_sibling_tagsentry' },
+  { name: 'Clipwell', id: 'cjbmpaclmclcofabjbolkbdgphjhndfc', key: 'options_sibling_clipwell' },
+  { name: 'Brolly', id: 'naanpnmchlfaineojmdeeaellpmjdhom', key: 'options_sibling_brolly' },
+  { name: 'Tamis', id: 'gbealimmmdpllngehcjmgaifdmodijhm', key: 'options_sibling_tamis' },
+];
+
+function renderSiblings(): void {
+  const box = document.getElementById('siblings');
+  if (!box) return;
+  const nodes: Array<Node | string> = [`${msg('options_more_from_maker')} `];
+  SIBLINGS.forEach((s, i) => {
+    if (i > 0) nodes.push(' · ');
+    const a = document.createElement('a');
+    a.href = `https://chromewebstore.google.com/detail/${s.id}`;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.title = msg(s.key);
+    a.textContent = s.name;
+    nodes.push(a);
+  });
+  box.replaceChildren(...nodes);
 }
 
 $<HTMLInputElement>('darkModeEnabled').addEventListener('change', async () => {

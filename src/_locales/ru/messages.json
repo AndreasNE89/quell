@@ -1,0 +1,1408 @@
+{
+  "cmd_pick_element": {
+    "message": "Скрыть элемент на этой странице"
+  },
+  "extDescription": {
+    "message": "Бесплатный блокировщик рекламы, всплывающих окон и трекеров. Меньше рекламы на YouTube, пропуск спонсоров. Чинит сайты."
+  },
+  "extName": {
+    "message": "StampStack — Блокировщик рекламы, всплывающих окон и трекеров, YouTube"
+  },
+  "options_add": {
+    "message": "Добавить"
+  },
+  "options_add_a_site": {
+    "message": "Добавить сайт"
+  },
+  "options_attributions": {
+    "message": "Авторство"
+  },
+  "options_auto_skip_sponsors_intros_outros_self_promo": {
+    "message": "Автоматически пропускать спонсорские фрагменты. Другие категории можно выбрать ниже."
+  },
+  "options_backup": {
+    "message": "Резервная копия"
+  },
+  "options_block_notification_prompts": {
+    "message": "Блокировать навязчивые запросы уведомлений"
+  },
+  "options_block_notification_prompts_hint": {
+    "message": "Глушит запросы «Разрешить уведомления?», которые появляются без вашего клика или приходят из рекламных фреймов"
+  },
+  "options_block_overlay_ads": {
+    "message": "Блокировать рекламные оверлеи"
+  },
+  "options_block_overlay_ads_hint": {
+    "message": "Скрывает поддельные чаты и окна «Закрыть рекламу» по внешнему виду, в том числе с сайтов, которых ещё нет ни в одном списке"
+  },
+  "options_block_popups": {
+    "message": "Блокировать pop-under и перехват кликов"
+  },
+  "options_block_popups_hint": {
+    "message": "Останавливает вкладки, которые открываются при клике в любом месте страницы, и невидимые слои, перехватывающие первый клик"
+  },
+  "options_blocked_count_dev_only": {
+    "message": "заблокировано (только для разработки)"
+  },
+  "options_buy_dark_mode_2": {
+    "message": "Купить тёмную тему (US$$2)"
+  },
+  "options_buy_dark_mode_price": {
+    "message": "Купить тёмную тему ($PRICE$)",
+    "placeholders": {
+      "price": {
+        "content": "$1",
+        "example": "US$2"
+      }
+    }
+  },
+  "options_checking_license": {
+    "message": "Проверка лицензии…"
+  },
+  "options_checkout_unavailable": {
+    "message": "Не удалось открыть оплату. Проверьте подключение и попробуйте снова."
+  },
+  "options_clear": {
+    "message": "Очистить"
+  },
+  "options_custom_changed_elsewhere": {
+    "message": "Ваши фильтры изменились в другом месте, например через выбор элемента. При сохранении останется и то, и другое."
+  },
+  "options_custom_filters_intro": {
+    "message": "Ваши собственные правила скрытия элементов, по одному на строку. Сюда пишет выбор элемента из всплывающего окна. Формат: example.com##.selector — имя хоста, затем ##, затем CSS-селектор."
+  },
+  "options_custom_lines_ignored_one": {
+    "message": "Пропущено строк: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_lines_ignored_other": {
+    "message": "Пропущено строк: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "options_custom_load_failed": {
+    "message": "Не удалось загрузить ваши фильтры. Перезагрузите страницу и попробуйте снова."
+  },
+  "options_custom_merged": {
+    "message": "Изменения, сделанные за это время в другом месте, объединены."
+  },
+  "options_custom_rules_active_one": {
+    "message": "Активных правил: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_rules_active_other": {
+    "message": "Активных правил: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_custom_rules_paused_one": {
+    "message": "Сохранено правил: $COUNT$ — не применяются, пока StampStack на паузе",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_rules_paused_other": {
+    "message": "Сохранено правил: $COUNT$ — не применяются, пока StampStack на паузе",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_custom_save_failed": {
+    "message": "Не удалось сохранить фильтры. Ваш текст на месте — попробуйте снова."
+  },
+  "options_custom_saved_one": {
+    "message": "Сохранено — активных правил: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_saved_other": {
+    "message": "Сохранено — активных правил: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_custom_saved_paused_one": {
+    "message": "Сохранено — правил: $COUNT$. Не применяются, пока StampStack на паузе.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_saved_paused_other": {
+    "message": "Сохранено — правил: $COUNT$. Не применяются, пока StampStack на паузе.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_custom_truncated": {
+    "message": "Текст был слишком длинным, поэтому последние строки не сохранены."
+  },
+  "options_dark_mode_paid": {
+    "message": "Тёмная тема (платно)"
+  },
+  "options_dark_override_host": {
+    "message": "Имя хоста для исключения тёмной темы"
+  },
+  "options_dev_unlock_applied": {
+    "message": "Разблокировка для разработки применена (только распакованная версия)."
+  },
+  "options_element_hiding_off": {
+    "message": "Скрытие элементов выключено"
+  },
+  "options_element_hiding_scriptlets_off": {
+    "message": "Скрытие элементов + патчи скриптов выключены"
+  },
+  "options_enable_dark_mode": {
+    "message": "Включить тёмную тему"
+  },
+  "options_enable_filter_list": {
+    "message": "Включить список фильтров $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "EasyPrivacy"
+      }
+    }
+  },
+  "options_every_site_where_you_changed_something_in": {
+    "message": "Все сайты, где вы что-то меняли, в одном месте. Шаги исправления оставляют блокировку рекламы включённой и отключают только то, что сломало страницу; на разрешённых сайтах блокировки нет вовсе."
+  },
+  "options_example_com": {
+    "message": "example.com"
+  },
+  "options_export_failed": {
+    "message": "Не удалось экспортировать."
+  },
+  "options_export_settings": {
+    "message": "Экспортировать настройки"
+  },
+  "options_export_your_lists_site_rules_and_preferences": {
+    "message": "Экспортируйте списки, правила сайтов и настройки в файл или восстановите их на другом компьютере. Покупки не входят — восстановите их по адресу почты из чека."
+  },
+  "options_exported_file": {
+    "message": "Экспортировано: $FILE$",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "stampstack-settings.json"
+      }
+    }
+  },
+  "options_extensionpay_not_configured": {
+    "message": "ExtensionPay не настроен"
+  },
+  "options_filter_error_line": {
+    "message": "Строка $LINE$: $REASON$",
+    "placeholders": {
+      "line": {
+        "content": "$1",
+        "example": "12"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "unsupported network rule"
+      }
+    }
+  },
+  "options_filter_lists": {
+    "message": "Списки фильтров"
+  },
+  "options_force_off": {
+    "message": "Всегда выкл."
+  },
+  "options_force_on": {
+    "message": "Всегда вкл."
+  },
+  "options_force_on_or_off_for_specific_hostnames": {
+    "message": "Всегда включать или выключать для отдельных хостов. Очистите запись, чтобы она следовала общему переключателю."
+  },
+  "options_group_ads": {
+    "message": "Реклама"
+  },
+  "options_group_annoyances": {
+    "message": "Раздражители"
+  },
+  "options_group_privacy": {
+    "message": "Конфиденциальность"
+  },
+  "options_group_security": {
+    "message": "Безопасность"
+  },
+  "options_hide_shorts_entry_points_and_redirect_shorts": {
+    "message": "Скрыть входы в Shorts и перенаправлять ссылки на Shorts"
+  },
+  "options_import_failed": {
+    "message": "Не удалось импортировать."
+  },
+  "options_import_filters_truncated": {
+    "message": "Ваши фильтры длиннее, чем хранит StampStack, поэтому последние строки пропущены."
+  },
+  "options_import_settings": {
+    "message": "Импортировать настройки…"
+  },
+  "options_learn_ad_domains": {
+    "message": "Автоматически запоминать рекламные домены"
+  },
+  "options_learn_ad_domains_hint": {
+    "message": "Блокирует домены, замеченные в показе всплывающей рекламы, после сверки с сайтами, которые вы посещаете. Хранится только на этом устройстве"
+  },
+  "options_learned_clear": {
+    "message": "Очистить все запомненные домены"
+  },
+  "options_learned_domains_count": {
+    "message": "Запомненные рекламные домены ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_learned_domains_title": {
+    "message": "Запомненные рекламные домены"
+  },
+  "options_learned_paused_by_setting": {
+    "message": "не блокируется, пока запоминание выключено"
+  },
+  "options_learned_until": {
+    "message": "заблокирован до $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-11-03"
+      }
+    }
+  },
+  "options_learned_via_overlay": {
+    "message": "Показывал рекламный оверлей"
+  },
+  "options_learned_via_popup": {
+    "message": "Открывал всплывающие окна на нескольких сайтах"
+  },
+  "options_license_buy_hint": {
+    "message": "Покупка открывает ExtensionPay / Stripe (разово US$$2). Уже оплатили? Восстановите по адресу почты из чека. Блокировка рекламы в любом случае остаётся бесплатной."
+  },
+  "options_license_free": {
+    "message": "Бесплатно — для включения нужна покупка"
+  },
+  "options_license_local_cache_hint": {
+    "message": "Используется локальный кэш лицензии (в этой сборке нет ID ExtensionPay)."
+  },
+  "options_license_paid": {
+    "message": "Оплачено — разблокировано"
+  },
+  "options_license_paid_email": {
+    "message": "Оплачено — разблокировано · $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "user@example.com"
+      }
+    }
+  },
+  "options_license_paid_grace": {
+    "message": "Оплачено — разблокировано (офлайн-отсрочка)"
+  },
+  "options_license_paid_grace_email": {
+    "message": "Оплачено — разблокировано (офлайн-отсрочка) · $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "user@example.com"
+      }
+    }
+  },
+  "options_license_refresh_failed": {
+    "message": "Не удалось обновить лицензию. Попробуйте снова."
+  },
+  "options_license_refresh_hint": {
+    "message": "Лицензия обновляется через ExtensionPay при подключении к сети. Офлайн-отсрочка длится до 14 дней."
+  },
+  "options_license_refresh_unreachable": {
+    "message": "ExtensionPay недоступен, поэтому показана сохранённая лицензия. Попробуйте снова, когда будете в сети."
+  },
+  "options_license_unavailable_hint": {
+    "message": "В этой сборке покупки недоступны — обновите StampStack из Интернет-магазина Chrome."
+  },
+  "options_license_unpacked_hint": {
+    "message": "В этой сборке ExtensionPay не настроен. Распакованная версия: используйте разблокировку для разработки, чтобы проверить тёмную тему."
+  },
+  "options_list_age_aging": {
+    "message": "Списки фильтров обновлены $WHEN$ ($DATE$) — скоро их обновит обновление StampStack.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "date": {
+        "content": "$2"
+      }
+    }
+  },
+  "options_list_age_day_one": {
+    "message": "$DAYS$ дн. назад",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_list_age_day_other": {
+    "message": "$DAYS$ дн. назад",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_list_age_fresh": {
+    "message": "Списки фильтров обновлены $WHEN$ ($DATE$)",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "date": {
+        "content": "$2"
+      }
+    }
+  },
+  "options_list_age_stale": {
+    "message": "Списки фильтров обновлены $WHEN$ ($DATE$) — отстают от источника. Их обновит новая версия StampStack.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "date": {
+        "content": "$2"
+      }
+    }
+  },
+  "options_list_age_today": {
+    "message": "сегодня"
+  },
+  "options_list_age_unknown": {
+    "message": "Дата списков фильтров для этой сборки недоступна."
+  },
+  "options_list_not_active": {
+    "message": "Не активен — общий лимит правил Chrome исчерпан. Не загружено сетевых правил: $COUNT$; скрытие элементов этого списка по-прежнему работает.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120,377"
+      }
+    }
+  },
+  "options_list_paused": {
+    "message": "Сетевых правил: $COUNT$ · на паузе — загрузятся снова, когда StampStack возобновит работу",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "54,522"
+      }
+    }
+  },
+  "options_list_rule_count": {
+    "message": "Сетевых правил: $COUNT$ · скрытие элементов следует этому переключателю",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120,377"
+      }
+    }
+  },
+  "options_list_toggle_failed": {
+    "message": "Не удалось изменить «$TITLE$». Попробуйте снова.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "EasyList"
+      }
+    }
+  },
+  "options_load_failed": {
+    "message": "Не удалось загрузить. Перезагрузите страницу и попробуйте снова."
+  },
+  "options_loading": {
+    "message": "Загрузка…"
+  },
+  "options_my_filters": {
+    "message": "Мои фильтры"
+  },
+  "options_network_rules_active": {
+    "message": "сетевых правил активно"
+  },
+  "options_no_blocking_at_all": {
+    "message": "Без блокировки"
+  },
+  "options_no_filter_lists": {
+    "message": "Нет доступных списков фильтров. Переустановите StampStack или обратитесь в поддержку."
+  },
+  "options_none_yet": {
+    "message": "Пока нет."
+  },
+  "options_optional_one_time_unlock_that_darkens_ordinary": {
+    "message": "Необязательная разовая разблокировка, которая затемняет обычные веб-страницы умной матовой тёмной темой. Уже тёмные области остаются как есть. Не зависит от паузы и списка разрешённых сайтов — блокировка рекламы остаётся бесплатной. Переустанавливаете? Нажмите «Восстановить покупку» и укажите адрес почты из чека ExtensionPay / Stripe."
+  },
+  "options_override_value": {
+    "message": "Значение исключения"
+  },
+  "options_paid_sponsored_feed_tiles_and_in_player": {
+    "message": "Платные / «Спонсорские» плитки в ленте и реклама в плеере"
+  },
+  "options_paused_banner": {
+    "message": "StampStack на паузе везде, поэтому ничего не блокируется. Включите его снова кнопкой на панели инструментов."
+  },
+  "options_per_site_overrides": {
+    "message": "Исключения для сайтов"
+  },
+  "options_privacy": {
+    "message": "Конфиденциальность"
+  },
+  "options_refresh_license": {
+    "message": "Обновить лицензию"
+  },
+  "options_regex_rules_1000": {
+    "message": "regex-правил / 1000"
+  },
+  "options_remove": {
+    "message": "Удалить"
+  },
+  "options_remove_site_rule": {
+    "message": "Удалить правило для $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_requests_blocked": {
+    "message": "запросов заблокировано"
+  },
+  "options_restore_unavailable": {
+    "message": "Не удалось открыть восстановление покупки. Проверьте подключение и попробуйте снова."
+  },
+  "options_rule": {
+    "message": "Правило"
+  },
+  "options_rules_active_reduced": {
+    "message": "правил активно (сокращено)"
+  },
+  "options_save_filters": {
+    "message": "Сохранить фильтры"
+  },
+  "options_send_feedback": {
+    "message": "Отправить отзыв"
+  },
+  "options_setting_not_saved": {
+    "message": "Изменение не сохранено. Попробуйте снова."
+  },
+  "options_settings_imported": {
+    "message": "Настройки импортированы."
+  },
+  "options_settings_imported_ignored": {
+    "message": "Настройки импортированы. Эти параметры не изменены, потому что в файле для них был неверный тип значения: $FIELDS$.",
+    "placeholders": {
+      "fields": {
+        "content": "$1",
+        "example": "allowlist, siteFixes"
+      }
+    }
+  },
+  "options_shady_load_failed": {
+    "message": "Не удалось загрузить сайты в строгом режиме и запомненные домены."
+  },
+  "options_shady_not_applied": {
+    "message": "Chrome не принял изменение — запись по-прежнему действует."
+  },
+  "options_shady_sites": {
+    "message": "Строгий режим и запомненные домены"
+  },
+  "options_shady_sites_intro": {
+    "message": "Что защита от всплывающих окон решила сама. И то, и другое хранится на этом устройстве и не входит в резервные копии настроек."
+  },
+  "options_shady_trimmed": {
+    "message": "У некоторых записей нет правила: достигнут лимит динамических правил Chrome (список разрешённых сайтов идёт первым)."
+  },
+  "options_site_rule_add_failed": {
+    "message": "«$HOST$» не сохранён. Попробуйте снова.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rule_covered_by": {
+    "message": "также покрывается $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rule_exact_scope": {
+    "message": "только этот адрес"
+  },
+  "options_site_rule_host": {
+    "message": "Имя хоста сайта"
+  },
+  "options_site_rule_invalid": {
+    "message": "«$HOST$» нельзя использовать для правила сайта. Введите имя сайта, например example.com, или полный IP-адрес, например 192.168.1.1.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "10.0.0"
+      }
+    }
+  },
+  "options_site_rule_not_applied": {
+    "message": "Chrome не принял изменение, поэтому блокировка для «$HOST$» по-прежнему включена. Ничего не сохранено. Попробуйте снова.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rule_remove_failed": {
+    "message": "Не удалось удалить правило для «$HOST$». Попробуйте снова.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rule_remove_not_applied": {
+    "message": "Chrome не принял изменение, поэтому блокировка для «$HOST$» по-прежнему выключена. Попробуйте снова.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rules": {
+    "message": "Правила сайтов"
+  },
+  "options_site_rules_load_failed": {
+    "message": "Не удалось загрузить правила сайтов."
+  },
+  "options_skip_segments": {
+    "message": "Пропускать фрагменты: $CATEGORY$",
+    "placeholders": {
+      "category": {
+        "content": "$1",
+        "example": "Sponsor"
+      }
+    }
+  },
+  "options_sponsor_all_categories_off": {
+    "message": "Все категории выключены — StampStack не будет обращаться к SponsorBlock."
+  },
+  "options_sponsor_cat_interaction_hint": {
+    "message": "Призывы «лайк, комментарий, подписка»."
+  },
+  "options_sponsor_cat_interaction_label": {
+    "message": "Напоминание о взаимодействии"
+  },
+  "options_sponsor_cat_intro_hint": {
+    "message": "Заставки и анимированные интро без содержания."
+  },
+  "options_sponsor_cat_intro_label": {
+    "message": "Интро / перерыв"
+  },
+  "options_sponsor_cat_music_offtopic_hint": {
+    "message": "Части музыкального клипа без музыки."
+  },
+  "options_sponsor_cat_music_offtopic_label": {
+    "message": "Фрагмент без музыки"
+  },
+  "options_sponsor_cat_outro_hint": {
+    "message": "Титры и конечные заставки после основного содержания."
+  },
+  "options_sponsor_cat_outro_label": {
+    "message": "Концовка / конечные заставки"
+  },
+  "options_sponsor_cat_preview_hint": {
+    "message": "Пересказ этого или предыдущего видео."
+  },
+  "options_sponsor_cat_preview_label": {
+    "message": "Анонс / пересказ"
+  },
+  "options_sponsor_cat_selfpromo_hint": {
+    "message": "Неоплаченная реклама собственного мерча автора или страницы поддержки."
+  },
+  "options_sponsor_cat_selfpromo_label": {
+    "message": "Самореклама"
+  },
+  "options_sponsor_cat_sponsor_hint": {
+    "message": "Платное продвижение, платные рефералы, прямая реклама."
+  },
+  "options_sponsor_cat_sponsor_label": {
+    "message": "Спонсор"
+  },
+  "options_sponsorblock_skip": {
+    "message": "Пропускать спонсорские фрагменты"
+  },
+  "options_stampstack_settings": {
+    "message": "StampStack — Настройки"
+  },
+  "options_stat_unavailable": {
+    "message": "н/д"
+  },
+  "options_strict_auto": {
+    "message": "Включено автоматически, до $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-11-03"
+      }
+    }
+  },
+  "options_strict_manual": {
+    "message": "Включено вами"
+  },
+  "options_strict_paused_by_setting": {
+    "message": "не применяется, пока настройка выше выключена"
+  },
+  "options_strict_shady": {
+    "message": "Строгий режим для подозрительных страниц"
+  },
+  "options_strict_shady_hint": {
+    "message": "Когда сайт раз за разом пытается открыть всплывающие окна и оверлеи, блокирует его сторонние фреймы и скрипты на 30 дней. Для отдельного сайта можно выключить во всплывающем окне"
+  },
+  "options_strict_sites": {
+    "message": "Сайты в строгом режиме"
+  },
+  "options_subtitle": {
+    "message": "Блокировщик рекламы и трекеров · без аккаунта, без телеметрии"
+  },
+  "options_toggle_lists_on_or_off_this_enables": {
+    "message": "Включайте и выключайте списки. Это одновременно включает или выключает сетевые правила, скрытие элементов и патчи скриптов каждого списка. Содержимое списков поставляется с расширением; обновления приходят с новыми версиями StampStack."
+  },
+  "options_which_segments_hint": {
+    "message": "Действует, только пока включено «Пропускать спонсорские фрагменты». StampStack запрашивает в базе SponsorBlock только выбранные здесь типы; если выключить все, он никогда не обращается к SponsorBlock."
+  },
+  "options_which_segments_to_skip": {
+    "message": "Какие фрагменты пропускать"
+  },
+  "options_youtube_intro": {
+    "message": "Дополнительные настройки для YouTube. Скрытие продвигаемых видео убирает платные плитки из ленты и вычищает рекламные данные плеера. Блокировка Shorts скрывает полки Shorts и уводит со страниц /shorts/. SponsorBlock пропускает спонсорские фрагменты посреди видео по общей базе на sponsor.ajay.app."
+  },
+  "picker_click_to_close": {
+    "message": "Щёлкните или нажмите Esc, чтобы закрыть."
+  },
+  "picker_hiding_off": {
+    "message": "Скрытие элементов на этом сайте выключено (пауза, разрешённый сайт или шаг исправления), поэтому выбор не будет применён."
+  },
+  "picker_hint_cancel": {
+    "message": "отмена"
+  },
+  "picker_hint_click": {
+    "message": "Щёлкните, чтобы скрыть"
+  },
+  "picker_hint_widen": {
+    "message": "расширить или сузить"
+  },
+  "picker_host_refused": {
+    "message": "Для этого адреса нельзя сохранить фильтры."
+  },
+  "picker_match_many": {
+    "message": "Совпадений: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "picker_match_one": {
+    "message": "1 совпадение"
+  },
+  "picker_refuse_structural": {
+    "message": "Здесь нечего надёжно выбрать — нажмите ↑, чтобы выбрать окружающий блок."
+  },
+  "picker_save_failed": {
+    "message": "Не сохранено:"
+  },
+  "picker_saving": {
+    "message": "Сохранение…"
+  },
+  "popup_block_on_this_site": {
+    "message": "Блокировать на этом сайте"
+  },
+  "popup_block_shorts": {
+    "message": "Блокировать Shorts"
+  },
+  "popup_blocked_here": {
+    "message": "заблокировано здесь"
+  },
+  "popup_blocked_total": {
+    "message": "заблокировано всего"
+  },
+  "popup_blocking_is_off_here": {
+    "message": "Здесь блокировка выключена"
+  },
+  "popup_blocking_off_allowlisted": {
+    "message": "Блокировка выключена (разрешённый сайт)"
+  },
+  "popup_blocking_off_via": {
+    "message": "Блокировка выключена (через $HOST$)",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_blocking_on_fix_cosmetics": {
+    "message": "Блокировка включена · скрытие элементов здесь выключено"
+  },
+  "popup_blocking_on_fix_injection": {
+    "message": "Блокировка включена · скрытие элементов и патчи скриптов здесь выключены"
+  },
+  "popup_blocking_on_this_site": {
+    "message": "Блокировка на этом сайте"
+  },
+  "popup_breakage_build_failed": {
+    "message": "Не удалось создать отчёт. Напишите на $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_breakage_copied": {
+    "message": "Черновик скопирован — открываю почтовое приложение, если оно есть. Отправьте на $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_breakage_no_app": {
+    "message": "Почтовое приложение не открылось. Сообщите о $HOST$ на $EMAIL$",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      },
+      "email": {
+        "content": "$2",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_breakage_no_app_copied": {
+    "message": "Почтовое приложение не открылось — отчёт в буфере обмена. Отправьте его на $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_breakage_opening": {
+    "message": "Открываю почтовое приложение, если оно есть — отправьте на $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_buy_dark_mode": {
+    "message": "Купить тёмную тему"
+  },
+  "popup_checkout_unavailable": {
+    "message": "Не удалось открыть оплату. Проверьте подключение и попробуйте снова."
+  },
+  "popup_checkout_unavailable_unpacked": {
+    "message": "Оплата недоступна — используйте разблокировку для разработки или укажите ID ExtensionPay в extpay-config.local.ts и пересоберите."
+  },
+  "popup_copies_a_draft_when_possible_and_opens": {
+    "message": "Копирует черновик, если возможно, и открывает почтовое приложение, если оно есть. Включает имя сайта и ваши настройки StampStack — но не адрес страницы и не её содержимое."
+  },
+  "popup_dark_hint_dev_unlock": {
+    "message": "Распакованная сборка: используйте разблокировку для разработки, чтобы бесплатно проверить тёмную тему."
+  },
+  "popup_dark_hint_extpay_unconfigured": {
+    "message": "ExtensionPay не настроен — используйте здесь разблокировку для разработки или откройте настройки."
+  },
+  "popup_dark_hint_purchases_unavailable": {
+    "message": "В этой сборке покупки недоступны — обновите StampStack из магазина."
+  },
+  "popup_dark_hint_restricted_page": {
+    "message": "Недоступно на страницах Интернет-магазина Chrome — Chrome запрещает расширениям их изменять."
+  },
+  "popup_dark_mode": {
+    "message": "Тёмная тема"
+  },
+  "popup_dark_mode_is_off_here": {
+    "message": "Тёмная тема здесь выключена"
+  },
+  "popup_dark_mode_is_on_here": {
+    "message": "Тёмная тема здесь включена"
+  },
+  "popup_dark_mode_on_all_sites": {
+    "message": "Тёмная тема на всех сайтах"
+  },
+  "popup_dark_mode_on_this_page": {
+    "message": "Тёмная тема на этой странице"
+  },
+  "popup_dark_summary_off": {
+    "message": "выкл."
+  },
+  "popup_dark_summary_off_here": {
+    "message": "здесь выкл."
+  },
+  "popup_dark_summary_on_here": {
+    "message": "здесь вкл."
+  },
+  "popup_dark_summary_unavailable": {
+    "message": "здесь недоступно"
+  },
+  "popup_dark_unlocked": {
+    "message": "Тёмная тема включена. Спасибо, что поддерживаете StampStack."
+  },
+  "popup_dark_upsell": {
+    "message": "Затемняет любую страницу умной матовой тёмной темой. Разовая оплата $PRICE$ — блокировка рекламы остаётся бесплатной. Уже оплатили? Восстановите в любом браузере Chrome по адресу почты из чека.",
+    "placeholders": {
+      "price": {
+        "content": "$1",
+        "example": "US$2"
+      }
+    }
+  },
+  "popup_details": {
+    "message": "Подробнее"
+  },
+  "popup_dev_unlock_failed": {
+    "message": "Разблокировка для разработки не удалась"
+  },
+  "popup_dev_unlock_unpacked": {
+    "message": "Разблокировка для разработки (распакованная)"
+  },
+  "popup_does_not_run_on_this_page": {
+    "message": "StampStack не работает на этой странице"
+  },
+  "popup_enable_on_all_sites": {
+    "message": "Включить на всех сайтах"
+  },
+  "popup_error_network": {
+    "message": "Платёжный сервис недоступен. Проверьте подключение и попробуйте снова."
+  },
+  "popup_error_not_export": {
+    "message": "Этот файл не является экспортом настроек StampStack."
+  },
+  "popup_error_not_json": {
+    "message": "Этот файл не является корректным JSON."
+  },
+  "popup_error_provider": {
+    "message": "Платёжный сервис вернул ошибку. Попробуйте позже."
+  },
+  "popup_error_unconfigured": {
+    "message": "В этой сборке покупки недоступны."
+  },
+  "popup_everything_is_on_for_this_site": {
+    "message": "Для этого сайта всё включено."
+  },
+  "popup_filter_lists_amp_settings": {
+    "message": "Списки фильтров и настройки →"
+  },
+  "popup_hide": {
+    "message": "Скрыть"
+  },
+  "popup_hide_an_element": {
+    "message": "Скрыть элемент"
+  },
+  "popup_hide_promoted_videos": {
+    "message": "Скрывать продвигаемые видео"
+  },
+  "popup_incognito_note": {
+    "message": "Переключатель, изменённый в этом окне инкогнито, сохраняется и действует и в обычных окнах."
+  },
+  "popup_load_failed": {
+    "message": "Не удалось связаться со StampStack. Закройте эту панель и откройте снова."
+  },
+  "popup_not_available_on_this_page": {
+    "message": "Недоступно на этой странице"
+  },
+  "popup_on_this_page": {
+    "message": "На этой странице"
+  },
+  "popup_pause_everywhere": {
+    "message": "Пауза везде"
+  },
+  "popup_pause_failed": {
+    "message": "Не удалось изменить паузу. Попробуйте снова."
+  },
+  "popup_pause_stampstack_everywhere": {
+    "message": "Поставить StampStack на паузу везде"
+  },
+  "popup_paused_globally": {
+    "message": "На паузе везде"
+  },
+  "popup_paused_no_rules_active": {
+    "message": "На паузе — нет активных правил"
+  },
+  "popup_pick_unavailable_allowlisted": {
+    "message": "На этом сайте блокировка выключена, поэтому скрытый элемент вернётся."
+  },
+  "popup_pick_unavailable_fix": {
+    "message": "Скрытие элементов здесь выключено, поэтому выбранный элемент вернётся при следующей загрузке. Отмените шаг исправления, чтобы пользоваться выбором."
+  },
+  "popup_pick_unavailable_host": {
+    "message": "Для этого адреса выбор элемента не может сохранять правила."
+  },
+  "popup_pick_unavailable_paused": {
+    "message": "StampStack на паузе, поэтому скрытый элемент вернётся."
+  },
+  "popup_pick_which_segment_types_to_skip_in": {
+    "message": "Выберите в настройках, какие типы фрагментов пропускать."
+  },
+  "popup_picker_could_not_start": {
+    "message": "Здесь не удалось запустить выбор элемента."
+  },
+  "popup_rate_body": {
+    "message": "Быстрая оценка помогает другим найти расширение."
+  },
+  "popup_rate_it": {
+    "message": "Оценить"
+  },
+  "popup_rate_not_now": {
+    "message": "Не сейчас"
+  },
+  "popup_rate_something_off": {
+    "message": "Что-то не так?"
+  },
+  "popup_rate_title": {
+    "message": "Нравится StampStack?"
+  },
+  "popup_reload": {
+    "message": "Перезагрузить"
+  },
+  "popup_reload_the_page_to_apply_this": {
+    "message": "Перезагрузите страницу, чтобы применить."
+  },
+  "popup_repair_failed": {
+    "message": "Не получилось. Попробуйте снова."
+  },
+  "popup_repair_hint_allowlist": {
+    "message": "Крайняя мера — на этом сайте вернутся реклама и трекеры."
+  },
+  "popup_repair_hint_cosmetics": {
+    "message": "Исправляет поехавшую вёрстку, пустые места и зависшие меню."
+  },
+  "popup_repair_hint_injection": {
+    "message": "Исправляет плееры и входы в аккаунт, сломанные патчем скрипта."
+  },
+  "popup_repair_hint_strict": {
+    "message": "Возвращает встроенные видео, комментарии и входы в аккаунт с других сайтов. Блокировка рекламы остаётся включённой."
+  },
+  "popup_repair_inherited": {
+    "message": "Это следует из правила для $HOST$.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_repair_next_allowlist": {
+    "message": "Выключить блокировку для этого сайта"
+  },
+  "popup_repair_next_cosmetics": {
+    "message": "Перестать скрывать элементы здесь"
+  },
+  "popup_repair_next_injection": {
+    "message": "Также перестать запускать патчи скриптов здесь"
+  },
+  "popup_repair_next_strict": {
+    "message": "Выключить строгий режим здесь"
+  },
+  "popup_repair_no_effect": {
+    "message": "Для этого сайта ничего не изменилось. Попробуйте снова или сообщите разработчику ниже."
+  },
+  "popup_repair_state_allowlisted": {
+    "message": "Для этого сайта блокировка выключена — здесь ничего не фильтруется."
+  },
+  "popup_repair_state_cosmetics": {
+    "message": "Скрытие элементов здесь выключено. Блокировка рекламы и патчи скриптов по-прежнему работают."
+  },
+  "popup_repair_state_injection": {
+    "message": "Скрытие элементов и патчи скриптов здесь выключены. Сетевая блокировка по-прежнему работает."
+  },
+  "popup_repair_state_injection_youtube": {
+    "message": "Скрытие элементов и патчи скриптов здесь выключены, как и защита от видеорекламы YouTube. Остальная сетевая блокировка по-прежнему работает."
+  },
+  "popup_repair_state_strict": {
+    "message": "Здесь включён строгий режим: сторонние фреймы и скрипты блокируются."
+  },
+  "popup_repair_state_unsupported_host": {
+    "message": "Для $HOST$ нельзя сохранить шаги исправления. Но вы можете сообщить разработчику.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_report_ad_slot_one": {
+    "message": "Рекламных мест, скрытых правилами для этого сайта: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "popup_report_ad_slots_many": {
+    "message": "Рекламных мест, скрытых правилами для этого сайта: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "popup_report_list_truncated": {
+    "message": "список сокращён"
+  },
+  "popup_report_missed_ad": {
+    "message": "Видите рекламу? Сообщите"
+  },
+  "popup_report_missed_ad_note": {
+    "message": "Копирует черновик, если возможно, и открывает почтовое приложение, если оно есть. Включает имя сайта, ваши настройки StampStack и то, что защита страницы здесь остановила."
+  },
+  "popup_report_no_known_trackers": {
+    "message": "Известных трекеров здесь не обнаружено."
+  },
+  "popup_report_no_third_party": {
+    "message": "Сторонних подключений не замечено."
+  },
+  "popup_report_other_host_one": {
+    "message": "Других сторонних хостов без известного имени: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "popup_report_other_hosts_many": {
+    "message": "Других сторонних хостов без известного имени: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "popup_report_reload_to_see": {
+    "message": "Перезагрузите страницу, чтобы увидеть, к чему она подключается."
+  },
+  "popup_report_state_blocked": {
+    "message": "заблокирован"
+  },
+  "popup_report_state_partial": {
+    "message": "частично заблокирован"
+  },
+  "popup_report_state_unlisted": {
+    "message": "нет в наших списках"
+  },
+  "popup_report_tracker_one": {
+    "message": "Обращалась к известным трекерам: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "popup_report_tracker_one_rules": {
+    "message": "Обращалась к известным трекерам: $COUNT$ — у StampStack есть правила для $BLOCKED$.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      },
+      "blocked": {
+        "content": "$2",
+        "example": "1"
+      }
+    }
+  },
+  "popup_report_trackers_many": {
+    "message": "Обращалась к известным трекерам: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "7"
+      }
+    }
+  },
+  "popup_report_trackers_many_rules": {
+    "message": "Обращалась к известным трекерам: $COUNT$ — у StampStack есть правила для $BLOCKED$.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "7"
+      },
+      "blocked": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "popup_reset_to_global_default": {
+    "message": "↺ Вернуть общую настройку"
+  },
+  "popup_restore_purchase": {
+    "message": "Восстановить покупку"
+  },
+  "popup_restore_unavailable": {
+    "message": "Не удалось открыть восстановление покупки. Проверьте подключение и попробуйте снова."
+  },
+  "popup_restricted_page": {
+    "message": "Chrome не позволяет расширениям работать на страницах Интернет-магазина Chrome."
+  },
+  "popup_rules_active": {
+    "message": "Активных правил блокировки: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120,377"
+      }
+    }
+  },
+  "popup_rules_active_degraded": {
+    "message": "Активных правил: $COUNT$ — один список не загрузился, см. настройки",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120,377"
+      }
+    }
+  },
+  "popup_setting_not_saved": {
+    "message": "Изменение не сохранено. Попробуйте снова."
+  },
+  "popup_settings": {
+    "message": "Настройки"
+  },
+  "popup_shortcut_tip": {
+    "message": "Совет: $SHORTCUT$ запускает выбор элемента без открытия этой панели.",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1",
+        "example": "Alt+Shift+X"
+      }
+    }
+  },
+  "popup_site_broken": {
+    "message": "Сайт сломался?"
+  },
+  "popup_site_toggle_failed": {
+    "message": "Не удалось изменить настройку для этого сайта. Попробуйте снова."
+  },
+  "popup_site_toggle_not_applied_off": {
+    "message": "Chrome не принял изменение — блокировка по-прежнему включена"
+  },
+  "popup_site_toggle_not_applied_on": {
+    "message": "Chrome не принял изменение — блокировка по-прежнему выключена"
+  },
+  "popup_site_toggle_unchanged_off": {
+    "message": "Ничего не изменилось — блокировка здесь по-прежнему выключена."
+  },
+  "popup_site_toggle_unchanged_on": {
+    "message": "Ничего не изменилось — блокировка здесь по-прежнему включена."
+  },
+  "popup_site_unsupported_host": {
+    "message": "StampStack не может сохранить настройку для $HOST$. Чтобы не блокировать здесь, используйте «Пауза везде».",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_site_unsupported_ipv6": {
+    "message": "Настройки для сайтов не работают с IPv6-адресами. Чтобы не блокировать здесь, используйте «Пауза везде»."
+  },
+  "popup_skip_sponsor_segments": {
+    "message": "Пропускать спонсорские фрагменты"
+  },
+  "popup_stampstack": {
+    "message": "StampStack"
+  },
+  "popup_stampstack_is_paused": {
+    "message": "StampStack на паузе"
+  },
+  "popup_still_broken_tell_the_developer": {
+    "message": "Всё ещё сломано? Сообщите разработчику"
+  },
+  "popup_strict_not_applied": {
+    "message": "Chrome не принял изменение — строгий режим не изменился"
+  },
+  "popup_strict_on_manual": {
+    "message": "Строгий режим для этого сайта включён. Сторонние фреймы и скрипты блокируются."
+  },
+  "popup_strict_on_notice": {
+    "message": "Строгий режим включён: эта страница пыталась открыть всплывающие окна или оверлеи. Сторонние фреймы и скрипты блокируются."
+  },
+  "popup_strict_turn_off": {
+    "message": "Выключить для этого сайта"
+  },
+  "popup_strict_turn_on": {
+    "message": "Включить строгий режим здесь"
+  },
+  "popup_strict_turn_on_hint": {
+    "message": "Блокирует сторонние фреймы и скрипты на этом сайте — для страниц, которые постоянно открывают всплывающие окна."
+  },
+  "popup_summary_paused": {
+    "message": "на паузе"
+  },
+  "popup_this_page": {
+    "message": "Эта страница"
+  },
+  "popup_undo_for_host": {
+    "message": "Отменить — снова включить фильтрацию для всего $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_undo_turn_filtering_back_on": {
+    "message": "Отменить — снова включить фильтрацию"
+  },
+  "popup_youtube": {
+    "message": "YouTube"
+  },
+  "popup_youtube_off_here_note": {
+    "message": "На этом сайте блокировка выключена, поэтому ничего из этого здесь не работает."
+  },
+  "popup_youtube_summary_off_here": {
+    "message": "выкл. на этом сайте"
+  },
+  "popup_youtube_summary_on": {
+    "message": "Вкл.: $COUNT$ из 3",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "sponsorblock_toast_cat_interaction": {
+    "message": "напоминание о взаимодействии"
+  },
+  "sponsorblock_toast_cat_intro": {
+    "message": "интро"
+  },
+  "sponsorblock_toast_cat_music_offtopic": {
+    "message": "фрагмент без музыки"
+  },
+  "sponsorblock_toast_cat_outro": {
+    "message": "концовка"
+  },
+  "sponsorblock_toast_cat_preview": {
+    "message": "анонс"
+  },
+  "sponsorblock_toast_cat_selfpromo": {
+    "message": "самореклама"
+  },
+  "sponsorblock_toast_cat_sponsor": {
+    "message": "спонсор"
+  },
+  "sponsorblock_toast_skipped": {
+    "message": "Пропущено: $CATEGORY$",
+    "placeholders": {
+      "category": {
+        "content": "$1",
+        "example": "sponsor"
+      }
+    }
+  },
+  "sponsorblock_toast_undo": {
+    "message": "Отменить"
+  },
+  "ui_lang": {
+    "message": "ru"
+  },
+  "popup_dark_preview_try": {
+    "message": "Попробовать здесь 10 минут"
+  },
+  "popup_dark_preview_running": {
+    "message": "Пробный режим на $HOST$ — осталось $MINUTES$ мин. Разблокируйте, чтобы оставить.",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "7"
+      },
+      "host": {
+        "content": "$2",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_more_from_maker": {
+    "message": "Ещё от этого разработчика:"
+  },
+  "options_sibling_tagsentry": {
+    "message": "Проверка тегов GA4, GTM и Consent Mode на любом сайте"
+  },
+  "options_sibling_clipwell": {
+    "message": "Сохранение видео и аудио с веб-страниц"
+  },
+  "options_sibling_brolly": {
+    "message": "Температура на панели инструментов и бесплатные штормовые предупреждения"
+  },
+  "options_sibling_tamis": {
+    "message": "Фильтр постов в X по стране или языку автора"
+  }
+}

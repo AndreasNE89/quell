@@ -301,6 +301,12 @@ code {
 .page-foot a:hover {
   text-decoration: underline;
 }
+.page-foot .siblings {
+  flex-basis: 100%;
+}
+.page-foot .siblings:empty {
+  display: none;
+}
 
 .filter-editor {
   width: 100%;

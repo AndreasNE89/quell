@@ -36,7 +36,19 @@ const STATES = {
   unpaid: {
     label: 'ordinary site, dark mode not purchased (the default a new user sees)',
     popup: { hostname: 'news.example', paused: false, allowlisted: false, siteFix: null },
-    dark: { paid: false, enabled: false, apply: false, restricted: false },
+    dark: { paid: false, enabled: false, apply: false, restricted: false, previewAvailable: true },
+  },
+  previewing: {
+    label: 'unpaid, the ten-minute dark mode preview running on this site',
+    popup: { hostname: 'news.example', paused: false, allowlisted: false, siteFix: null },
+    dark: {
+      paid: false,
+      enabled: false,
+      apply: false,
+      restricted: false,
+      previewAvailable: false,
+      preview: { host: 'news.example', until: Date.now() + 7 * 60_000 },
+    },
   },
   paid: {
     label: 'dark mode unlocked and on for this site',

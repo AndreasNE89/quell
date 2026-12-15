@@ -698,11 +698,12 @@ YouTube 廣告
 略過贊助片段
 ```
 
-### Languages the market report suggests but the UI does not ship
+### Languages the market report suggests
 
-The report suggests adding es, de, fr, pt-BR and ja. They are not written here, because the UI has
-no strings in those languages yet. A listing in a language the extension then does not speak
-invites 1★ reviews. Add the `_locales` first, then write the listings.
+Since 15 December 2026 the UI also ships de, es, fr, ja, pt_BR and ru (`src/_locales/`), each with
+its own `extName` and `extDescription`, so the store title and summary already change with the
+browser language. The strings are machine-written and need a native reader. The long
+Description for those languages is not written yet; until it is, those users see the English one.
 
 ---
 

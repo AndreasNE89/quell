@@ -1,0 +1,1408 @@
+{
+  "cmd_pick_element": {
+    "message": "このページの要素を非表示にする"
+  },
+  "extDescription": {
+    "message": "広告・ポップアップ・トラッカーを無料でブロック。YouTube 広告を減らし、スポンサー区間をスキップ。ブロックしたまま崩れたサイトを修復。"
+  },
+  "extName": {
+    "message": "StampStack — 広告ブロッカー：ポップアップ・トラッカー・YouTube スポンサー"
+  },
+  "options_add": {
+    "message": "追加"
+  },
+  "options_add_a_site": {
+    "message": "サイトを追加"
+  },
+  "options_attributions": {
+    "message": "帰属表示"
+  },
+  "options_auto_skip_sponsors_intros_outros_self_promo": {
+    "message": "スポンサー区間を自動でスキップします。スキップするカテゴリーは下で追加できます。"
+  },
+  "options_backup": {
+    "message": "バックアップ"
+  },
+  "options_block_notification_prompts": {
+    "message": "迷惑な通知リクエストをブロック"
+  },
+  "options_block_notification_prompts_hint": {
+    "message": "クリックしていないのに表示される、または広告フレームから来る「通知を許可しますか？」リクエストを止めます"
+  },
+  "options_block_overlay_ads": {
+    "message": "ポップアップ広告のオーバーレイをブロック"
+  },
+  "options_block_overlay_ads_hint": {
+    "message": "偽のチャットや「広告を閉じる」ポップアップを見た目で判断して非表示にします。まだどのリストにも載っていないサイトのものも対象です"
+  },
+  "options_block_popups": {
+    "message": "ポップアンダーとクリック乗っ取りをブロック"
+  },
+  "options_block_popups_hint": {
+    "message": "ページのどこかをクリックすると開くタブや、最初のクリックを奪う透明なレイヤーを止めます"
+  },
+  "options_blocked_count_dev_only": {
+    "message": "ブロック数（開発用）"
+  },
+  "options_buy_dark_mode_2": {
+    "message": "ダークモードを購入（US$$2）"
+  },
+  "options_buy_dark_mode_price": {
+    "message": "ダークモードを購入（$PRICE$）",
+    "placeholders": {
+      "price": {
+        "content": "$1",
+        "example": "US$2"
+      }
+    }
+  },
+  "options_checking_license": {
+    "message": "ライセンスを確認中…"
+  },
+  "options_checkout_unavailable": {
+    "message": "決済を開けませんでした。接続を確認してもう一度お試しください。"
+  },
+  "options_clear": {
+    "message": "クリア"
+  },
+  "options_custom_changed_elsewhere": {
+    "message": "フィルターが別の場所（要素ピッカーなど）で変更されました。保存すると両方が残ります。"
+  },
+  "options_custom_filters_intro": {
+    "message": "要素を非表示にする独自ルール（1 行に 1 つ）。ポップアップの要素ピッカーもここに書き込みます。形式：example.com##.selector — ホスト名、##、CSS セレクターの順。"
+  },
+  "options_custom_lines_ignored_one": {
+    "message": "$COUNT$ 行を無視しました。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_lines_ignored_other": {
+    "message": "$COUNT$ 行を無視しました。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "options_custom_load_failed": {
+    "message": "フィルターを読み込めませんでした。このページを再読み込みしてもう一度お試しください。"
+  },
+  "options_custom_merged": {
+    "message": "その間に別の場所で行われた変更を取り込みました。"
+  },
+  "options_custom_rules_active_one": {
+    "message": "$COUNT$ 件のルールが有効",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_rules_active_other": {
+    "message": "$COUNT$ 件のルールが有効",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_custom_rules_paused_one": {
+    "message": "$COUNT$ 件のルールを保存 — StampStack の一時停止中は適用されません",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_rules_paused_other": {
+    "message": "$COUNT$ 件のルールを保存 — StampStack の一時停止中は適用されません",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_custom_save_failed": {
+    "message": "フィルターを保存できませんでした。入力した内容は残っています。もう一度お試しください。"
+  },
+  "options_custom_saved_one": {
+    "message": "保存しました — $COUNT$ 件のルールが有効です。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_saved_other": {
+    "message": "保存しました — $COUNT$ 件のルールが有効です。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_custom_saved_paused_one": {
+    "message": "保存しました — $COUNT$ 件のルール。StampStack の一時停止中は適用されません。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_custom_saved_paused_other": {
+    "message": "保存しました — $COUNT$ 件のルール。StampStack の一時停止中は適用されません。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_custom_truncated": {
+    "message": "テキストが長すぎたため、最後の数行は保存されませんでした。"
+  },
+  "options_dark_mode_paid": {
+    "message": "ダークモード（有料）"
+  },
+  "options_dark_override_host": {
+    "message": "ダークモードの例外を設定するホスト名"
+  },
+  "options_dev_unlock_applied": {
+    "message": "開発用ロック解除を適用しました（パッケージ化されていない場合のみ）。"
+  },
+  "options_element_hiding_off": {
+    "message": "要素の非表示：オフ"
+  },
+  "options_element_hiding_scriptlets_off": {
+    "message": "要素の非表示＋スクリプトパッチ：オフ"
+  },
+  "options_enable_dark_mode": {
+    "message": "ダークモードを有効にする"
+  },
+  "options_enable_filter_list": {
+    "message": "フィルターリスト $TITLE$ を有効にする",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "EasyPrivacy"
+      }
+    }
+  },
+  "options_every_site_where_you_changed_something_in": {
+    "message": "設定を変えたすべてのサイトを 1 か所に表示します。修復ステップは広告ブロックを有効にしたまま、ページを壊した部分だけをオフにします。許可リストのサイトは一切ブロックされません。"
+  },
+  "options_example_com": {
+    "message": "example.com"
+  },
+  "options_export_failed": {
+    "message": "エクスポートに失敗しました。"
+  },
+  "options_export_settings": {
+    "message": "設定をエクスポート"
+  },
+  "options_export_your_lists_site_rules_and_preferences": {
+    "message": "リスト、サイトルール、設定をファイルにエクスポートしたり、別のパソコンで復元したりできます。購入は含まれません — 領収書のメールアドレスで復元してください。"
+  },
+  "options_exported_file": {
+    "message": "$FILE$ をエクスポートしました",
+    "placeholders": {
+      "file": {
+        "content": "$1",
+        "example": "stampstack-settings.json"
+      }
+    }
+  },
+  "options_extensionpay_not_configured": {
+    "message": "ExtensionPay が設定されていません"
+  },
+  "options_filter_error_line": {
+    "message": "$LINE$ 行目：$REASON$",
+    "placeholders": {
+      "line": {
+        "content": "$1",
+        "example": "12"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "unsupported network rule"
+      }
+    }
+  },
+  "options_filter_lists": {
+    "message": "フィルターリスト"
+  },
+  "options_force_off": {
+    "message": "常にオフ"
+  },
+  "options_force_on": {
+    "message": "常にオン"
+  },
+  "options_force_on_or_off_for_specific_hostnames": {
+    "message": "特定のホスト名で常にオンまたはオフにします。項目を空にすると全体の設定に従います。"
+  },
+  "options_group_ads": {
+    "message": "広告"
+  },
+  "options_group_annoyances": {
+    "message": "迷惑要素"
+  },
+  "options_group_privacy": {
+    "message": "プライバシー"
+  },
+  "options_group_security": {
+    "message": "セキュリティ"
+  },
+  "options_hide_shorts_entry_points_and_redirect_shorts": {
+    "message": "ショートの入口を非表示にし、ショートの URL をリダイレクトする"
+  },
+  "options_import_failed": {
+    "message": "インポートに失敗しました。"
+  },
+  "options_import_filters_truncated": {
+    "message": "フィルターが StampStack の保存できる長さを超えていたため、最後の数行は含まれていません。"
+  },
+  "options_import_settings": {
+    "message": "設定をインポート…"
+  },
+  "options_learn_ad_domains": {
+    "message": "広告ドメインを自動で学習"
+  },
+  "options_learn_ad_domains_hint": {
+    "message": "ポップアップ広告を配信していたドメインを、閲覧したサイトと照合したうえでブロックします。この端末にのみ保存されます"
+  },
+  "options_learned_clear": {
+    "message": "学習したドメインをすべて消去"
+  },
+  "options_learned_domains_count": {
+    "message": "学習した広告ドメイン（$COUNT$）",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_learned_domains_title": {
+    "message": "学習した広告ドメイン"
+  },
+  "options_learned_paused_by_setting": {
+    "message": "学習がオフの間はブロックされません"
+  },
+  "options_learned_until": {
+    "message": "$DATE$ までブロック",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-11-03"
+      }
+    }
+  },
+  "options_learned_via_overlay": {
+    "message": "ポップアップ広告のオーバーレイを配信"
+  },
+  "options_learned_via_popup": {
+    "message": "複数のサイトでポップアップを開いた"
+  },
+  "options_license_buy_hint": {
+    "message": "購入すると ExtensionPay / Stripe が開きます（1 回限り US$$2）。支払い済みの場合は領収書のメールアドレスで復元できます。いずれにしても広告ブロックは無料です。"
+  },
+  "options_license_free": {
+    "message": "無料 — 有効にするには購入が必要です"
+  },
+  "options_license_local_cache_hint": {
+    "message": "ローカルのライセンスキャッシュを使用中（このビルドには ExtensionPay ID がありません）。"
+  },
+  "options_license_paid": {
+    "message": "支払い済み — ロック解除"
+  },
+  "options_license_paid_email": {
+    "message": "支払い済み — ロック解除 · $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "user@example.com"
+      }
+    }
+  },
+  "options_license_paid_grace": {
+    "message": "支払い済み — ロック解除（オフライン猶予）"
+  },
+  "options_license_paid_grace_email": {
+    "message": "支払い済み — ロック解除（オフライン猶予） · $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "user@example.com"
+      }
+    }
+  },
+  "options_license_refresh_failed": {
+    "message": "ライセンスを更新できませんでした。もう一度お試しください。"
+  },
+  "options_license_refresh_hint": {
+    "message": "オンライン時に ExtensionPay からライセンスを更新します。オフライン猶予は最長 14 日間です。"
+  },
+  "options_license_refresh_unreachable": {
+    "message": "ExtensionPay に接続できなかったため、保存済みのライセンスを表示しています。オンラインになってからもう一度お試しください。"
+  },
+  "options_license_unavailable_hint": {
+    "message": "このビルドでは購入できません — Chrome ウェブストアから StampStack を更新してください。"
+  },
+  "options_license_unpacked_hint": {
+    "message": "このビルドでは ExtensionPay が設定されていません。パッケージ化されていない場合は、開発用ロック解除でダークモードを試せます。"
+  },
+  "options_list_age_aging": {
+    "message": "フィルターリストの更新：$WHEN$（$DATE$） — まもなく StampStack のアップデートで更新されます。",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "date": {
+        "content": "$2"
+      }
+    }
+  },
+  "options_list_age_day_one": {
+    "message": "$DAYS$ 日前",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "options_list_age_day_other": {
+    "message": "$DAYS$ 日前",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "options_list_age_fresh": {
+    "message": "フィルターリストの更新：$WHEN$（$DATE$）",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "date": {
+        "content": "$2"
+      }
+    }
+  },
+  "options_list_age_stale": {
+    "message": "フィルターリストの更新：$WHEN$（$DATE$） — 配布元より古くなっています。StampStack の新しいバージョンで更新されます。",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "date": {
+        "content": "$2"
+      }
+    }
+  },
+  "options_list_age_today": {
+    "message": "今日"
+  },
+  "options_list_age_unknown": {
+    "message": "このビルドのフィルターリストの日付は不明です。"
+  },
+  "options_list_not_active": {
+    "message": "無効 — Chrome の共有ルール上限に達しています。$COUNT$ 件のネットワークルールが読み込まれていません。このリストの要素の非表示は引き続き機能します。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120,377"
+      }
+    }
+  },
+  "options_list_paused": {
+    "message": "ネットワークルール $COUNT$ 件 · 一時停止中 — StampStack を再開すると再び読み込まれます",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "54,522"
+      }
+    }
+  },
+  "options_list_rule_count": {
+    "message": "ネットワークルール $COUNT$ 件 · 要素の非表示はこのスイッチに従います",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120,377"
+      }
+    }
+  },
+  "options_list_toggle_failed": {
+    "message": "「$TITLE$」を変更できませんでした。もう一度お試しください。",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "EasyList"
+      }
+    }
+  },
+  "options_load_failed": {
+    "message": "読み込めませんでした。ページを再読み込みしてもう一度お試しください。"
+  },
+  "options_loading": {
+    "message": "読み込み中…"
+  },
+  "options_my_filters": {
+    "message": "マイフィルター"
+  },
+  "options_network_rules_active": {
+    "message": "件のネットワークルールが有効"
+  },
+  "options_no_blocking_at_all": {
+    "message": "ブロックしない"
+  },
+  "options_no_filter_lists": {
+    "message": "利用できるフィルターリストがありません。StampStack を再インストールするか、サポートにお問い合わせください。"
+  },
+  "options_none_yet": {
+    "message": "まだありません。"
+  },
+  "options_optional_one_time_unlock_that_darkens_ordinary": {
+    "message": "通常のウェブページをスマートでマットなダークテーマで暗くする、任意の買い切りアンロックです。すでに暗い部分はそのままにします。一時停止や許可リストとは独立しており、広告ブロックは無料のままです。再インストールした場合は、ExtensionPay / Stripe の領収書のメールアドレスで「購入を復元」を使ってください。"
+  },
+  "options_override_value": {
+    "message": "例外の値"
+  },
+  "options_paid_sponsored_feed_tiles_and_in_player": {
+    "message": "有料／「スポンサー」のフィードタイルとプレーヤー内の広告 UI"
+  },
+  "options_paused_banner": {
+    "message": "StampStack はすべてのサイトで一時停止中のため、何もブロックされていません。ツールバーのボタンから再びオンにしてください。"
+  },
+  "options_per_site_overrides": {
+    "message": "サイトごとの例外"
+  },
+  "options_privacy": {
+    "message": "プライバシー"
+  },
+  "options_refresh_license": {
+    "message": "ライセンスを更新"
+  },
+  "options_regex_rules_1000": {
+    "message": "正規表現ルール / 1000"
+  },
+  "options_remove": {
+    "message": "削除"
+  },
+  "options_remove_site_rule": {
+    "message": "$HOST$ のルールを削除",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_requests_blocked": {
+    "message": "件のリクエストをブロック"
+  },
+  "options_restore_unavailable": {
+    "message": "「購入を復元」を開けませんでした。接続を確認してもう一度お試しください。"
+  },
+  "options_rule": {
+    "message": "ルール"
+  },
+  "options_rules_active_reduced": {
+    "message": "件のルールが有効（削減）"
+  },
+  "options_save_filters": {
+    "message": "フィルターを保存"
+  },
+  "options_send_feedback": {
+    "message": "フィードバックを送信"
+  },
+  "options_setting_not_saved": {
+    "message": "その変更は保存されませんでした。もう一度お試しください。"
+  },
+  "options_settings_imported": {
+    "message": "設定をインポートしました。"
+  },
+  "options_settings_imported_ignored": {
+    "message": "設定をインポートしました。次の項目はファイルの値の種類が正しくなかったため、変更していません：$FIELDS$。",
+    "placeholders": {
+      "fields": {
+        "content": "$1",
+        "example": "allowlist, siteFixes"
+      }
+    }
+  },
+  "options_shady_load_failed": {
+    "message": "厳格モードのサイトと学習したドメインを読み込めませんでした。"
+  },
+  "options_shady_not_applied": {
+    "message": "Chrome が受け付けませんでした — この項目は引き続き有効です。"
+  },
+  "options_shady_sites": {
+    "message": "厳格モードと学習したドメイン"
+  },
+  "options_shady_sites_intro": {
+    "message": "ポップアップ対策が自動で判断した内容です。どちらもこの端末にのみ保存され、設定のバックアップには含まれません。"
+  },
+  "options_shady_trimmed": {
+    "message": "一部の項目にルールがありません：Chrome の動的ルールの上限に達しています（許可リストが優先されます）。"
+  },
+  "options_site_rule_add_failed": {
+    "message": "「$HOST$」は保存されませんでした。もう一度お試しください。",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rule_covered_by": {
+    "message": "$HOST$ にも含まれます",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rule_exact_scope": {
+    "message": "このアドレスのみ"
+  },
+  "options_site_rule_host": {
+    "message": "サイトのホスト名"
+  },
+  "options_site_rule_invalid": {
+    "message": "「$HOST$」はサイトルールに使えません。example.com のようなサイト名か、192.168.1.1 のような完全な IP アドレスを入力してください。",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "10.0.0"
+      }
+    }
+  },
+  "options_site_rule_not_applied": {
+    "message": "Chrome が変更を受け付けなかったため、「$HOST$」のブロックはオンのままです。何も保存されていません。もう一度お試しください。",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rule_remove_failed": {
+    "message": "「$HOST$」のルールを削除できませんでした。もう一度お試しください。",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rule_remove_not_applied": {
+    "message": "Chrome が変更を受け付けなかったため、「$HOST$」のブロックはオフのままです。もう一度お試しください。",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_site_rules": {
+    "message": "サイトルール"
+  },
+  "options_site_rules_load_failed": {
+    "message": "サイトルールを読み込めませんでした。"
+  },
+  "options_skip_segments": {
+    "message": "$CATEGORY$ の区間をスキップ",
+    "placeholders": {
+      "category": {
+        "content": "$1",
+        "example": "Sponsor"
+      }
+    }
+  },
+  "options_sponsor_all_categories_off": {
+    "message": "すべてのカテゴリーがオフです — StampStack は SponsorBlock に接続しません。"
+  },
+  "options_sponsor_cat_interaction_hint": {
+    "message": "「高評価・コメント・チャンネル登録」の呼びかけ。"
+  },
+  "options_sponsor_cat_interaction_label": {
+    "message": "インタラクションの呼びかけ"
+  },
+  "options_sponsor_cat_intro_hint": {
+    "message": "内容のないタイトルカードやアニメーションのイントロ。"
+  },
+  "options_sponsor_cat_intro_label": {
+    "message": "イントロ／休憩"
+  },
+  "options_sponsor_cat_music_offtopic_hint": {
+    "message": "ミュージックビデオの音楽以外の部分。"
+  },
+  "options_sponsor_cat_music_offtopic_label": {
+    "message": "音楽以外の区間"
+  },
+  "options_sponsor_cat_outro_hint": {
+    "message": "本編終了後のクレジットや終了画面。"
+  },
+  "options_sponsor_cat_outro_label": {
+    "message": "アウトロ／終了画面"
+  },
+  "options_sponsor_cat_preview_hint": {
+    "message": "この動画や以前の動画の振り返り。"
+  },
+  "options_sponsor_cat_preview_label": {
+    "message": "プレビュー／振り返り"
+  },
+  "options_sponsor_cat_selfpromo_hint": {
+    "message": "クリエイター自身のグッズや支援ページの無償の宣伝。"
+  },
+  "options_sponsor_cat_selfpromo_label": {
+    "message": "自己宣伝"
+  },
+  "options_sponsor_cat_sponsor_hint": {
+    "message": "有料の宣伝、有料の紹介、直接の広告。"
+  },
+  "options_sponsor_cat_sponsor_label": {
+    "message": "スポンサー"
+  },
+  "options_sponsorblock_skip": {
+    "message": "スポンサー区間をスキップ"
+  },
+  "options_stampstack_settings": {
+    "message": "StampStack — 設定"
+  },
+  "options_stat_unavailable": {
+    "message": "—"
+  },
+  "options_strict_auto": {
+    "message": "自動でオン（$DATE$ まで）",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2026-11-03"
+      }
+    }
+  },
+  "options_strict_manual": {
+    "message": "手動でオン"
+  },
+  "options_strict_paused_by_setting": {
+    "message": "上の設定がオフの間は適用されません"
+  },
+  "options_strict_shady": {
+    "message": "怪しいページに厳格モードを使う"
+  },
+  "options_strict_shady_hint": {
+    "message": "ポップアップやオーバーレイを繰り返すサイトでは、サードパーティのフレームとスクリプトを 30 日間ブロックします。ポップアップからサイトごとにオフにできます"
+  },
+  "options_strict_sites": {
+    "message": "厳格モードのサイト"
+  },
+  "options_subtitle": {
+    "message": "広告・トラッカーブロッカー · アカウント不要、テレメトリなし"
+  },
+  "options_toggle_lists_on_or_off_this_enables": {
+    "message": "リストのオン／オフを切り替えます。各リストのネットワークルール、要素の非表示、スクリプトパッチをまとめて有効／無効にします。リストの内容は拡張機能に同梱され、StampStack の新しいバージョンで更新されます。"
+  },
+  "options_which_segments_hint": {
+    "message": "「スポンサー区間をスキップ」がオンのときだけ適用されます。StampStack はここで選んだ種類についてのみ SponsorBlock のデータベースに問い合わせます。すべてオフにすると SponsorBlock には一切接続しません。"
+  },
+  "options_which_segments_to_skip": {
+    "message": "スキップする区間"
+  },
+  "options_youtube_intro": {
+    "message": "YouTube 用の追加設定です。プロモーション動画の非表示は、有料のフィードタイルを取り除き、プレーヤーの広告データを削除します。ショートのブロックはショートの棚を非表示にし、/shorts/ ページから移動します。SponsorBlock は sponsor.ajay.app のコミュニティデータベースを使って、動画途中のスポンサー区間をスキップします。"
+  },
+  "picker_click_to_close": {
+    "message": "クリックするか Esc キーで閉じます。"
+  },
+  "picker_hiding_off": {
+    "message": "このサイトでは要素の非表示がオフ（一時停止中、許可済み、または修復ステップ）のため、選択しても適用されません。"
+  },
+  "picker_hint_cancel": {
+    "message": "キャンセル"
+  },
+  "picker_hint_click": {
+    "message": "クリックで非表示"
+  },
+  "picker_hint_widen": {
+    "message": "範囲を広げる／狭める"
+  },
+  "picker_host_refused": {
+    "message": "このアドレスにはフィルターを保存できません。"
+  },
+  "picker_match_many": {
+    "message": "$COUNT$ 件一致",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "picker_match_one": {
+    "message": "1 件一致"
+  },
+  "picker_refuse_structural": {
+    "message": "ここには確実に指定できるものがありません — ↑ を押して周囲のボックスを選んでください。"
+  },
+  "picker_save_failed": {
+    "message": "保存されませんでした："
+  },
+  "picker_saving": {
+    "message": "保存中…"
+  },
+  "popup_block_on_this_site": {
+    "message": "このサイトでブロック"
+  },
+  "popup_block_shorts": {
+    "message": "ショートをブロック"
+  },
+  "popup_blocked_here": {
+    "message": "このページでブロック"
+  },
+  "popup_blocked_total": {
+    "message": "合計ブロック数"
+  },
+  "popup_blocking_is_off_here": {
+    "message": "ここではブロックがオフです"
+  },
+  "popup_blocking_off_allowlisted": {
+    "message": "ブロックはオフ（許可リスト）"
+  },
+  "popup_blocking_off_via": {
+    "message": "ブロックはオフ（$HOST$ 経由）",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_blocking_on_fix_cosmetics": {
+    "message": "ブロックはオン · ここでは要素の非表示がオフ"
+  },
+  "popup_blocking_on_fix_injection": {
+    "message": "ブロックはオン · ここでは要素の非表示とスクリプトパッチがオフ"
+  },
+  "popup_blocking_on_this_site": {
+    "message": "このサイトでのブロック"
+  },
+  "popup_breakage_build_failed": {
+    "message": "レポートを作成できませんでした。$EMAIL$ までご連絡ください",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_breakage_copied": {
+    "message": "下書きをコピーしました — メールアプリがあれば開きます。$EMAIL$ に送信してください",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_breakage_no_app": {
+    "message": "メールアプリが開きませんでした。$HOST$ について $EMAIL$ までお知らせください",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      },
+      "email": {
+        "content": "$2",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_breakage_no_app_copied": {
+    "message": "メールアプリが開きませんでした — レポートはクリップボードにあります。$EMAIL$ に送信してください",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_breakage_opening": {
+    "message": "メールアプリがあれば開きます — $EMAIL$ に送信してください",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "support@example.com"
+      }
+    }
+  },
+  "popup_buy_dark_mode": {
+    "message": "ダークモードを購入"
+  },
+  "popup_checkout_unavailable": {
+    "message": "決済を開けませんでした。接続を確認してもう一度お試しください。"
+  },
+  "popup_checkout_unavailable_unpacked": {
+    "message": "決済は利用できません — 開発用ロック解除を使うか、extpay-config.local.ts に ExtensionPay ID を設定して再ビルドしてください。"
+  },
+  "popup_copies_a_draft_when_possible_and_opens": {
+    "message": "可能なら下書きをコピーし、メールアプリがあれば開きます。サイト名と StampStack の設定を含みます — ページの URL や内容は含みません。"
+  },
+  "popup_dark_hint_dev_unlock": {
+    "message": "開発版（パッケージ化なし）：開発用ロック解除でダークモードを無料で試せます。"
+  },
+  "popup_dark_hint_extpay_unconfigured": {
+    "message": "ExtensionPay が設定されていません — ここで開発用ロック解除を使うか、オプションを開いてください。"
+  },
+  "popup_dark_hint_purchases_unavailable": {
+    "message": "このビルドでは購入できません — ストアから StampStack を更新してください。"
+  },
+  "popup_dark_hint_restricted_page": {
+    "message": "Chrome ウェブストアのページでは使えません — Chrome が拡張機能による変更を禁止しています。"
+  },
+  "popup_dark_mode": {
+    "message": "ダークモード"
+  },
+  "popup_dark_mode_is_off_here": {
+    "message": "ここではダークモードがオフ"
+  },
+  "popup_dark_mode_is_on_here": {
+    "message": "ここではダークモードがオン"
+  },
+  "popup_dark_mode_on_all_sites": {
+    "message": "すべてのサイトでダークモード"
+  },
+  "popup_dark_mode_on_this_page": {
+    "message": "このページでダークモード"
+  },
+  "popup_dark_summary_off": {
+    "message": "オフ"
+  },
+  "popup_dark_summary_off_here": {
+    "message": "ここではオフ"
+  },
+  "popup_dark_summary_on_here": {
+    "message": "ここではオン"
+  },
+  "popup_dark_summary_unavailable": {
+    "message": "ここでは利用不可"
+  },
+  "popup_dark_unlocked": {
+    "message": "ダークモードがオンになりました。StampStack を応援していただきありがとうございます。"
+  },
+  "popup_dark_upsell": {
+    "message": "スマートでマットなダークテーマで、どのページも暗くできます。$PRICE$ の買い切り — 広告ブロックは無料のままです。支払い済みの場合は、領収書のメールアドレスでどの Chrome ブラウザでも復元できます。",
+    "placeholders": {
+      "price": {
+        "content": "$1",
+        "example": "US$2"
+      }
+    }
+  },
+  "popup_details": {
+    "message": "詳細"
+  },
+  "popup_dev_unlock_failed": {
+    "message": "開発用ロック解除に失敗しました"
+  },
+  "popup_dev_unlock_unpacked": {
+    "message": "開発用ロック解除（パッケージ化なし）"
+  },
+  "popup_does_not_run_on_this_page": {
+    "message": "StampStack はこのページでは動作しません"
+  },
+  "popup_enable_on_all_sites": {
+    "message": "すべてのサイトで有効にする"
+  },
+  "popup_error_network": {
+    "message": "決済サービスに接続できませんでした。接続を確認してもう一度お試しください。"
+  },
+  "popup_error_not_export": {
+    "message": "このファイルは StampStack の設定エクスポートではありません。"
+  },
+  "popup_error_not_json": {
+    "message": "このファイルは有効な JSON ではありません。"
+  },
+  "popup_error_provider": {
+    "message": "決済サービスがエラーを返しました。しばらくしてからもう一度お試しください。"
+  },
+  "popup_error_unconfigured": {
+    "message": "このビルドでは購入できません。"
+  },
+  "popup_everything_is_on_for_this_site": {
+    "message": "このサイトではすべてオンです。"
+  },
+  "popup_filter_lists_amp_settings": {
+    "message": "フィルターリストと設定 →"
+  },
+  "popup_hide": {
+    "message": "非表示"
+  },
+  "popup_hide_an_element": {
+    "message": "要素を非表示にする"
+  },
+  "popup_hide_promoted_videos": {
+    "message": "プロモーション動画を非表示"
+  },
+  "popup_incognito_note": {
+    "message": "このシークレット ウィンドウで切り替えたスイッチは保存され、通常のウィンドウにも適用されます。"
+  },
+  "popup_load_failed": {
+    "message": "StampStack に接続できませんでした。このパネルを閉じてもう一度開いてください。"
+  },
+  "popup_not_available_on_this_page": {
+    "message": "このページでは利用できません"
+  },
+  "popup_on_this_page": {
+    "message": "このページ"
+  },
+  "popup_pause_everywhere": {
+    "message": "すべてのサイトで一時停止"
+  },
+  "popup_pause_failed": {
+    "message": "一時停止を切り替えられませんでした。もう一度お試しください。"
+  },
+  "popup_pause_stampstack_everywhere": {
+    "message": "StampStack をすべてのサイトで一時停止"
+  },
+  "popup_paused_globally": {
+    "message": "すべてのサイトで一時停止中"
+  },
+  "popup_paused_no_rules_active": {
+    "message": "一時停止中 — 有効なルールはありません"
+  },
+  "popup_pick_unavailable_allowlisted": {
+    "message": "このサイトではブロックがオフのため、非表示にした要素は元に戻ります。"
+  },
+  "popup_pick_unavailable_fix": {
+    "message": "ここでは要素の非表示がオフのため、選んだ要素は次の読み込みで元に戻ります。ピッカーを使うには修復ステップを元に戻してください。"
+  },
+  "popup_pick_unavailable_host": {
+    "message": "このアドレスではピッカーがルールを保存できません。"
+  },
+  "popup_pick_unavailable_paused": {
+    "message": "StampStack が一時停止中のため、非表示にした要素は元に戻ります。"
+  },
+  "popup_pick_which_segment_types_to_skip_in": {
+    "message": "スキップする区間の種類は設定で選べます。"
+  },
+  "popup_picker_could_not_start": {
+    "message": "ここではピッカーを開始できませんでした。"
+  },
+  "popup_rate_body": {
+    "message": "簡単な評価が、ほかの人が見つける助けになります。"
+  },
+  "popup_rate_it": {
+    "message": "評価する"
+  },
+  "popup_rate_not_now": {
+    "message": "今はしない"
+  },
+  "popup_rate_something_off": {
+    "message": "問題がありますか？"
+  },
+  "popup_rate_title": {
+    "message": "StampStack は気に入りましたか？"
+  },
+  "popup_reload": {
+    "message": "再読み込み"
+  },
+  "popup_reload_the_page_to_apply_this": {
+    "message": "適用するにはページを再読み込みしてください。"
+  },
+  "popup_repair_failed": {
+    "message": "うまくいきませんでした。もう一度お試しください。"
+  },
+  "popup_repair_hint_allowlist": {
+    "message": "最後の手段 — このサイトでは広告とトラッカーが戻ります。"
+  },
+  "popup_repair_hint_cosmetics": {
+    "message": "崩れたレイアウト、空白、動かないメニューを直します。"
+  },
+  "popup_repair_hint_injection": {
+    "message": "スクリプトパッチで壊れたプレーヤーやログインを直します。"
+  },
+  "popup_repair_hint_strict": {
+    "message": "他のサイトから読み込まれる埋め込み動画、コメント、ログインを元に戻します。広告ブロックはオンのままです。"
+  },
+  "popup_repair_inherited": {
+    "message": "これは $HOST$ のルールによるものです。",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_repair_next_allowlist": {
+    "message": "このサイトのブロックをオフにする"
+  },
+  "popup_repair_next_cosmetics": {
+    "message": "ここで要素を非表示にしない"
+  },
+  "popup_repair_next_injection": {
+    "message": "ここでスクリプトパッチも実行しない"
+  },
+  "popup_repair_next_strict": {
+    "message": "ここで厳格モードをオフにする"
+  },
+  "popup_repair_no_effect": {
+    "message": "このサイトでは何も変わりませんでした。もう一度試すか、下から開発者にお知らせください。"
+  },
+  "popup_repair_state_allowlisted": {
+    "message": "このサイトではブロックがオフです — ここでは何もフィルターされません。"
+  },
+  "popup_repair_state_cosmetics": {
+    "message": "ここでは要素の非表示がオフです。広告ブロックとスクリプトパッチはオンのままです。"
+  },
+  "popup_repair_state_injection": {
+    "message": "ここでは要素の非表示とスクリプトパッチがオフです。ネットワークのブロックはオンのままです。"
+  },
+  "popup_repair_state_injection_youtube": {
+    "message": "ここでは要素の非表示とスクリプトパッチがオフで、YouTube の動画広告対策もオフです。その他のネットワークのブロックはオンのままです。"
+  },
+  "popup_repair_state_strict": {
+    "message": "ここでは厳格モードがオンです：サードパーティのフレームとスクリプトをブロックしています。"
+  },
+  "popup_repair_state_unsupported_host": {
+    "message": "$HOST$ には修復ステップを保存できません。開発者へのお知らせは可能です。",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_report_ad_slot_one": {
+    "message": "このサイトのルールで $COUNT$ 個の広告枠を非表示にしました。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "popup_report_ad_slots_many": {
+    "message": "このサイトのルールで $COUNT$ 個の広告枠を非表示にしました。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "popup_report_list_truncated": {
+    "message": "一部のみ表示"
+  },
+  "popup_report_missed_ad": {
+    "message": "広告が表示された？報告する"
+  },
+  "popup_report_missed_ad_note": {
+    "message": "可能なら下書きをコピーし、メールアプリがあれば開きます。サイト名、StampStack の設定、このページで保護機能が止めた内容を含みます。"
+  },
+  "popup_report_no_known_trackers": {
+    "message": "既知のトラッカーは検出されませんでした。"
+  },
+  "popup_report_no_third_party": {
+    "message": "サードパーティへの接続はありませんでした。"
+  },
+  "popup_report_other_host_one": {
+    "message": "名前の分からないサードパーティのホストがほかに $COUNT$ 件",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "popup_report_other_hosts_many": {
+    "message": "名前の分からないサードパーティのホストがほかに $COUNT$ 件",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "popup_report_reload_to_see": {
+    "message": "ページを再読み込みすると、接続先を確認できます。"
+  },
+  "popup_report_state_blocked": {
+    "message": "ブロック済み"
+  },
+  "popup_report_state_partial": {
+    "message": "一部ブロック"
+  },
+  "popup_report_state_unlisted": {
+    "message": "リストに未掲載"
+  },
+  "popup_report_tracker_one": {
+    "message": "既知のトラッカー $COUNT$ 件に接続しました。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "popup_report_tracker_one_rules": {
+    "message": "既知のトラッカー $COUNT$ 件に接続しました — StampStack には $BLOCKED$ 件のルールがあります。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      },
+      "blocked": {
+        "content": "$2",
+        "example": "1"
+      }
+    }
+  },
+  "popup_report_trackers_many": {
+    "message": "既知のトラッカー $COUNT$ 件に接続しました。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "7"
+      }
+    }
+  },
+  "popup_report_trackers_many_rules": {
+    "message": "既知のトラッカー $COUNT$ 件に接続しました — StampStack には $BLOCKED$ 件のルールがあります。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "7"
+      },
+      "blocked": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "popup_reset_to_global_default": {
+    "message": "↺ 全体の設定に戻す"
+  },
+  "popup_restore_purchase": {
+    "message": "購入を復元"
+  },
+  "popup_restore_unavailable": {
+    "message": "「購入を復元」を開けませんでした。接続を確認してもう一度お試しください。"
+  },
+  "popup_restricted_page": {
+    "message": "Chrome ウェブストアのページでは、拡張機能は動作できません。"
+  },
+  "popup_rules_active": {
+    "message": "$COUNT$ 件のブロックルールが有効",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120,377"
+      }
+    }
+  },
+  "popup_rules_active_degraded": {
+    "message": "$COUNT$ 件のルールが有効 — 読み込めなかったリストがあります。設定を確認してください",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "120,377"
+      }
+    }
+  },
+  "popup_setting_not_saved": {
+    "message": "その変更は保存されませんでした。もう一度お試しください。"
+  },
+  "popup_settings": {
+    "message": "設定"
+  },
+  "popup_shortcut_tip": {
+    "message": "ヒント：$SHORTCUT$ でこのパネルを開かずにピッカーを起動できます。",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1",
+        "example": "Alt+Shift+X"
+      }
+    }
+  },
+  "popup_site_broken": {
+    "message": "サイトが崩れた？"
+  },
+  "popup_site_toggle_failed": {
+    "message": "このサイトの設定を変更できませんでした。もう一度お試しください。"
+  },
+  "popup_site_toggle_not_applied_off": {
+    "message": "Chrome が受け付けませんでした — ブロックはオンのままです"
+  },
+  "popup_site_toggle_not_applied_on": {
+    "message": "Chrome が受け付けませんでした — ブロックはオフのままです"
+  },
+  "popup_site_toggle_unchanged_off": {
+    "message": "変更なし — ここではブロックはオフのままです。"
+  },
+  "popup_site_toggle_unchanged_on": {
+    "message": "変更なし — ここではブロックはオンのままです。"
+  },
+  "popup_site_unsupported_host": {
+    "message": "StampStack は $HOST$ の設定を保存できません。ここでブロックを止めるには「すべてのサイトで一時停止」を使ってください。",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_site_unsupported_ipv6": {
+    "message": "サイトごとの設定は IPv6 アドレスでは使えません。ここでブロックを止めるには「すべてのサイトで一時停止」を使ってください。"
+  },
+  "popup_skip_sponsor_segments": {
+    "message": "スポンサー区間をスキップ"
+  },
+  "popup_stampstack": {
+    "message": "StampStack"
+  },
+  "popup_stampstack_is_paused": {
+    "message": "StampStack は一時停止中です"
+  },
+  "popup_still_broken_tell_the_developer": {
+    "message": "まだ直らない？開発者に知らせる"
+  },
+  "popup_strict_not_applied": {
+    "message": "Chrome が受け付けませんでした — 厳格モードは変わっていません"
+  },
+  "popup_strict_on_manual": {
+    "message": "このサイトで厳格モードがオンです。サードパーティのフレームとスクリプトをブロックしています。"
+  },
+  "popup_strict_on_notice": {
+    "message": "厳格モードがオン：このページはポップアップやオーバーレイを試みました。サードパーティのフレームとスクリプトをブロックしています。"
+  },
+  "popup_strict_turn_off": {
+    "message": "このサイトでオフにする"
+  },
+  "popup_strict_turn_on": {
+    "message": "ここで厳格モードをオンにする"
+  },
+  "popup_strict_turn_on_hint": {
+    "message": "ポップアップを開き続けるページ向けに、このサイトのサードパーティのフレームとスクリプトをブロックします。"
+  },
+  "popup_summary_paused": {
+    "message": "一時停止中"
+  },
+  "popup_this_page": {
+    "message": "このページ"
+  },
+  "popup_undo_for_host": {
+    "message": "元に戻す — $HOST$ 全体でフィルターを再びオンにする",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
+  },
+  "popup_undo_turn_filtering_back_on": {
+    "message": "元に戻す — フィルターを再びオンにする"
+  },
+  "popup_youtube": {
+    "message": "YouTube"
+  },
+  "popup_youtube_off_here_note": {
+    "message": "このサイトではブロックがオフのため、ここではどれも動作しません。"
+  },
+  "popup_youtube_summary_off_here": {
+    "message": "このサイトではオフ"
+  },
+  "popup_youtube_summary_on": {
+    "message": "3 つ中 $COUNT$ つがオン",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "sponsorblock_toast_cat_interaction": {
+    "message": "インタラクションの呼びかけ"
+  },
+  "sponsorblock_toast_cat_intro": {
+    "message": "イントロ"
+  },
+  "sponsorblock_toast_cat_music_offtopic": {
+    "message": "音楽以外の区間"
+  },
+  "sponsorblock_toast_cat_outro": {
+    "message": "アウトロ"
+  },
+  "sponsorblock_toast_cat_preview": {
+    "message": "プレビュー"
+  },
+  "sponsorblock_toast_cat_selfpromo": {
+    "message": "自己宣伝"
+  },
+  "sponsorblock_toast_cat_sponsor": {
+    "message": "スポンサー"
+  },
+  "sponsorblock_toast_skipped": {
+    "message": "$CATEGORY$ をスキップしました",
+    "placeholders": {
+      "category": {
+        "content": "$1",
+        "example": "sponsor"
+      }
+    }
+  },
+  "sponsorblock_toast_undo": {
+    "message": "元に戻す"
+  },
+  "ui_lang": {
+    "message": "ja"
+  },
+  "popup_dark_preview_try": {
+    "message": "このサイトで 10 分間試す"
+  },
+  "popup_dark_preview_running": {
+    "message": "$HOST$ で試用中 — 残り $MINUTES$ 分。購入すると使い続けられます。",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "7"
+      },
+      "host": {
+        "content": "$2",
+        "example": "example.com"
+      }
+    }
+  },
+  "options_more_from_maker": {
+    "message": "同じ開発者の拡張機能："
+  },
+  "options_sibling_tagsentry": {
+    "message": "あらゆるサイトで GA4、GTM、Consent Mode のタグを確認"
+  },
+  "options_sibling_clipwell": {
+    "message": "ウェブページの動画や音声を保存"
+  },
+  "options_sibling_brolly": {
+    "message": "ツールバーに気温を表示、悪天候の警報も無料"
+  },
+  "options_sibling_tamis": {
+    "message": "X の投稿を投稿者の国や言語で絞り込み"
+  }
+}

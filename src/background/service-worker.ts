@@ -91,6 +91,15 @@ import {
 } from './license.js';
 import { classifyHosts } from '../shared/page-report.js';
 import {
+  DARK_PREVIEW_KEY,
+  darkPreviewActive,
+  darkPreviewAvailable,
+  darkPreviewCovers,
+  parseDarkPreview,
+  startDarkPreview,
+  type DarkPreview,
+} from '../shared/dark-preview.js';
+import {
   emptyGuardHitCounts,
   isGuardKind,
   parseGuardHit,
@@ -1753,6 +1762,9 @@ async function handleMessage(
     case 'darkmode:thanked':
       return handleDarkModeThanked();
 
+    case 'darkmode:preview':
+      return handleDarkModePreview(msg.hostname);
+
     case 'cosmetic:refresh':
     case 'darkmode:refresh':
     case 'youtube:refresh':
@@ -3291,7 +3303,41 @@ async function handleDarkModeGet(hostname?: string | null): Promise<DarkModeData
   const data = await buildDarkModeData(settings, license, host);
   // Extension pages only (content scripts get handleDarkModeGetForPage's two fields).
   if (data.paid && flag[DARK_UNLOCKED_ONCE_KEY] === DARK_UNLOCK_THANKS) data.thanks = true;
+  if (!data.paid) {
+    const preview = await loadDarkPreview();
+    const now = Date.now();
+    data.preview = darkPreviewActive(preview, now) ? { host: preview!.host, until: preview!.until } : null;
+    data.previewAvailable = !data.restricted && darkPreviewAvailable(preview, now);
+  }
   return data;
+}
+
+async function loadDarkPreview(): Promise<DarkPreview | null> {
+  try {
+    const got = await chrome.storage.local.get(DARK_PREVIEW_KEY);
+    return parseDarkPreview(got[DARK_PREVIEW_KEY]);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Popup, unpaid: dark mode on this one site for ten minutes, once a day. Nothing is registered
+ * (no document_start shell, no settings change): the page engine answers from the record, and
+ * each page asks again when the preview ends (DarkModePageData.previewUntil).
+ */
+async function handleDarkModePreview(hostname: string): Promise<DarkModeData> {
+  const license = await loadLicense();
+  const host = normalizeHostname(String(hostname ?? ''));
+  if (isLicenseEffectivelyPaid(license) || !host || isExtensionRestrictedHostname(host)) {
+    return handleDarkModeGet(host || null);
+  }
+  const now = Date.now();
+  if (darkPreviewAvailable(await loadDarkPreview(), now)) {
+    await chrome.storage.local.set({ [DARK_PREVIEW_KEY]: startDarkPreview(host, now) });
+    void refreshDarkModeInOpenTabs();
+  }
+  return handleDarkModeGet(host);
 }
 
 /**
@@ -3309,6 +3355,12 @@ async function handleDarkModeGetForPage(
   const host = policyHost(frameHost, sender, msg.topHost);
   const [settings, license] = await Promise.all([loadSettings(), loadLicense()]);
   const data = await buildDarkModeData(settings, license, host || null);
+  if (!data.paid && host && !data.restricted) {
+    const preview = await loadDarkPreview();
+    if (darkPreviewCovers(preview, host, Date.now())) {
+      return { paid: true, apply: true, previewUntil: preview!.until };
+    }
+  }
   return { paid: data.paid, apply: data.apply };
 }
 

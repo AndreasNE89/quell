@@ -392,6 +392,8 @@ export type Message =
     }
   /** Popup: the one-time thank-you note after the first unlock was shown. */
   | { type: 'darkmode:thanked' }
+  /** Popup, unpaid: try dark mode on this site for ten minutes (src/shared/dark-preview.ts). */
+  | { type: 'darkmode:preview'; hostname: string }
   /** Content script: page looks already dark — persist force-off if allowed. */
   /** SW → content: re-apply or remove dark styles without reloading the tab. */
   | { type: 'darkmode:refresh' }
@@ -626,6 +628,10 @@ export interface DarkModeData {
   license: LicenseData;
   /** The popup's one-time thank-you note after the first unlock is due (darkmode:thanked). */
   thanks?: boolean;
+  /** Unpaid only: a running preview (its site and end), or null. */
+  preview?: { host: string; until: number } | null;
+  /** Unpaid only: a new ten-minute preview may start now. */
+  previewAvailable?: boolean;
 }
 
 /**
@@ -635,6 +641,8 @@ export interface DarkModeData {
 export interface DarkModePageData {
   paid: boolean;
   apply: boolean;
+  /** Set during an unpaid preview: when to look again, so the page turns back on time. */
+  previewUntil?: number;
 }
 
 /** Answer to settings:import. `ignored` names the fields left as they were (wrong type). */
