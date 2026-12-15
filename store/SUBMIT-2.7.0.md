@@ -18,9 +18,9 @@ Built with `npm run build:store`, then `npm run package -- --skip-lists`. `npm r
 (1,114 tests: 979 pass, 0 fail, 135 skipped because Chromium could not launch in the cloud, so
 the Playwright DOM tests did not run here).
 
-Against the 2.6.3 zip: six new `_locales/<code>/messages.json` folders; `manifest.json`
-(`version`), `background.js`, `popup.*`, `options.*`, `dark-mode-smart` code, `privacy.html` and
-the en/zh_CN/zh_TW catalogs changed.
+Not diffed against the 2.6.3 zip (that zip is on your PC, not in the cloud). Expected: six new
+`_locales/<code>/messages.json` folders, `manifest.json` (`version`), the popup, options and
+background bundles, `privacy.html` and the en/zh_CN/zh_TW catalogs.
 
 ---
 
