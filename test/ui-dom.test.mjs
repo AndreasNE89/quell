@@ -360,6 +360,21 @@ test('popup: a null answer to Pause reverts the switch instead of throwing', asy
   assert.deepEqual(errors, []);
 });
 
+test('popup: the rating card steps aside while a warning is on screen', async (t) => {
+  // The card promised "never beside a warning", but only knew four of them: a failed Pause wrote
+  // "Could not change pause" with "Enjoying StampStack?" right next to it.
+  const rate = { show: true, reviewUrl: 'https://chromewebstore.google.com/detail/x/reviews', feedbackUrl: 'https://x.test/' };
+  const ui = await open(t, 'popup', popupReplies({}, { 'popup:setPaused': null, 'rateCard:get': rate }));
+  if (!ui) return;
+  await ui.settle();
+  const { page } = ui;
+  assert.equal(await isHidden(page, '#rateCard'), false, 'control: the card is due and up');
+  await page.click('#pauseToggle');
+  await page.waitForTimeout(900); // the retries
+  assert.match(await text(page, '#pauseNote'), /Could not change pause/);
+  assert.equal(await isHidden(page, '#rateCard'), true, 'no rating ask beside the failure');
+});
+
 test('popup: a failed first load shows no claims', async (t) => {
   const ui = await open(t, 'popup', { 'popup:get': null });
   if (!ui) return;

@@ -1066,6 +1066,13 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
 // --- Rating card -------------------------------------------------------------
 
+/** Any warning on screen: every one is written through `note(…, true)` or carries `.warn`. */
+function warningShown(): boolean {
+  return [...document.querySelectorAll<HTMLElement>('.warn')].some(
+    (w) => !w.hidden && !w.closest('[hidden]') && (w.textContent ?? '').trim() !== '',
+  );
+}
+
 /**
  * Shown only when the worker says it is due, and never beside a warning, the reload prompt, the
  * open repair panel or the dark-mode offer (the latter only counts while its group is open).
@@ -1073,6 +1080,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 function syncRateCard(): void {
   const busy =
     loadFailed ||
+    warningShown() ||
     !el.strictNote.hidden ||
     !el.reloadNote.hidden ||
     !el.repairPanel.hidden ||
@@ -1092,7 +1100,10 @@ async function rateCardAct(action: 'rate' | 'feedback' | 'dismiss'): Promise<voi
     action === 'rate' ? rateCard?.reviewUrl : action === 'feedback' ? rateCard?.feedbackUrl : null;
   // Answered either way: the card does not come back on the next open while the write lands.
   if (rateCard) rateCard.show = false;
+  const hadFocus = el.rateCard.contains(document.activeElement);
   syncRateCard();
+  // Hiding the card under the focused button drops focus to <body>; hand it on.
+  if (hadFocus) keepFocus(el.rateClose);
   // Record the answer first: opening an active tab closes the popup, which would cut off a
   // write sent afterwards and leave the card pending for the next open.
   await request({ type: 'rateCard:act', action }, 2);
@@ -1117,7 +1128,8 @@ new MutationObserver(() => {
 }).observe(document.body, {
   subtree: true,
   attributes: true,
-  attributeFilter: ['hidden'],
+  // `class` too: a warning can appear by gaining `.warn` on an element already shown.
+  attributeFilter: ['hidden', 'class'],
 });
 
 function openOptions(): void {
