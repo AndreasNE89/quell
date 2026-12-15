@@ -161,6 +161,42 @@ export interface PopupVerdict {
   trap?: boolean;
 }
 
+/** Identity providers' sign-in pages: host, and the path prefix that is the auth flow. */
+const SIGN_IN_PAGES: readonly (readonly [string, RegExp])[] = [
+  ['accounts.google.com', /^\/(?:o\/oauth2|signin|ServiceLogin|gsi)\b/i],
+  ['appleid.apple.com', /^\/auth\//i],
+  ['login.microsoftonline.com', /^\//],
+  ['login.live.com', /^\//],
+  ['www.facebook.com', /^\/(?:v[\d.]+\/)?dialog\/oauth\b/i],
+  ['m.facebook.com', /^\/(?:v[\d.]+\/)?dialog\/oauth\b/i],
+  ['github.com', /^\/login\/oauth\//i],
+  ['twitter.com', /^\/i\/oauth2\//i],
+  ['x.com', /^\/i\/oauth2\//i],
+  ['discord.com', /^\/(?:api\/)?oauth2\//i],
+];
+
+/**
+ * A sign-in window ("Sign in with Google…"): a known identity provider's auth page, or any https
+ * OAuth authorize URL (an auth path carrying client_id and redirect_uri). Sites often open these
+ * from a page-wide click handler, the same shape as a pop-under, so this is checked first.
+ */
+export function isSignInPopupUrl(url: string): boolean {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return false;
+  }
+  if (u.protocol !== 'https:') return false;
+  const host = u.hostname.toLowerCase();
+  if (SIGN_IN_PAGES.some(([h, path]) => host === h && path.test(u.pathname))) return true;
+  return (
+    /\/(?:oauth2?|authorize|auth)(?:\/|$)/i.test(u.pathname) &&
+    u.searchParams.has('client_id') &&
+    u.searchParams.has('redirect_uri')
+  );
+}
+
 export function judgePopup(c: PopupContext): PopupVerdict {
   // Chrome's own popup blocker covers this in most places; a page granted popups does not.
   if (!c.activation) return { allow: false, reason: 'no-activation' };
@@ -170,6 +206,8 @@ export function judgePopup(c: PopupContext): PopupVerdict {
   const click = c.click;
   if (click?.fullPageLayer) return { allow: false, reason: 'layer', trap: true };
   if (c.url && sameSiteAsAny(c.url, c.pageHosts)) return { allow: true, reason: 'same-site' };
+  // Owner decision 2026-12-15: a real click may open a sign-in window whatever handles the click.
+  if (c.url && isSignInPopupUrl(c.url)) return { allow: true, reason: 'sign-in' };
   // Activation without a click we saw (a key press on a focused control, an extension): lenient.
   if (!click) return { allow: true, reason: 'no-click-seen' };
   switch (click.kind) {
