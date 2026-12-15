@@ -51,3 +51,18 @@ export function mergeFilterText(base: string, mine: string, theirs: string): Fil
   }
   return { text, added, removed };
 }
+
+/**
+ * What Save writes. `base` is the stored text the editor last loaded, or null when no load
+ * has succeeded yet (a slow worker). With no base, every stored rule counts as added elsewhere:
+ * writing the editor verbatim then deleted every picker-added rule, with no undo.
+ */
+export function filterTextToSave(
+  base: string | null,
+  mine: string,
+  stored: string,
+): { text: string; merged: boolean } {
+  if (stored === (base ?? '')) return { text: mine, merged: false };
+  const m = mergeFilterText(base ?? '', mine, stored);
+  return { text: m.text, merged: m.added > 0 || m.removed > 0 };
+}

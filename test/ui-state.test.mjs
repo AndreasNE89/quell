@@ -19,7 +19,7 @@ async function load(entry) {
 
 const site = await load('src/popup/site-state.ts');
 const { listRowState } = await load('src/options/list-state.ts');
-const { mergeFilterText } = await load('src/options/filter-merge.ts');
+const { mergeFilterText, filterTextToSave } = await load('src/options/filter-merge.ts');
 const { localizedListDate, listAge } = await load('src/shared/list-age.ts');
 
 /** PopupData for an ordinary site, with overrides. */
@@ -225,4 +225,24 @@ test('<html lang> is the catalog language, refined by the browser region when th
   await withI18n({ catalog: { ui_lang: 'en' }, browser: 'fr' }, ({ uiLanguage }) => {
     assert.equal(uiLanguage(), 'en');
   });
+});
+
+test('a Save before the editor ever loaded keeps every stored rule', () => {
+  // The first load failed (a slow worker), so the editor never learned what was stored. Saving
+  // then wrote the editor's text verbatim, and every picker-added rule was gone with no undo.
+  const kept = filterTextToSave(null, 'c.com##.typed', 'a.com##.x\nb.com##.y');
+  assert.deepEqual(kept.text.split('\n').filter(Boolean).sort(), ['a.com##.x', 'b.com##.y', 'c.com##.typed']);
+  assert.equal(kept.merged, true);
+  // Nothing stored yet: the editor's text as typed.
+  assert.deepEqual(filterTextToSave(null, 'c.com##.typed', ''), { text: 'c.com##.typed', merged: false });
+});
+
+test('a Save after a load merges only what changed elsewhere', () => {
+  assert.deepEqual(filterTextToSave('a.com##.x', 'a.com##.x\nc.com##.z', 'a.com##.x'), {
+    text: 'a.com##.x\nc.com##.z',
+    merged: false,
+  });
+  const m = filterTextToSave('a.com##.x', 'a.com##.x\nc.com##.z', 'a.com##.x\nb.com##.y');
+  assert.equal(m.merged, true);
+  assert.match(m.text, /b\.com##\.y/);
 });
