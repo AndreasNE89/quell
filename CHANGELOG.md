@@ -2,6 +2,21 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
+## 2.7.0
+
+New languages and a way to try dark mode. Blocking, permissions and filter lists are unchanged
+from 2.6.3.
+
+- **Six more languages.** StampStack's popup, Settings and store name now come in German,
+  Spanish, French, Japanese, Brazilian Portuguese and Russian, alongside English and Chinese.
+  The new translations were machine-written; corrections are welcome.
+- **Try dark mode for ten minutes.** Without the purchase, the popup can turn dark mode on for
+  the site you're on for ten minutes, once a day. It switches itself off when the time is up.
+  StampStack keeps one local note of when the preview runs, so it can end it and wait a day
+  before offering it again. Nothing is sent.
+- **More from the maker.** Settings names StampStack's sister extensions in one line at the
+  foot of the page. Plain links, nothing more.
+
 ## 2.6.3
 
 A fix release. Permissions are unchanged from 2.6.2, and the filter lists are the same apart
