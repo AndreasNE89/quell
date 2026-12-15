@@ -79,7 +79,7 @@
       "suggested_key": {
         "default": "Alt+Shift+X"
       },
-      "description": "Hide an element on this page"
+      "description": "__MSG_cmd_pick_element__"
     }
   }
 }
