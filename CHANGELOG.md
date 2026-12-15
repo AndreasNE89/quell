@@ -2,6 +2,17 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
+## Unreleased
+
+- **"Sign in with…" windows open.** The pop-up blocker no longer stops a sign-in window
+  (Google, Apple, Microsoft, Facebook, GitHub and other OAuth sign-ins) that a site opens when
+  you click its button. Other pop-ups from page-wide click handlers stay blocked.
+- **My filters are safe when Settings loads slowly.** Saving before your filters had loaded
+  used to replace them with the box's contents; it now keeps every rule already stored.
+- **SponsorBlock categories apply at once** to YouTube videos already open.
+- **The element-picker shortcut** is named in your browser's language on Chrome's shortcuts page.
+- **Google's ad script** is replaced by the harmless stand-in at its current address too.
+
 ## 2.6.2
 
 A small dark-mode release. Blocking, permissions and filter lists are unchanged from 2.6.1.
