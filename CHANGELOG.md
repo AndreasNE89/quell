@@ -2,7 +2,10 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
-## Unreleased
+## 2.6.3
+
+A fix release. Permissions are unchanged from 2.6.2, and the filter lists are the same apart
+from one line in StampStack's own list.
 
 - **"Sign in with…" windows open.** The pop-up blocker no longer stops a sign-in window
   (Google, Apple, Microsoft, Facebook, GitHub and other OAuth sign-ins) that a site opens when
@@ -12,6 +15,12 @@ Written for users, not for the commit log. Internal refactors and test-only work
 - **SponsorBlock categories apply at once** to YouTube videos already open.
 - **The element-picker shortcut** is named in your browser's language on Chrome's shortcuts page.
 - **Google's ad script** is replaced by the harmless stand-in at its current address too.
+- **The "Enjoying StampStack?" card steps aside for every warning** in the popup, not only some
+  of them, and answering it keeps keyboard focus in the popup.
+- **The rating card no longer waits for a wrong date.** If your computer's clock ran ahead when
+  StampStack was installed or when you pressed "Not now", the card stayed away until that
+  future date. It now treats such a date as already passed.
+- **New contact address** for breakage reports and in the privacy policy.
 
 ## 2.6.2
 
