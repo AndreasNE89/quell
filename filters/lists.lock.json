@@ -1,6 +1,6 @@
 {
   "comment": "Integrity record for the lists compiled into a release. Written by `npm run update-lists`; verify with `npm run check-lists`. The .txt files themselves are the source of truth.",
-  "updated": "2026-12-15T13:28:23.684Z",
+  "updated": "2026-12-16T01:57:46.509Z",
   "lists": {
     "quell-seed": {
       "file": "quell-seed.txt",
@@ -9,53 +9,53 @@
     },
     "easylist": {
       "file": "easylist.txt",
-      "bytes": 2203057,
-      "sha256": "9ad31f81614cdcd5ab70d8bb92e49bda264cdecd44185176a115cf43d75d93f0"
+      "bytes": 2146359,
+      "sha256": "d8654f1008873b7340faa3f6306658a511c7184878046430071355448fef5607"
     },
     "easyprivacy": {
       "file": "easyprivacy.txt",
-      "bytes": 1505879,
-      "sha256": "dc77c273e1873059acccc580d1b75442563dbd6949786d0cc89fd8f3aa45beae"
+      "bytes": 1529926,
+      "sha256": "ece625d72b1c7130aef9eea9e867b46b5b72d98eb9bd801b94674d1343eb5053"
     },
     "ubo-filters": {
       "file": "ubo-filters.txt",
-      "bytes": 1901811,
-      "sha256": "308bde7e98fe1c6b319083edcaa4219954a3899fc25026bcb820e38d93febe8f"
+      "bytes": 1940715,
+      "sha256": "313a18ba7f1e6f0f922800fa7cab3eb8ea29a2615ab331b5ec8fef6b1a13183e"
     },
     "ubo-badware": {
       "file": "ubo-badware.txt",
-      "bytes": 150002,
-      "sha256": "5fcfb65507aed403e98be7fcb948427e67a586aa120abdf6ce4e2efe255b741b"
+      "bytes": 160398,
+      "sha256": "a4fd9dacfb55182cd076661a94dfa3e784c9b096ce11ccb779224341e6510c46"
     },
     "urlhaus-filter": {
       "file": "urlhaus-filter.txt",
-      "bytes": 848374,
-      "sha256": "3babfa0d7ec22e05264141a7ecabc7975a9ffb6839a51a6e9eecf8ec0826f358"
+      "bytes": 23519419,
+      "sha256": "3e7b5da07cdf2e8e02e793af0e19befdb981b5740428769f367b0483b97e62d1"
     },
     "phishing-filter": {
       "file": "phishing-filter.txt",
-      "bytes": 3114769,
-      "sha256": "78648b90ce81e287be20910dc6ee8a03aa374b30dec0714360ea6c5f1d2e7483"
+      "bytes": 1936373,
+      "sha256": "2ef6f4501745528ced4252a43867d05ea5ed404ff3fa172261f68d601afde399"
     },
     "ubo-unbreak": {
       "file": "ubo-unbreak.txt",
-      "bytes": 177536,
-      "sha256": "1edefb77acaac506b9d698f411b7fa37c0d1c605fcb3fd85518f35bcd5834ea2"
+      "bytes": 179062,
+      "sha256": "5e8e91b32953cf50a9e1874449fac02ffed80c0892967827f05a4d6e64d17ef9"
     },
     "easylist-cookie": {
       "file": "easylist-cookie.txt",
-      "bytes": 898021,
-      "sha256": "3c15529a499984558f085ea2443e18803f6cda021845382e1c1ccf9584143736"
+      "bytes": 908659,
+      "sha256": "9af2722f221be097d02b8c4f6924d9ef53358b17809a4be17739023ba15d214e"
     },
     "easylist-china": {
       "file": "easylist-china.txt",
-      "bytes": 547328,
-      "sha256": "c4d646b74338dfd0febe314a9734d1ea93caa21df9096250f99da485ca3d15dc"
+      "bytes": 499166,
+      "sha256": "9ca5e8d73ed93567da927d384da53e75ff90b1d9ce9b34c47eceb04a0f163904"
     },
     "cjx-annoyance": {
       "file": "cjx-annoyance.txt",
-      "bytes": 57196,
-      "sha256": "e07fa5f05a8078dec3491c94a4a78156e3cbb9de10c27c7f112efbfa1c984efc"
+      "bytes": 56286,
+      "sha256": "cc94724ce1c53172e1e492ddd032ea13541354746184ac6189986f08f3782bfc"
     }
   }
 }
