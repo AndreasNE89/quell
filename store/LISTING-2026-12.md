@@ -86,7 +86,7 @@ StampStack is a free ad blocker. It blocks ads, pop-ups, pop-unders and trackers
 It starts working as soon as you install it. No account, no telemetry, nothing to set up.
 If a site breaks, fix it in steps without turning ad blocking off. Point at anything else that annoys you and hide it with a click.
 Click the toolbar icon on any page to see which known trackers that page contacted, and which of them StampStack has rules for.
-Ad blocking is free and stays free. The only paid part is an optional dark mode (US$2, one-time).
+Ad blocking and dark mode are both free and stay free — no subscription or paywall.
 
 Ads, trackers and malware
 • About 130,000 rules are on from the start. They come from EasyList, EasyPrivacy, uBlock Origin's ads and badware filter lists and the Malicious URL Blocklist, and uBlock Origin's Unbreak list keeps them from breaking sites. Optional lists for cookie banners, phishing sites and Chinese-language sites bring the total to about 213,000
@@ -125,8 +125,8 @@ Hide anything with a click
 • StampStack avoids the auto-generated names many sites change with every update, so the rule is more likely to keep working after the site changes
 • You can also write your own rules in Settings, under My filters
 
-Optional dark mode (US$2, one-time)
-• A dark theme for ordinary web pages, with per-site overrides
+Optional dark mode (free, with daily schedule)
+• A dark theme for ordinary web pages, with per-site overrides and a custom daily schedule
 • Pages that are already dark are left alone instead of being flipped to light
 • It is separate from ad blocking, which is free and stays free
 
@@ -140,15 +140,15 @@ Privacy
 • Your settings and site choices stay in your browser
 • Filter lists are built into the extension, so no lists are downloaded while you browse
 • Sponsor-segment lookups identify the video only by the first 4 characters of a hash of its ID. They never send the video ID or the page address, and carry no cookies. You can narrow them or switch them off in Settings
-• The optional dark-mode purchase goes through ExtensionPay / Stripe. They may ask for your email, for the receipt and to restore the purchase later. No browsing data is shared with them
-• Starting a purchase or a restore stores an ExtensionPay license key (and, once you have paid or signed in, your purchase email) in Chrome's synced storage, which Chrome copies to your other browsers signed in with sync on
+• Dark mode is free and requires no payment or account
+• ExtensionPay's library is bundled for earlier supporters: it stores the install date (and, if a legacy dark-mode purchase is restored, an ExtensionPay license key and purchase email) in Chrome's synced storage, which Chrome copies to your other browsers signed in with sync on. No browsing data is shared with ExtensionPay / Stripe
 • Export your settings to a file and import them again at any time
 
 Tips
 • After you install it, just browse. Blocking starts right away
 • If a site looks wrong, open the popup and use "Site broken?" before turning anything off
 • Alt+Shift+X starts the element picker without opening the popup
-• Reinstalling? Restore a dark-mode purchase with the email from your receipt
+• Earlier supporter? Restore a legacy dark-mode receipt in Settings if needed
 ```
 
 ### Category
@@ -229,7 +229,7 @@ StampStack is a free ad blocker. It blocks ads, pop-ups, pop-unders and trackers
 It starts working as soon as you install it. No account, no telemetry, nothing to set up.
 If a site breaks, fix it in steps without turning ad blocking off. Point at anything else that annoys you and hide it with a click.
 Click the toolbar icon on any page to see which known trackers that page contacted, and which of them StampStack has rules for.
-Ad blocking is free and stays free. The only paid part is an optional dark mode (US$2, one-time).
+Ad blocking and dark mode are both free and stay free — no subscription or paywall.
 
 Ads, trackers and malware
 • About 130,000 rules are on from the start. They come from EasyList, EasyPrivacy, uBlock Origin's ads and badware filter lists and the Malicious URL Blocklist, and uBlock Origin's Unbreak list keeps them from breaking sites. Optional lists for cookie banners, phishing sites and Chinese-language sites bring the total to about 213,000
@@ -268,8 +268,8 @@ Hide anything with a click
 • StampStack avoids the auto-generated names many sites change with every update, so the rule is more likely to keep working after the site changes
 • You can also write your own rules in Settings, under My filters
 
-Optional dark mode (US$2, one-time)
-• A dark theme for ordinary web pages, with per-site overrides
+Optional dark mode (free, with daily schedule)
+• A dark theme for ordinary web pages, with per-site overrides and a custom daily schedule
 • Pages that are already dark are left alone instead of being flipped to light
 • It is separate from ad blocking, which is free and stays free
 
@@ -283,15 +283,15 @@ Privacy
 • Your settings and site choices stay in your browser
 • Filter lists are built into the extension, so no lists are downloaded while you browse
 • Sponsor-segment lookups identify the video only by the first 4 characters of a hash of its ID. They never send the video ID or the page address, and carry no cookies. You can narrow them or switch them off in Settings
-• The optional dark-mode purchase goes through ExtensionPay / Stripe. They may ask for your email, for the receipt and to restore the purchase later. No browsing data is shared with them
-• Starting a purchase or a restore stores an ExtensionPay license key (and, once you have paid or signed in, your purchase email) in the browser's synced storage, which your browser copies to your other browsers signed in with sync on
+• Dark mode is free and requires no payment or account
+• ExtensionPay's library is bundled for earlier supporters: it stores the install date (and, if a legacy dark-mode purchase is restored, an ExtensionPay license key and purchase email) in the browser's synced storage, which your browser copies to your other browsers signed in with sync on. No browsing data is shared with ExtensionPay / Stripe
 • Export your settings to a file and import them again at any time
 
 Tips
 • After you install it, just browse. Blocking starts right away
 • If a site looks wrong, open the popup and use "Site broken?" before turning anything off
 • Alt+Shift+X starts the element picker without opening the popup
-• Reinstalling? Restore a dark-mode purchase with the email from your receipt
+• Earlier supporter? Restore a legacy dark-mode receipt in Settings if needed
 ```
 
 ### Category: Partner Center, Properties, Category
@@ -322,8 +322,7 @@ malware blocker
   synced storage". Before you submit, add a line to `docs/privacy-policy.md` and `.html` saying
   this applies to Edge in the same way. Until that line exists, the Edge text goes one word
   beyond the published policy.
-- **Test the US$2 dark-mode checkout and restore in Edge** before you list it (market report, item
-  2). The description promises restoring with the receipt email.
+- Note: dark mode is now unlocked for all users in `funnel` mode (check Settings in Edge before listing).
 - **Reviewer notes.** Reuse the "Review notes" block from `docs/CHROME_WEB_STORE.md`. Its single
   purpose and permission text apply to Edge unchanged.
 - **Market report correction.** The report puts uBlock Origin Lite at "200k+" Edge users. Edge's
@@ -375,7 +374,7 @@ StampStack 是一款免费的广告拦截器。它拦截广告、弹窗广告、
 安装后立即生效。无需账号，没有遥测，什么都不用设置。浏览器语言是中文时，还会自动启用专门针对中文网站的 EasyList China。
 在任意页面点一下工具栏图标，就能看到这个页面连接了哪些已知跟踪器，以及其中哪些 StampStack 有对应规则。
 网站出问题时，不必关闭拦截也能分步修复。其他碍眼的东西，指一下就能隐藏。
-广告拦截免费，而且一直免费。唯一付费的是可选的深色模式（一次性 US$2）。
+广告拦截和深色模式都免费，而且一直免费。
 
 拦截什么
 • 广告和跟踪器：一安装就启用约 13 万条规则，来自 EasyList、EasyPrivacy、uBlock Origin 的广告和恶意软件过滤列表以及 Malicious URL Blocklist（恶意网址列表），另有 uBlock Origin 的 Unbreak 列表防止它们弄坏网站。加上 Cookie 横幅、钓鱼网站和中文网站的可选列表，总数约 21.3 万条
@@ -415,8 +414,8 @@ YouTube
 • 跳过了想看的内容？提示条上可以撤销
 • YouTube 经常改版。这些功能能减少广告，但无法保证完全没有广告
 
-可选深色模式（一次性 US$2）
-• 为普通网页提供深色主题，支持按网站单独设置
+可选深色模式（免费，支持定时计划）
+• 为普通网页提供深色主题，支持按网站单独设置和定时开关
 • 本来就是深色的页面会保持原样，不会被反转成亮色
 • 与广告拦截完全独立，广告拦截一直免费
 
@@ -430,15 +429,15 @@ YouTube
 • 设置和你对各网站的选择都保存在浏览器里
 • 过滤列表随扩展一起打包，浏览时不会下载任何列表
 • 赞助片段查询只用视频 ID 哈希值的前 4 个字符来标识视频，从不发送视频 ID 或页面网址，也不带 Cookie。可在设置中缩小范围或完全关闭
-• 可选的深色模式购买由 ExtensionPay / Stripe 处理。他们可能会要你的邮箱，用于收据和日后恢复购买。不会与他们共享任何浏览数据
-• 开始购买或恢复购买后，ExtensionPay 的程序库会把授权密钥（付款或登录后还包括购买邮箱）保存在 Chrome 的同步存储中，Chrome 会将其同步到你已登录并开启同步的其他浏览器
+• 深色模式免费提供，无需付费或注册账号
+• 扩展内保留的 ExtensionPay 组件仅用于在 Chrome 的同步存储中记录安装日期（或老用户恢复购买时记录授权密钥与购买邮箱），不会与 ExtensionPay / Stripe 共享任何浏览数据
 • 随时可以把设置导出为文件，再重新导入
 
 小提示
 • 安装后直接浏览即可，拦截会立刻开始
 • 页面显示异常时，先用弹窗里的修复功能，不要急着整个关掉
 • 按 Alt+Shift+X 可以不打开弹窗，直接开始隐藏元素
-• 重新安装了？用收据邮箱恢复深色模式购买
+• 之前购买过深色模式的老用户仍可在设置中用邮箱恢复购买
 ```
 
 **Edge description**: Partner Center, Details for Chinese (Simplified). Needs native review. 2,631 characters.
@@ -448,7 +447,7 @@ StampStack 是一款免费的广告拦截器。它拦截广告、弹窗广告、
 安装后立即生效。无需账号，没有遥测，什么都不用设置。浏览器语言是中文时，还会自动启用专门针对中文网站的 EasyList China。
 在任意页面点一下工具栏图标，就能看到这个页面连接了哪些已知跟踪器，以及其中哪些 StampStack 有对应规则。
 网站出问题时，不必关闭拦截也能分步修复。其他碍眼的东西，指一下就能隐藏。
-广告拦截免费，而且一直免费。唯一付费的是可选的深色模式（一次性 US$2）。
+广告拦截和深色模式都免费，而且一直免费。
 
 拦截什么
 • 广告和跟踪器：一安装就启用约 13 万条规则，来自 EasyList、EasyPrivacy、uBlock Origin 的广告和恶意软件过滤列表以及 Malicious URL Blocklist（恶意网址列表），另有 uBlock Origin 的 Unbreak 列表防止它们弄坏网站。加上 Cookie 横幅、钓鱼网站和中文网站的可选列表，总数约 21.3 万条
@@ -488,8 +487,8 @@ YouTube
 • 跳过了想看的内容？提示条上可以撤销
 • YouTube 经常改版。这些功能能减少广告，但无法保证完全没有广告
 
-可选深色模式（一次性 US$2）
-• 为普通网页提供深色主题，支持按网站单独设置
+可选深色模式（免费，支持定时计划）
+• 为普通网页提供深色主题，支持按网站单独设置和定时开关
 • 本来就是深色的页面会保持原样，不会被反转成亮色
 • 与广告拦截完全独立，广告拦截一直免费
 
@@ -503,15 +502,15 @@ YouTube
 • 设置和你对各网站的选择都保存在浏览器里
 • 过滤列表随扩展一起打包，浏览时不会下载任何列表
 • 赞助片段查询只用视频 ID 哈希值的前 4 个字符来标识视频，从不发送视频 ID 或页面网址，也不带 Cookie。可在设置中缩小范围或完全关闭
-• 可选的深色模式购买由 ExtensionPay / Stripe 处理。他们可能会要你的邮箱，用于收据和日后恢复购买。不会与他们共享任何浏览数据
-• 开始购买或恢复购买后，ExtensionPay 的程序库会把授权密钥（付款或登录后还包括购买邮箱）保存在浏览器的同步存储中，浏览器会将其同步到你已登录并开启同步的其他浏览器
+• 深色模式免费提供，无需付费或注册账号
+• 扩展内保留的 ExtensionPay 组件仅用于在浏览器的同步存储中记录安装日期（或老用户恢复购买时记录授权密钥与购买邮箱），不会与 ExtensionPay / Stripe 共享任何浏览数据
 • 随时可以把设置导出为文件，再重新导入
 
 小提示
 • 安装后直接浏览即可，拦截会立刻开始
 • 页面显示异常时，先用弹窗里的修复功能，不要急着整个关掉
 • 按 Alt+Shift+X 可以不打开弹窗，直接开始隐藏元素
-• 重新安装了？用收据邮箱恢复深色模式购买
+• 之前购买过深色模式的老用户仍可在设置中用邮箱恢复购买
 ```
 
 **Edge search terms (zh_CN).** Needs native review.
@@ -547,7 +546,7 @@ StampStack 是免費的廣告攔截器。它會攔截廣告、彈出廣告、背
 安裝後立即生效。不需帳號，沒有遙測，什麼都不用設定。瀏覽器語言為中文時，還會自動啟用專為中文網站設計的 EasyList China。
 在任何網頁點一下工具列圖示，就能看到這個網頁連線到哪些已知追蹤器，以及其中哪些 StampStack 有對應規則。
 網站出問題時，不必關閉攔截也能分步修復。其他礙眼的東西，指一下就能隱藏。
-廣告攔截免費，而且一直免費。唯一需要付費的是選購的深色模式（一次性 US$2）。
+廣告攔截與深色模式都免費，而且一直免費。
 
 攔截什麼
 • 廣告與追蹤器：一安裝就啟用約 13 萬條規則，來自 EasyList、EasyPrivacy、uBlock Origin 的廣告與惡意軟體過濾清單，以及 Malicious URL Blocklist（惡意網址清單），另有 uBlock Origin 的 Unbreak 清單防止它們弄壞網站。加上 Cookie 橫幅、釣魚網站與中文網站的選用清單，總數約 21.3 萬條
@@ -587,8 +586,8 @@ YouTube
 • 略過了想看的內容？提示列上可以復原
 • YouTube 經常改版。這些功能可以減少廣告，但無法保證完全沒有廣告
 
-選購的深色模式（一次性 US$2）
-• 為一般網頁提供深色主題，支援依網站個別設定
+選購的深色模式（免費，支援排程）
+• 為一般網頁提供深色主題，支援依網站個別設定與每日排程
 • 原本就是深色的網頁會保持原樣，不會被反轉成亮色
 • 與廣告攔截完全獨立，廣告攔截一直免費
 
@@ -602,15 +601,15 @@ YouTube
 • 設定和你對各網站的選擇都儲存在瀏覽器中
 • 過濾清單隨擴充功能一起封裝，瀏覽時不會下載任何清單
 • 贊助片段查詢只用影片 ID 雜湊值的前 4 個字元來識別影片，從不傳送影片 ID 或網頁網址，也不附帶 Cookie。可在設定中縮小範圍或完全關閉
-• 選購的深色模式由 ExtensionPay / Stripe 處理。他們可能會請你提供電子郵件，用於收據和日後還原購買。不會與他們共用任何瀏覽資料
-• 開始購買或還原購買後，ExtensionPay 的程式庫會把授權金鑰（付款或登入後還包括購買電子郵件）儲存在 Chrome 的同步儲存空間中，Chrome 會將其同步到你已登入並開啟同步的其他瀏覽器
+• 深色模式免費提供，無需付費或註冊帳號
+• 擴充功能內保留的 ExtensionPay 元件僅用於在 Chrome 的同步儲存空間中記錄安裝日期（或老用戶還原購買時記錄授權金鑰與購買電子郵件），不會與 ExtensionPay / Stripe 共用任何瀏覽資料
 • 隨時可以把設定匯出為檔案，再重新匯入
 
 小提示
 • 安裝後直接瀏覽即可，攔截會立刻開始
 • 網頁顯示異常時，先用彈出視窗中的修復功能，不要急著整個關掉
 • 按 Alt+Shift+X 可以不開啟彈出視窗，直接開始隱藏元素
-• 重新安裝了？用收據上的電子郵件還原深色模式購買
+• 之前購買過深色模式的老用戶仍可在設定中用電子郵件還原購買
 ```
 
 **Edge description**: Partner Center, Details for Chinese (Traditional). Needs native review. 2,667 characters.
@@ -620,7 +619,7 @@ StampStack 是免費的廣告攔截器。它會攔截廣告、彈出廣告、背
 安裝後立即生效。不需帳號，沒有遙測，什麼都不用設定。瀏覽器語言為中文時，還會自動啟用專為中文網站設計的 EasyList China。
 在任何網頁點一下工具列圖示，就能看到這個網頁連線到哪些已知追蹤器，以及其中哪些 StampStack 有對應規則。
 網站出問題時，不必關閉攔截也能分步修復。其他礙眼的東西，指一下就能隱藏。
-廣告攔截免費，而且一直免費。唯一需要付費的是選購的深色模式（一次性 US$2）。
+廣告攔截與深色模式都免費，而且一直免費。
 
 攔截什麼
 • 廣告與追蹤器：一安裝就啟用約 13 萬條規則，來自 EasyList、EasyPrivacy、uBlock Origin 的廣告與惡意軟體過濾清單，以及 Malicious URL Blocklist（惡意網址清單），另有 uBlock Origin 的 Unbreak 清單防止它們弄壞網站。加上 Cookie 橫幅、釣魚網站與中文網站的選用清單，總數約 21.3 萬條
@@ -660,8 +659,8 @@ YouTube
 • 略過了想看的內容？提示列上可以復原
 • YouTube 經常改版。這些功能可以減少廣告，但無法保證完全沒有廣告
 
-選購的深色模式（一次性 US$2）
-• 為一般網頁提供深色主題，支援依網站個別設定
+選購的深色模式（免費，支援排程）
+• 為一般網頁提供深色主題，支援依網站個別設定與每日排程
 • 原本就是深色的網頁會保持原樣，不會被反轉成亮色
 • 與廣告攔截完全獨立，廣告攔截一直免費
 
@@ -675,15 +674,15 @@ YouTube
 • 設定和你對各網站的選擇都儲存在瀏覽器中
 • 過濾清單隨擴充功能一起封裝，瀏覽時不會下載任何清單
 • 贊助片段查詢只用影片 ID 雜湊值的前 4 個字元來識別影片，從不傳送影片 ID 或網頁網址，也不附帶 Cookie。可在設定中縮小範圍或完全關閉
-• 選購的深色模式由 ExtensionPay / Stripe 處理。他們可能會請你提供電子郵件，用於收據和日後還原購買。不會與他們共用任何瀏覽資料
-• 開始購買或還原購買後，ExtensionPay 的程式庫會把授權金鑰（付款或登入後還包括購買電子郵件）儲存在瀏覽器的同步儲存空間中，瀏覽器會將其同步到你已登入並開啟同步的其他瀏覽器
+• 深色模式免費提供，無需付費或註冊帳號
+• 擴充功能內保留的 ExtensionPay 元件僅用於在瀏覽器的同步儲存空間中記錄安裝日期（或老用戶還原購買時記錄授權金鑰與購買電子郵件），不會與 ExtensionPay / Stripe 共用任何瀏覽資料
 • 隨時可以把設定匯出為檔案，再重新匯入
 
 小提示
 • 安裝後直接瀏覽即可，攔截會立刻開始
 • 網頁顯示異常時，先用彈出視窗中的修復功能，不要急著整個關掉
 • 按 Alt+Shift+X 可以不開啟彈出視窗，直接開始隱藏元素
-• 重新安裝了？用收據上的電子郵件還原深色模式購買
+• 之前購買過深色模式的老用戶仍可在設定中用電子郵件還原購買
 ```
 
 **Edge search terms (zh_TW).** Needs native review.

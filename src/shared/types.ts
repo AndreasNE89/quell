@@ -666,6 +666,8 @@ export interface DarkModePageData {
   apply: boolean;
   /** Set during an unpaid preview: when to look again, so the page turns back on time. */
   previewUntil?: number;
+  /** Set when custom dark-mode schedule is enabled: next start/end boundary (ms). */
+  nextBoundaryAt?: number;
 }
 
 /** Answer to settings:import. `ignored` names the fields left as they were (wrong type). */

@@ -77,8 +77,8 @@ YouTube
 • 跳过了想看的内容？提示条上可以撤销
 • YouTube 经常改版。这些功能能减少广告，但无法保证完全没有广告
 
-可选深色模式（一次性 US$2）
-• 为普通网页提供深色主题，支持按网站单独设置
+可选深色模式（免费，支持定时计划）
+• 为普通网页提供深色主题，支持按网站单独设置和定时开关
 • 本来就是深色的页面会保持原样，不会被反转成亮色
 • 与广告拦截完全独立，广告拦截一直免费
 
@@ -92,15 +92,15 @@ YouTube
 • 设置和你对各网站的选择都保存在浏览器里
 • 过滤列表随扩展一起打包，浏览时不会下载任何列表
 • 赞助片段查询只用视频 ID 哈希值的前 4 个字符来标识视频，从不发送视频 ID 或页面网址，也不带 Cookie。可在设置中缩小范围或完全关闭
-• 可选的深色模式购买由 ExtensionPay / Stripe 处理。他们可能会要你的邮箱，用于收据和日后恢复购买。不会与他们共享任何浏览数据
-• 开始购买或恢复购买后，ExtensionPay 的程序库会把授权密钥（付款或登录后还包括购买邮箱）保存在 Chrome 的同步存储中，Chrome 会将其同步到你已登录并开启同步的其他浏览器
+• 深色模式免费提供，无需付费或注册账号
+• 扩展内保留的 ExtensionPay 组件仅用于在 Chrome 的同步存储中记录安装日期（或老用户恢复购买时记录授权密钥与购买邮箱），不会与 ExtensionPay / Stripe 共享任何浏览数据
 • 随时可以把设置导出为文件，再重新导入
 
 小提示
 • 安装后直接浏览即可，拦截会立刻开始
 • 页面显示异常时，先用弹窗里的修复功能，不要急着整个关掉
 • 按 Alt+Shift+X 可以不打开弹窗，直接开始隐藏元素
-• 重新安装了？用收据邮箱恢复深色模式购买
+• 之前购买过深色模式的老用户仍可在设置中用邮箱恢复购买
 ```
 
 ## 类别 (Category)
@@ -121,5 +121,4 @@ YouTube
   and Options with a Chinese-locale profile so the listing images match the listing language:
   `chrome://settings/languages`, move 中文 to the top, restart Chrome, then
   `npm run store-screenshots`.
-- The `US$2` price is written literally in listing copy. That is dashboard text, not a
-  `chrome.i18n` message, so the `$$` escaping rule does not apply here.
+- Dark mode is now unlocked for free in `funnel` mode. (The `$$` escaping rule no longer applies here.)

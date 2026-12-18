@@ -53,6 +53,17 @@ export function startDarkModeSmart(): void {
     if (e.persisted) void run();
   };
   window.addEventListener('pageshow', onPageShow);
+  // If Chrome suspended or slept across a scheduled dark-mode boundary, re-evaluate when shown.
+  const onVisibilityChange = (): void => {
+    if (
+      document.visibilityState === 'visible' &&
+      currentBoundaryAt !== null &&
+      Date.now() >= currentBoundaryAt
+    ) {
+      void run();
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibilityChange);
   // A prerendered page decided against the host it reported (B27) and missed every refresh
   // sent while it waited, since the worker only reaches tabs that are shown.
   const onActivated = (): void => void run();
@@ -64,6 +75,7 @@ export function startDarkModeSmart(): void {
       /* the extension context is gone */
     }
     window.removeEventListener('pageshow', onPageShow);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
     document.removeEventListener('prerenderingchange', onActivated);
   };
   void run();
@@ -73,12 +85,16 @@ export function startDarkModeSmart(): void {
 export function stopDarkModeSmart(): void {
   runGeneration++;
   clearTimeout(previewTimer);
+  clearTimeout(scheduleTimer);
+  currentBoundaryAt = null;
   unlisten?.();
   unlisten = null;
   stopDynamicDark();
 }
 
 let previewTimer: ReturnType<typeof setTimeout> | undefined;
+let scheduleTimer: ReturnType<typeof setTimeout> | undefined;
+let currentBoundaryAt: number | null = null;
 
 async function run(): Promise<void> {
   // Each run supersedes older ones so a slow initial run can't apply after a newer toggle.
@@ -102,6 +118,17 @@ async function run(): Promise<void> {
   if (data?.previewUntil) {
     const wait = Math.max(0, data.previewUntil - Date.now()) + 1000;
     previewTimer = setTimeout(() => void run(), Math.min(wait, 11 * 60_000));
+  }
+
+  // Re-evaluate open tabs cleanly across scheduled dark-mode boundaries without alarms permission.
+  clearTimeout(scheduleTimer);
+  currentBoundaryAt =
+    typeof data?.nextBoundaryAt === 'number' && Number.isFinite(data.nextBoundaryAt)
+      ? data.nextBoundaryAt
+      : null;
+  if (currentBoundaryAt !== null) {
+    const wait = Math.max(0, currentBoundaryAt - Date.now()) + 1000;
+    scheduleTimer = setTimeout(() => void run(), Math.min(wait, 15 * 60_000));
   }
 
   if (!data?.paid || !data.apply) {

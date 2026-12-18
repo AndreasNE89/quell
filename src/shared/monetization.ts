@@ -38,10 +38,11 @@ export function isDarkModeUnlocked(
 }
 
 export function isBackupExportLocked(
-  licensePaid: boolean,
-  mode: StampStackMonetizationMode = STAMPSTACK_MONETIZATION_MODE,
+  _licensePaid: boolean,
+  _mode: StampStackMonetizationMode = STAMPSTACK_MONETIZATION_MODE,
 ): boolean {
-  return mode === 'bundle' && !licensePaid;
+  // Never regress free settings export in any mode.
+  return false;
 }
 
 export function isCustomScheduleLocked(

@@ -78,8 +78,8 @@ YouTube
 • Skipped something you wanted to see? The notice has an Undo
 • YouTube changes often. This cuts ads down; it can't promise a YouTube with no ads
 
-Optional dark mode (US$2, one-time)
-• A dark theme for ordinary web pages, with per-site overrides
+Optional dark mode (free, with daily schedule)
+• A dark theme for ordinary web pages, with per-site overrides and a custom daily schedule
 • Pages that are already dark are left alone instead of being flipped to light
 • It is separate from ad blocking, which is free and stays free
 
@@ -93,15 +93,15 @@ Privacy
 • Your settings and site choices stay in your browser
 • Filter lists are built into the extension, so no lists are downloaded while you browse
 • Sponsor-segment lookups identify the video only by the first 4 characters of a hash of its ID. They never send the video ID or the page address, and carry no cookies. You can narrow them or switch them off in Settings
-• The optional dark-mode purchase goes through ExtensionPay / Stripe. They may ask for your email, for the receipt and to restore the purchase later. No browsing data is shared with them
-• Starting a purchase or a restore stores an ExtensionPay license key (and, once you have paid or signed in, your purchase email) in Chrome's synced storage, which Chrome copies to your other browsers signed in with sync on
+• Dark mode is free and requires no payment or account
+• ExtensionPay's library is bundled for earlier supporters: it stores an install date (and, if a legacy dark-mode purchase is restored, a license key and purchase email) in Chrome's synced storage, which Chrome copies to your other browsers signed in with sync on. No browsing data is shared with ExtensionPay / Stripe
 • Export your settings to a file and import them again at any time
 
 Tips
 • After you install it, just browse. Blocking starts right away
 • If a site looks wrong, open the popup and use "Site broken?" before turning anything off
 • Alt+Shift+X starts the element picker without opening the popup
-• Reinstalling? Restore a dark-mode purchase with the email from your receipt
+• Earlier supporter? Restore a legacy dark-mode receipt in Settings if needed
 ```
 
 ### Where the claims come from
@@ -192,7 +192,7 @@ Save captures under `store/screenshots/`.
 This one is for reviewers, so it keeps the technical terms.
 
 ```
-Block ads and trackers using Declarative Net Request, cosmetic filters, and scriptlets. Optional related browsing aids: YouTube cleanup toggles and a paid dark-mode theme.
+Block ads and trackers using Declarative Net Request, cosmetic filters, and scriptlets. Optional related browsing aids: YouTube cleanup toggles and a dark-mode theme.
 ```
 
 ## Privacy / payments disclosure (CWS form)

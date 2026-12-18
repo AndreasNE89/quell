@@ -2,6 +2,15 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
+## 2.7.2
+
+Fixes for the dark-mode schedule and free settings export.
+
+- **Scheduled dark mode switches open tabs reliably.** Open pages now track the next scheduled
+  start/end boundary directly (and on tab focus), so they update on time even if Chrome slept the
+  background service worker in between.
+- **Settings export stays free in every mode.** Backup/export is always available without gating.
+
 ## 2.7.1
 
 Smart Dark Mode unlocked for all users, plus schedule support and hardening fixes.

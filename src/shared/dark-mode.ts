@@ -83,6 +83,31 @@ export function isWithinDarkSchedule(schedule: DarkModeSchedule | undefined, now
   return start < end ? cur >= start && cur < end : cur >= start || cur < end;
 }
 
+/**
+ * Timestamp (ms) of the next local start/end boundary strictly after `now`, or `null` when
+ * custom scheduling is disabled or spans all 24 hours.
+ */
+export function nextDarkScheduleBoundaryMs(
+  schedule: DarkModeSchedule | undefined,
+  now: Date = new Date(),
+): number | null {
+  if (!schedule?.enabled) return null;
+  const startMin = minutesOfDay(isValidScheduleTime(schedule.start) ? schedule.start : DEFAULT_DARK_MODE_SCHEDULE.start);
+  const endMin = minutesOfDay(isValidScheduleTime(schedule.end) ? schedule.end : DEFAULT_DARK_MODE_SCHEDULE.end);
+  if (startMin === endMin) return null;
+
+  const nowMs = now.getTime();
+  const baseDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+  let best = Number.POSITIVE_INFINITY;
+  for (const dayOffset of [0, 1]) {
+    for (const mins of [startMin, endMin]) {
+      const candidate = new Date(baseDay.getFullYear(), baseDay.getMonth(), baseDay.getDate() + dayOffset, Math.floor(mins / 60), mins % 60, 0, 0).getTime();
+      if (candidate > nowMs && candidate < best) best = candidate;
+    }
+  }
+  return Number.isFinite(best) ? best : null;
+}
+
 export interface DarkModeResolveInput {
   paid: boolean;
   enabled: boolean;

@@ -179,6 +179,7 @@ import {
   isExtensionRestrictedHostname,
   isHttpOrHttpsUrl,
   isWithinDarkSchedule,
+  nextDarkScheduleBoundaryMs,
   normalizeDarkModeSchedule,
 } from '../shared/dark-mode.js';
 import {
@@ -3470,6 +3471,17 @@ async function handleDarkModeGetForPage(
     const preview = await loadDarkPreview();
     if (darkPreviewCovers(preview, host, Date.now())) {
       return { paid: true, apply: true, previewUntil: preview!.until };
+    }
+  }
+  if (data.paid && settings.darkModeEnabled && !data.restricted) {
+    const schedule = normalizeDarkModeSchedule(settings.darkModeSchedule);
+    if (schedule.enabled) {
+      // Reconcile the document_start FOUC shell on SW wake after sleeping across a boundary.
+      void withSettings((s) => syncDarkModeScripts(s, license)).catch(() => {});
+      const nextBoundaryAt = nextDarkScheduleBoundaryMs(schedule, new Date());
+      if (nextBoundaryAt != null) {
+        return { paid: data.paid, apply: data.apply, nextBoundaryAt };
+      }
     }
   }
   return { paid: data.paid, apply: data.apply };

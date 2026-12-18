@@ -34,12 +34,12 @@ test('monetization feature flag cleanly switches Funnel vs Bundle rules without 
   assert.equal(m.isCustomScheduleLocked(false, 'funnel'), false);
   assert.equal(m.effectivePriceLabel('funnel'), '');
 
-  // Option B: Bundle mode gates dark mode, backup export, and custom schedule under one unlock,
-  // while keeping existing paid users unlocked.
+  // Option B: Bundle mode gates dark mode and custom schedule under one unlock,
+  // while keeping existing paid users unlocked and keeping settings export free.
   assert.equal(m.isBundleMode('bundle'), true);
   assert.equal(m.isDarkModeUnlocked(false, 'bundle'), false);
   assert.equal(m.isDarkModeUnlocked(true, 'bundle'), true);
-  assert.equal(m.isBackupExportLocked(false, 'bundle'), true);
+  assert.equal(m.isBackupExportLocked(false, 'bundle'), false);
   assert.equal(m.isBackupExportLocked(true, 'bundle'), false);
   assert.equal(m.isCustomScheduleLocked(false, 'bundle'), true);
   assert.equal(m.isCustomScheduleLocked(true, 'bundle'), false);
@@ -82,6 +82,13 @@ test('custom dark mode schedule handles overnight, same-day, and site overrides 
     }).apply,
     true,
   );
+
+  // Schedule boundary calculation for open tabs across midnight & same-day windows.
+  const b1 = dm.nextDarkScheduleBoundaryMs(overnight, new Date(2026, 11, 18, 19, 30, 0));
+  assert.equal(b1, new Date(2026, 11, 18, 20, 0, 0).getTime());
+  const b2 = dm.nextDarkScheduleBoundaryMs(overnight, new Date(2026, 11, 18, 22, 0, 0));
+  assert.equal(b2, new Date(2026, 11, 19, 7, 0, 0).getTime());
+  assert.equal(dm.nextDarkScheduleBoundaryMs({ enabled: false, start: '20:00', end: '07:00' }), null);
 });
 
 test('SW persists darkmode:setSchedule and includes schedule & siblings metadata cleanly', async () => {
@@ -105,6 +112,13 @@ test('SW persists darkmode:setSchedule and includes schedule & siblings metadata
   const exported = await sw.send({ type: 'settings:export' });
   assert.equal(exported.ok, true);
   assert.ok(exported.json.includes('"darkModeSchedule"'));
+
+  const pageData = await sw.send(
+    { type: 'darkmode:get', hostname: 'news.example', topHost: 'news.example' },
+    { tab: { id: 1, url: 'https://news.example/' }, url: 'https://news.example/' },
+  );
+  assert.equal(typeof pageData.nextBoundaryAt, 'number');
+  assert.ok(pageData.nextBoundaryAt > Date.now());
 
   const optionsHtml = readFileSync(join(process.cwd(), 'src/options/options.html'), 'utf8');
   const popupHtml = readFileSync(join(process.cwd(), 'src/popup/popup.html'), 'utf8');
