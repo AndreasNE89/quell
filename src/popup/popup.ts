@@ -14,6 +14,7 @@ import type { BreakageReport } from '../shared/breakage-report.js';
 import { LICENSE_STORAGE_KEY, SUPPORT_EMAIL } from '../shared/constants.js';
 import { licenseChangeIsVisible } from '../shared/dark-mode.js';
 import { applyI18n, msg, uiLanguage } from '../shared/i18n.js';
+import { PRYGLASS_APP_STORE_URL, STAMPSTACK_MONETIZATION_MODE } from '../shared/monetization.js';
 import {
   fixLanded,
   inheritedFixHost,
@@ -80,10 +81,13 @@ const el = {
   darkBuyBtn: $<HTMLButtonElement>('darkBuyBtn'),
   darkPreviewBtn: $<HTMLButtonElement>('darkPreviewBtn'),
   darkPreviewNote: $('darkPreviewNote'),
+  darkPreviewStopBtn: $<HTMLButtonElement>('darkPreviewStopBtn'),
   darkRestoreBtn: $<HTMLButtonElement>('darkRestoreBtn'),
   darkDevUnlockBtn: $<HTMLButtonElement>('darkDevUnlockBtn'),
   darkHint: $('darkHint'),
   darkThanks: $('darkThanks'),
+  darkPryglassNote: document.getElementById('darkPryglassNote'),
+  darkPryglassLink: document.getElementById('darkPryglassLink') as HTMLAnchorElement | null,
   strictNote: $('strictNote'),
   strictNoteText: $('strictNoteText'),
   strictOffBtn: $<HTMLButtonElement>('strictOffBtn'),
@@ -436,6 +440,9 @@ function syncDarkThanks(): void {
 
 function drawDarkMode(data: DarkModeData): void {
   darkCurrent = data;
+  const funnel = (data.monetizationMode ?? STAMPSTACK_MONETIZATION_MODE) === 'funnel';
+  if (el.darkPryglassNote) el.darkPryglassNote.hidden = !funnel;
+  if (el.darkPryglassLink) el.darkPryglassLink.href = PRYGLASS_APP_STORE_URL;
   el.darkUpsellText.textContent = msg('popup_dark_upsell', [data.license.priceLabel]);
   const host = data.hostname;
   const unavailableHere = darkUnavailableHere(data);
@@ -518,7 +525,8 @@ function drawDarkMode(data: DarkModeData): void {
  * can actually be paid.
  */
 function drawDarkPreview(data: DarkModeData): void {
-  const running = !data.paid ? data.preview ?? null : null;
+  const funnel = (data.monetizationMode ?? STAMPSTACK_MONETIZATION_MODE) === 'funnel';
+  const running = !funnel && !data.paid ? data.preview ?? null : null;
   if (running) {
     const left = Math.max(1, Math.ceil((running.until - Date.now()) / 60_000));
     el.darkPreviewNote.textContent = msg('popup_dark_preview_running', [String(left), running.host]);
@@ -526,7 +534,9 @@ function drawDarkPreview(data: DarkModeData): void {
   } else {
     el.darkPreviewNote.hidden = true;
   }
+  el.darkPreviewStopBtn.hidden = !running;
   el.darkPreviewBtn.hidden =
+    funnel ||
     data.paid ||
     !!running ||
     !data.previewAvailable ||
@@ -1043,6 +1053,17 @@ el.darkPreviewBtn.addEventListener('click', async () => {
   el.darkPreviewBtn.disabled = true;
   const data = await request<DarkModeData>({ type: 'darkmode:preview', hostname: host });
   el.darkPreviewBtn.disabled = false;
+  if (data) renderDarkMode(data);
+});
+
+el.darkPreviewStopBtn.addEventListener('click', async () => {
+  if (darkCurrent?.paid || !darkCurrent?.preview) return;
+  el.darkPreviewStopBtn.disabled = true;
+  const data = await request<DarkModeData>({
+    type: 'darkmode:preview:stop',
+    hostname: darkCurrent.hostname,
+  });
+  el.darkPreviewStopBtn.disabled = false;
   if (data) renderDarkMode(data);
 });
 

@@ -3,7 +3,22 @@
 // cannot start one, and a paid user never sees it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { bootServiceWorker } from './helpers/sw-harness.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+async function loadTs(entry) {
+  const { outputFiles } = await build({
+    entryPoints: [join(ROOT, entry)],
+    bundle: true,
+    format: 'esm',
+    write: false,
+    platform: 'browser',
+  });
+  return import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].text).toString('base64'));
+}
 
 const PREVIEW_KEY = 'stampstack.darkPreview';
 const pageOn = (host) => ({
@@ -14,10 +29,15 @@ const pageOn = (host) => ({
 });
 
 test('an unpaid user can preview dark mode on one site, once a day', async () => {
+  const { isFunnelMode } = await loadTs('src/shared/monetization.ts');
   const sw = await bootServiceWorker({ host: 'news.example' });
   await sw.settle();
 
   const before = await sw.send({ type: 'darkmode:get', hostname: 'news.example' });
+  if (isFunnelMode()) {
+    assert.equal(before.paid, true);
+    return;
+  }
   assert.equal(before.paid, false);
   assert.equal(before.previewAvailable, true);
   assert.equal(before.preview, null);
@@ -51,6 +71,8 @@ test('an unpaid user can preview dark mode on one site, once a day', async () =>
 });
 
 test('an expired preview turns the page back', async () => {
+  const { isFunnelMode } = await loadTs('src/shared/monetization.ts');
+  if (isFunnelMode()) return;
   const now = Date.now();
   const sw = await bootServiceWorker({
     host: 'news.example',

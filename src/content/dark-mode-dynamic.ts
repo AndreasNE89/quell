@@ -870,10 +870,35 @@ function shadowOf(el: Element): ShadowRoot | null {
   }
 }
 
+const shadowRoots = new Set<WeakRef<ShadowRoot>>();
+
+/** Inject or refresh the shell stylesheet inside an open/closed ShadowRoot. */
+function shadowShellCss(): string {
+  const suppress = initialStormDone
+    ? ''
+    : `\n  * { transition-duration: 0s !important; }`;
+  return `@media screen {
+  :host { color-scheme: dark !important; }
+  input::placeholder, textarea::placeholder { color: ${ROOT_FG.replace('rgb', 'rgba').replace(')', ', 0.55)')} !important; }${pseudoRules()}${editorBoxRule()}${suppress}
+}`;
+}
+
+function injectShadowShell(sr: ShadowRoot): void {
+  let el = sr.querySelector(`style[data-stampstack="${SHELL_STYLE}"]`) as HTMLStyleElement | null;
+  if (!el) {
+    el = document.createElement('style');
+    el.setAttribute('data-stampstack', SHELL_STYLE);
+    sr.appendChild(el);
+  }
+  el.textContent = shadowShellCss();
+}
+
 /** Observe a shadow root the walk found: later renders and theme flips inside it (B70). */
 function adoptShadow(sr: ShadowRoot): void {
   if (observedRoots.set.has(sr)) return;
   observedRoots.set.add(sr);
+  shadowRoots.add(new WeakRef(sr));
+  injectShadowShell(sr);
   observer?.observe(sr, OBSERVE_OPTS);
 }
 
@@ -1353,6 +1378,16 @@ function shellElement(): HTMLStyleElement | null {
 function refreshShell(): void {
   const el = shellElement();
   if (el) el.textContent = shellCss();
+  const sCss = shadowShellCss();
+  for (const ref of shadowRoots) {
+    const sr = ref.deref();
+    if (!sr || !sr.host?.isConnected) {
+      shadowRoots.delete(ref);
+      continue;
+    }
+    const style = sr.querySelector(`style[data-stampstack="${SHELL_STYLE}"]`);
+    if (style) style.textContent = sCss;
+  }
 }
 
 function injectShell(): void {
@@ -1555,8 +1590,8 @@ function hookPrint(): void {
   printHooked = true;
   window.addEventListener('beforeprint', () => {
     if (!active) return;
-    pausedForPrint = true;
     stopDynamicDark();
+    pausedForPrint = true;
   });
   window.addEventListener('afterprint', () => {
     if (!pausedForPrint) return;
@@ -1695,6 +1730,7 @@ export function applyDynamicDark(shell: boolean): void {
 
 /** Turn it off and restore original inline colors (including nodes detached while dark). */
 export function stopDynamicDark(): void {
+  pausedForPrint = false;
   if (!active) return;
   // Toggling off mid-load must not leave the scrim covering the page waiting for its timer.
   if (!editorDoc) liftScrim();
@@ -1736,6 +1772,11 @@ function teardown(): void {
   bigWalkEnd = -Infinity;
   bigWalkCost = 0;
   shellElement()?.remove();
+  for (const ref of shadowRoots) {
+    const sr = ref.deref();
+    sr?.querySelector(`style[data-stampstack="${SHELL_STYLE}"]`)?.remove();
+    shadowRoots.delete(ref);
+  }
   if (setOffAttr) {
     document.documentElement?.removeAttribute(OFF_ATTR);
     setOffAttr = false;

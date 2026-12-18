@@ -77,10 +77,14 @@ function endsInNumber(host: string): boolean {
  * Heuristic public-suffix / bare-TLD check (no full PSL). Used so allowlisting
  * `www.com` / `www.co.uk` cannot store `com` / `co.uk` and disable the whole TLD.
  */
+/**
+ * Heuristic public-suffix / bare-TLD check (no full PSL). Used so allowlisting
+ * `www.com` / `www.co.uk` cannot store `com` / `co.uk` and disable the whole TLD.
+ */
 export function isPublicSuffixHost(host: string): boolean {
   const parts = host.split('.').filter(Boolean);
   if (parts.length <= 1) return true;
-  if (parts.length === 2 && MULTI_TLD_SECONDS.has(parts[0])) return true;
+  if (parts.length === 2 && MULTI_TLD_SECONDS.has(parts[0]) && /^[a-z]{2}$/.test(parts[1])) return true;
   return false;
 }
 
@@ -118,7 +122,10 @@ export function registrableDomainGuess(hostname: string): string {
   const parts = host.split('.').filter(Boolean);
   if (parts.length <= 2) return parts.join('.');
   const lastTwo = parts.slice(-2).join('.');
-  let keep = MULTI_TLD_SECONDS.has(parts[parts.length - 2]) ? 3 : 2;
+  let keep =
+    MULTI_TLD_SECONDS.has(parts[parts.length - 2]) && /^[a-z]{2}$/.test(parts[parts.length - 1])
+      ? 3
+      : 2;
   if (MULTI_TENANT_SUFFIXES.has(lastTwo)) keep = 3;
   return parts.slice(-keep).join('.');
 }
@@ -329,7 +336,11 @@ export function entityDomainKeys(hostname: string): string[] {
     }
   };
   if (!isIPv4Host(host)) {
-    if (parts.length >= 3 && MULTI_TLD_SECONDS.has(parts[parts.length - 2])) {
+    if (
+      parts.length >= 3 &&
+      MULTI_TLD_SECONDS.has(parts[parts.length - 2]) &&
+      /^[a-z]{2}$/.test(parts[parts.length - 1])
+    ) {
       addLabelsBefore(parts.length - 2);
     }
     if (parts.length >= 2) addLabelsBefore(parts.length - 1);

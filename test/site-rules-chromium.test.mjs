@@ -124,25 +124,25 @@ after(async () => {
 
 test('exact-host allowlist rules match the host alone in Chrome’s matcher (B28)', async (t) => {
   if (launchError) return t.skip(`Chromium with an extension unavailable: ${launchError.message}`);
-  const addRules = ['go.dev', 'intranet', 'example.com'].flatMap(rules.siteRuleDnrConditions).map((c, i) => ({
+  const addRules = ['wordpress.com', 'intranet', 'example.com'].flatMap(rules.siteRuleDnrConditions).map((c, i) => ({
     id: i + 1,
     priority: 1,
     action: { type: 'allowAllRequests' },
     condition: { ...c, resourceTypes: ['main_frame'] },
   }));
   const urls = {
-    'https://go.dev/': true,
-    'http://go.dev/doc/': true,
-    'https://go.dev:8443/x': true,
-    'https://pkg.go.dev/': false,
-    'https://go.dev.evil.example/': false,
-    'https://evil.example/?next=https://go.dev/': false,
+    'https://wordpress.com/': true,
+    'http://wordpress.com/doc/': true,
+    'https://wordpress.com:8443/x': true,
+    'https://blog.wordpress.com/': false,
+    'https://wordpress.com.evil.example/': false,
+    'https://evil.example/?next=https://wordpress.com/': false,
     'http://intranet/wiki': true,
     'http://intranet.corp/': false,
     'https://www.example.com/': true,
     // `^` matches the `@` after a user name: a link written this way must not switch off evil.example.
-    'https://go.dev@evil.example/': false,
-    'https://go.dev:pw@evil.example/': false,
+    'https://wordpress.com@evil.example/': false,
+    'https://wordpress.com:pw@evil.example/': false,
     'http://intranet@evil.example/': false,
   };
   const got = await worker.evaluate(([r, u]) => globalThis.outcome(r, u), [addRules, Object.keys(urls)]);

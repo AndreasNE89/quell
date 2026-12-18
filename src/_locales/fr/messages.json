@@ -45,7 +45,7 @@
     "message": "bloqués (développement uniquement)"
   },
   "options_buy_dark_mode_2": {
-    "message": "Acheter le mode sombre (2 $$ US)"
+    "message": "Acheter le pack Pro (US$$4.99)"
   },
   "options_buy_dark_mode_price": {
     "message": "Acheter le mode sombre ($PRICE$)",
@@ -1390,6 +1390,9 @@
       }
     }
   },
+  "popup_dark_preview_stop": {
+    "message": "Arrêter l’essai"
+  },
   "options_more_from_maker": {
     "message": "Du même développeur :"
   },
@@ -1404,5 +1407,38 @@
   },
   "options_sibling_tamis": {
     "message": "Filtrez les publications sur X selon le pays ou la langue de l’auteur"
+  },
+  "options_dark_mode_free": {
+    "message": "Mode sombre intelligent"
+  },
+  "options_dark_free_desc": {
+    "message": "Assombrit les pages web classiques avec un thème sombre mat, débloqué gratuitement pour tous. Les zones déjà sombres restent intactes, indépendamment de la pause et de la liste blanche."
+  },
+  "options_dark_included_free": {
+    "message": "Débloqué gratuitement pour tous les utilisateurs de StampStack."
+  },
+  "options_pryglass_callout": {
+    "message": "Sur Safari, iPhone ou Mac ? Essayez Pryglass pour bloquer les traqueurs en local et voir le score de confiance :"
+  },
+  "options_pryglass_link": {
+    "message": "Télécharger Pryglass sur l’App Store →"
+  },
+  "popup_pryglass_link": {
+    "message": "Sur Safari, iPhone ou Mac ? Essayez Pryglass →"
+  },
+  "options_dark_schedule_title": {
+    "message": "Horaires personnalisés"
+  },
+  "options_dark_schedule_hint": {
+    "message": "Activer le mode sombre global uniquement pendant ces heures locales"
+  },
+  "options_dark_schedule_start": {
+    "message": "Début"
+  },
+  "options_dark_schedule_end": {
+    "message": "Fin"
+  },
+  "options_backup_bundle_locked": {
+    "message": "L’export des sauvegardes de règles est inclus dans le pack StampStack Pro ci-dessus."
   }
 }

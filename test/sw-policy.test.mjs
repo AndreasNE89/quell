@@ -6,46 +6,53 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { build } from 'esbuild';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { bootServiceWorker, patternIsValid } from './helpers/sw-harness.mjs';
 
 const allowRules = (sw) => sw.rules().filter((r) => r.action?.type === 'allowAllRequests');
 
-test('go.dev can be switched off, with a rule that covers go.dev alone (B28)', async () => {
-  const sw = await bootServiceWorker({ host: 'go.dev' });
+test('deno.dev can be switched off, with a rule that covers deno.dev alone (B28)', async () => {
+  const sw = await bootServiceWorker({ host: 'deno.dev' });
   await sw.settle();
   const before = await sw.send({ type: 'popup:get' });
   assert.equal(before.siteActionable, true, 'the popup may offer the switch here');
   assert.equal(before.siteRefusal, null);
 
-  const data = await sw.send({ type: 'popup:toggleSite', hostname: 'go.dev', enabled: false });
+  const data = await sw.send({ type: 'popup:toggleSite', hostname: 'deno.dev', enabled: false });
   assert.equal(data.applied, true);
   assert.equal(data.allowlisted, true, 'used to answer "on" after storing nothing');
-  assert.deepEqual(sw.settings().allowlist, ['go.dev']);
+  assert.deepEqual(sw.settings().allowlist, ['deno.dev']);
   assert.deepEqual(
     allowRules(sw).map((r) => r.condition),
     [
-      { urlFilter: '|https://go.dev^', requestDomains: ['go.dev'], resourceTypes: ['main_frame'] },
-      { urlFilter: '|http://go.dev^', requestDomains: ['go.dev'], resourceTypes: ['main_frame'] },
+      { urlFilter: '|https://deno.dev^', requestDomains: ['deno.dev'], resourceTypes: ['main_frame'] },
+      { urlFilter: '|http://deno.dev^', requestDomains: ['deno.dev'], resourceTypes: ['main_frame'] },
     ],
-    'requestDomains alone would also switch off every host under go.dev',
+    'requestDomains alone would also switch off every host under deno.dev',
   );
   await sw.settle();
   for (const id of ['quell-generic-cosmetic', 'quell-scriptlets-youtube']) {
     const excl = sw.script(id)?.excludeMatches ?? [];
-    assert.ok(excl.includes('*://go.dev/*'), `${id} still runs on go.dev`);
-    assert.ok(!excl.some((p) => p.includes('*.go.dev')), `${id} is off under go.dev too`);
+    assert.ok(excl.includes('*://deno.dev/*'), `${id} still runs on deno.dev`);
+    assert.ok(!excl.some((p) => p.includes('*.deno.dev')), `${id} is off under deno.dev too`);
     assert.deepEqual(excl.filter((p) => !patternIsValid(p)), []);
   }
-  // Elsewhere on go.dev's subdomains, and on the page itself, the worker agrees with the rule.
+  // Elsewhere on deno.dev's tenants, and on the page itself, the worker agrees with the rule.
   const page = (url) => ({ frameId: 0, documentId: 'D', url, tab: { id: 1, url } });
-  assert.equal((await sw.send({ type: 'cosmetic:get', hostname: 'go.dev' }, page('https://go.dev/'))).allowlisted, true);
   assert.equal(
-    (await sw.send({ type: 'cosmetic:get', hostname: 'pkg.go.dev' }, page('https://pkg.go.dev/'))).allowlisted,
+    (await sw.send({ type: 'cosmetic:get', hostname: 'deno.dev' }, page('https://deno.dev/'))).allowlisted,
+    true,
+  );
+  assert.equal(
+    (await sw.send({ type: 'cosmetic:get', hostname: 'demo.deno.dev' }, page('https://demo.deno.dev/')))
+      .allowlisted,
     false,
   );
 
   // And back on.
-  const on = await sw.send({ type: 'popup:toggleSite', hostname: 'go.dev', enabled: true });
+  const on = await sw.send({ type: 'popup:toggleSite', hostname: 'deno.dev', enabled: true });
   assert.equal(on.allowlisted, false);
   assert.deepEqual(allowRules(sw), []);
 });
@@ -244,7 +251,15 @@ test('the breakage report names the user filters, dark mode, YouTube switches an
   await sw.settle();
   const report = await sw.send({ type: 'report:breakage', hostname: 'www.youtube.com' });
   assert.match(report.body, /your filters:\s+2 for this site/);
-  assert.match(report.body, /dark mode:\s+not purchased/);
+  const { outputFiles } = await build({
+    entryPoints: [join(dirname(fileURLToPath(import.meta.url)), '..', 'src/shared/monetization.ts')],
+    bundle: true,
+    format: 'esm',
+    write: false,
+    platform: 'browser',
+  });
+  const mon = await import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].text).toString('base64'));
+  assert.match(report.body, mon.isFunnelMode() ? /dark mode:\s+(off|on)/ : /dark mode:\s+not purchased/);
   assert.match(report.body, /youtube:\s+sponsored hidden, shorts hidden, sponsorblock on/);
   // The pool fits the default lists only, so one list the user asked for is left out.
   const refused = (await sw.send({ type: 'lists:get' })).lists.filter((l) => l.refused).map((l) => l.id);

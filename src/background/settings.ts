@@ -3,6 +3,7 @@
 
 import type { Settings } from '../shared/types.js';
 import { LEGACY_STORAGE_KEYS, STORAGE_KEY } from '../shared/constants.js';
+import { DEFAULT_DARK_MODE_SCHEDULE, normalizeDarkModeSchedule } from '../shared/dark-mode.js';
 import { capFilterText } from './settings-import.js';
 
 export function defaultSettings(): Settings {
@@ -15,6 +16,7 @@ export function defaultSettings(): Settings {
     youtubeBlockShorts: false,
     youtubeSponsorBlock: true,
     darkModeEnabled: false,
+    darkModeSchedule: { ...DEFAULT_DARK_MODE_SCHEDULE },
     darkModeSiteOverrides: {},
     darkModeAutoOff: {},
     siteFixes: {},
@@ -62,6 +64,7 @@ export const PORTABLE_SETTING_KEYS = [
   'youtubeBlockShorts',
   'youtubeSponsorBlock',
   'darkModeEnabled',
+  'darkModeSchedule',
   'darkModeSiteOverrides',
   'customFilters',
   'sponsorBlockCategories',
@@ -86,6 +89,7 @@ export function portableSettings(s: Settings): PortableSettings {
     youtubeBlockShorts: s.youtubeBlockShorts,
     youtubeSponsorBlock: s.youtubeSponsorBlock,
     darkModeEnabled: s.darkModeEnabled,
+    darkModeSchedule: normalizeDarkModeSchedule(s.darkModeSchedule),
     darkModeSiteOverrides: { ...s.darkModeSiteOverrides },
     customFilters: s.customFilters ?? '',
     sponsorBlockCategories: { ...(s.sponsorBlockCategories ?? {}) },
@@ -139,6 +143,7 @@ export function mergeSettings(partial: Partial<Settings>): Settings {
   const next: Settings = {
     ...base,
     enabledLists: { ...base.enabledLists },
+    darkModeSchedule: { ...base.darkModeSchedule! },
     darkModeSiteOverrides: { ...base.darkModeSiteOverrides },
     darkModeAutoOff: { ...base.darkModeAutoOff },
     siteFixes: { ...base.siteFixes },
@@ -179,6 +184,9 @@ export function mergeSettings(partial: Partial<Settings>): Settings {
     }
   }
   if (typeof partial.darkModeEnabled === 'boolean') next.darkModeEnabled = partial.darkModeEnabled;
+  if (partial.darkModeSchedule !== undefined) {
+    next.darkModeSchedule = normalizeDarkModeSchedule(partial.darkModeSchedule);
+  }
   // Element types are validated, not just the container: these settings can now arrive from a
   // user-supplied import file, and a single non-string entry would throw inside
   // normalizeHostname and take down cosmetic filtering for every page.

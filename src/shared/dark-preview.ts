@@ -6,6 +6,8 @@
 // darkened every tab for ten minutes would surprise more than it sells. One preview per day, so
 // it stays a taste rather than a free tier.
 
+import { isMultiTenantPublicSuffix, isPublicSuffixHost } from './hostname.js';
+
 /** chrome.storage.local key for the one preview record. */
 export const DARK_PREVIEW_KEY = 'stampstack.darkPreview';
 export const DARK_PREVIEW_MS = 10 * 60_000;
@@ -41,6 +43,7 @@ export function darkPreviewActive(p: DarkPreview | null, now: number): boolean {
 /** The preview's site or one of its subdomains, while it runs. */
 export function darkPreviewCovers(p: DarkPreview | null, host: string | null | undefined, now: number): boolean {
   if (!p || !host || !darkPreviewActive(p, now)) return false;
+  if (isPublicSuffixHost(p.host) || isMultiTenantPublicSuffix(p.host)) return host === p.host;
   return host === p.host || host.endsWith(`.${p.host}`);
 }
 

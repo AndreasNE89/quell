@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import {  fileURLToPath , pathToFileURL } from 'node:url';
 import { rmSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 
@@ -52,8 +52,8 @@ before(async () => {
     outfile: apiOut,
   });
 
-  contentMod = await import(`file://${contentOut}`);
-  apiMod = await import(`file://${apiOut}`);
+  contentMod = await import(`${pathToFileURL(contentOut).href}`);
+  apiMod = await import(`${pathToFileURL(apiOut).href}`);
   rmSync(contentOut, { force: true });
   rmSync(apiOut, { force: true });
 });

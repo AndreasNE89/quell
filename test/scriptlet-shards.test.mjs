@@ -121,7 +121,8 @@ function reference(byList, pageHost, enabled) {
 test('keys: a site and all its subdomains share a bucket; what a pattern cannot name goes broad', () => {
   const ps = host.isPublicSuffixHost;
   assert.equal(siteOf('a.b.example.co.uk', ps), 'example.co.uk');
-  assert.equal(siteOf('espn.go.com', ps), 'espn.go.com');
+  assert.equal(siteOf('espn.go.com', ps), 'go.com');
+  assert.equal(siteOf('sub.agency.go.jp', ps), 'agency.go.jp');
   assert.equal(bucketOf('example.co.uk', ps), bucketOf('deep.sub.example.co.uk', ps));
   assert.equal(bucketOf('example.com', ps), bucketOf('www.example.com', ps));
 

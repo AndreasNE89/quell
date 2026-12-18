@@ -1,3 +1,5 @@
+import { BUNDLE_PRICE_LABEL } from './monetization.js';
+
 // Runtime constants. Mirrors scripts/lib/limits.mjs (build side) for the values the
 // service worker needs. Kept small and separate so the SW doesn't import build tooling.
 
@@ -76,7 +78,7 @@ export const LICENSE_FUTURE_SKEW_MS = 24 * 60 * 60 * 1000;
  * User-facing price for dark mode (matches ExtensionPay plan). "US$", not "$": the plan is
  * charged in US dollars, and in zh_TW a bare "$2" reads as NT$2.
  */
-export const DARK_MODE_PRICE_LABEL = 'US$2';
+export const DARK_MODE_PRICE_LABEL = BUNDLE_PRICE_LABEL;
 
 /** Where breakage reports go. Same address as the privacy policy's contact. */
 export const SUPPORT_EMAIL = 'hakka_kanon@live.no';

@@ -45,7 +45,7 @@
     "message": "blockiert (nur Entwicklung)"
   },
   "options_buy_dark_mode_2": {
-    "message": "Dunkelmodus kaufen (US$$2)"
+    "message": "Pro-Paket kaufen (US$$4.99)"
   },
   "options_buy_dark_mode_price": {
     "message": "Dunkelmodus kaufen ($PRICE$)",
@@ -1390,6 +1390,9 @@
       }
     }
   },
+  "popup_dark_preview_stop": {
+    "message": "Vorschau beenden"
+  },
   "options_more_from_maker": {
     "message": "Mehr vom selben Entwickler:"
   },
@@ -1404,5 +1407,38 @@
   },
   "options_sibling_tamis": {
     "message": "Beiträge auf X nach Land oder Sprache der Verfasser filtern"
+  },
+  "options_dark_mode_free": {
+    "message": "Intelligenter Dunkelmodus"
+  },
+  "options_dark_free_desc": {
+    "message": "Dunkelt gewöhnliche Webseiten mit einem matten Dunkel-Design ab — für alle kostenlos freigeschaltet. Bereits dunkle Flächen bleiben unverändert, unabhängig von Pause und Ausnahmeliste."
+  },
+  "options_dark_included_free": {
+    "message": "Für alle StampStack-Nutzer kostenlos freigeschaltet."
+  },
+  "options_pryglass_callout": {
+    "message": "Auf Safari, iPhone oder Mac? Teste Pryglass für lokalen Tracker-Schutz und Seiten-Vertrauenswerte:"
+  },
+  "options_pryglass_link": {
+    "message": "Pryglass im App Store laden →"
+  },
+  "popup_pryglass_link": {
+    "message": "Auf Safari, iPhone oder Mac? Pryglass testen →"
+  },
+  "options_dark_schedule_title": {
+    "message": "Eigener Zeitplan"
+  },
+  "options_dark_schedule_hint": {
+    "message": "Globalen Dunkelmodus nur zwischen diesen Ortszeiten aktivieren"
+  },
+  "options_dark_schedule_start": {
+    "message": "Start"
+  },
+  "options_dark_schedule_end": {
+    "message": "Ende"
+  },
+  "options_backup_bundle_locked": {
+    "message": "Der Export von Regel-Backups ist in der StampStack-Pro-Freischaltung oben enthalten."
   }
 }

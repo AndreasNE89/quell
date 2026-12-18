@@ -5,6 +5,7 @@
 import type { SponsorSegment } from './sponsorblock.js';
 import type { SiteRuleRefusal } from './site-rules.js';
 import type { GuardHitCounts, GuardKind } from './page-guard.js';
+import type { StampStackMonetizationMode } from './monetization.js';
 
 export type ListGroup = 'ads' | 'privacy' | 'security' | 'annoyances';
 
@@ -23,6 +24,13 @@ export interface GeneratedMeta {
   generatedAt: string | null;
   lists: ListMeta[];
   regexRulesUsed: number;
+}
+
+/** Optional local schedule window (`HH:MM`, 24h) for global Smart Dark Mode. */
+export interface DarkModeSchedule {
+  enabled: boolean;
+  start: string;
+  end: string;
 }
 
 /** Per-site dark mode override; absent key = follow global. */
@@ -46,6 +54,8 @@ export interface Settings {
   youtubeSponsorBlock: boolean;
   /** Global paid dark-mode preference (gated by license). */
   darkModeEnabled: boolean;
+  /** Optional schedule window for automatic dark mode. */
+  darkModeSchedule?: DarkModeSchedule;
   /** Hostname → force on/off; missing key follows `darkModeEnabled`. */
   darkModeSiteOverrides: Record<string, DarkModeSiteOverride>;
   /**
@@ -355,7 +365,14 @@ export type Message =
    * Content script: a behaviour guard fired in this frame. `topHost` is the frame's own view of
    * the top page; the worker uses the tab's URL where it has one. Answered with null.
    */
-  | { type: 'guard:hit'; kind: GuardKind; topHost?: string | null; offenderHost?: string; self?: boolean }
+  | {
+      type: 'guard:hit';
+      kind: GuardKind;
+      topHost?: string | null;
+      offenderHost?: string;
+      self?: boolean;
+      learnable?: boolean;
+    }
   /**
    * Popup: strict mode on or off for the site of `hostname`. Off is remembered, so the trigger
    * leaves the site alone for a while. Answered with SiteToggleData (`applied: false` when
@@ -385,6 +402,7 @@ export type Message =
    */
   | { type: 'darkmode:get'; hostname?: string | null; topHost?: string | null }
   | { type: 'darkmode:setEnabled'; enabled: boolean }
+  | { type: 'darkmode:setSchedule'; schedule: DarkModeSchedule }
   | {
       type: 'darkmode:setSiteOverride';
       hostname: string;
@@ -394,6 +412,8 @@ export type Message =
   | { type: 'darkmode:thanked' }
   /** Popup, unpaid: try dark mode on this site for ten minutes (src/shared/dark-preview.ts). */
   | { type: 'darkmode:preview'; hostname: string }
+  /** Popup, unpaid: cancel the active ten-minute dark mode preview while keeping cooldown. */
+  | { type: 'darkmode:preview:stop'; hostname?: string | null }
   /** Content script: page looks already dark — persist force-off if allowed. */
   /** SW → content: re-apply or remove dark styles without reloading the tab. */
   | { type: 'darkmode:refresh' }
@@ -626,6 +646,9 @@ export interface DarkModeData {
   restricted?: boolean;
   siteOverrides: Record<string, DarkModeSiteOverride>;
   license: LicenseData;
+  schedule?: DarkModeSchedule;
+  monetizationMode?: StampStackMonetizationMode;
+  backupLocked?: boolean;
   /** The popup's one-time thank-you note after the first unlock is due (darkmode:thanked). */
   thanks?: boolean;
   /** Unpaid only: a running preview (its site and end), or null. */

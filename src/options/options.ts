@@ -24,7 +24,9 @@ import { listAge, localizedListDate } from '../shared/list-age.js';
 import { applyI18n, msg, uiLanguage } from '../shared/i18n.js';
 import { feedbackUrl } from '../shared/feedback-links.js';
 import { LICENSE_STORAGE_KEY, STORAGE_KEY } from '../shared/constants.js';
-import { licenseChangeIsVisible } from '../shared/dark-mode.js';
+import { DEFAULT_DARK_MODE_SCHEDULE, licenseChangeIsVisible } from '../shared/dark-mode.js';
+import { PRYGLASS_APP_STORE_URL, STAMPSTACK_MONETIZATION_MODE } from '../shared/monetization.js';
+import { siblingLinks } from '../shared/siblings.js';
 import { listRowState } from './list-state.js';
 import { filterTextToSave } from './filter-merge.js';
 
@@ -705,11 +707,35 @@ async function loadDarkMode(): Promise<void> {
 }
 
 function renderDarkMode(data: DarkModeData): void {
+  const funnel = (data.monetizationMode ?? STAMPSTACK_MONETIZATION_MODE) === 'funnel';
   const toggle = $<HTMLInputElement>('darkModeEnabled');
   const status = $('darkLicenseStatus');
   const buy = $<HTMLButtonElement>('darkBuy');
+  const restore = $<HTMLButtonElement>('darkRestore');
+  const refresh = $<HTMLButtonElement>('darkRefresh');
   const hint = $('darkActionHint');
   const dev = $<HTMLButtonElement>('darkDevUnlock');
+  const callout = document.getElementById('pryglassCallout');
+  const calloutLink = document.getElementById('pryglassLink') as HTMLAnchorElement | null;
+  const sectionTitle = document.getElementById('darkSectionTitle');
+  const sectionDesc = document.getElementById('darkSectionDesc');
+  const schedEnabled = document.getElementById('darkScheduleEnabled') as HTMLInputElement | null;
+  const schedStart = document.getElementById('darkScheduleStart') as HTMLInputElement | null;
+  const schedEnd = document.getElementById('darkScheduleEnd') as HTMLInputElement | null;
+  const schedTimes = document.getElementById('darkScheduleTimes');
+  const exportBtn = document.getElementById('exportBtn') as HTMLButtonElement | null;
+  const backupLockNote = document.getElementById('backupLockNote');
+
+  if (callout) callout.hidden = !funnel;
+  if (calloutLink) calloutLink.href = PRYGLASS_APP_STORE_URL;
+  if (sectionTitle) {
+    sectionTitle.textContent = msg(funnel ? 'options_dark_mode_free' : 'options_dark_mode_paid');
+  }
+  if (sectionDesc) {
+    sectionDesc.textContent = msg(
+      funnel ? 'options_dark_free_desc' : 'options_optional_one_time_unlock_that_darkens_ordinary',
+    );
+  }
 
   buy.textContent = msg('options_buy_dark_mode_price', [data.license.priceLabel]);
   toggle.checked = data.paid && data.enabled;
@@ -720,6 +746,36 @@ function renderDarkMode(data: DarkModeData): void {
   $('darkOverridesBlock').hidden = !data.paid;
   status.classList.remove('list-warn');
 
+  const schedule = data.schedule ?? DEFAULT_DARK_MODE_SCHEDULE;
+  if (schedEnabled) schedEnabled.checked = schedule.enabled;
+  if (schedStart) {
+    schedStart.value = schedule.start;
+    schedStart.disabled = !schedule.enabled;
+  }
+  if (schedEnd) {
+    schedEnd.value = schedule.end;
+    schedEnd.disabled = !schedule.enabled;
+  }
+  if (schedTimes) schedTimes.hidden = !schedule.enabled;
+  if (exportBtn) exportBtn.disabled = !!data.backupLocked;
+  if (backupLockNote) backupLockNote.hidden = !data.backupLocked;
+
+  if (funnel) {
+    const hasReceipt = Boolean(data.license.email);
+    status.textContent = data.license.email
+      ? msg('options_license_paid_email', [data.license.email])
+      : msg('options_dark_included_free');
+    setStatus(hint, '');
+    buy.hidden = true;
+    restore.hidden = !hasReceipt;
+    refresh.hidden = !hasReceipt;
+    dev.hidden = true;
+    renderDarkOverrides(data);
+    return;
+  }
+
+  restore.hidden = false;
+  refresh.hidden = false;
   if (data.paid) {
     // One whole sentence per state rather than glued-together fragments: "(offline grace)" and
     // the email are not separable clauses in every language.
@@ -755,7 +811,6 @@ function renderDarkMode(data: DarkModeData): void {
   // second checkout. Restore and Refresh stay: they are how a license is recovered.
   buy.hidden = data.paid;
   buy.disabled = !data.license.configured && !data.license.unpacked;
-  const restore = $<HTMLButtonElement>('darkRestore');
   restore.disabled = !data.license.configured;
   if (!data.license.configured) {
     buy.title = msg('options_extensionpay_not_configured');
@@ -785,21 +840,15 @@ async function loadVersion(): Promise<void> {
  * plain link to its store page with a one-line description as the tooltip. Options only — never
  * the popup, never a notification.
  */
-const SIBLINGS: ReadonlyArray<{ name: string; id: string; key: string }> = [
-  { name: 'TagSentry', id: 'okhpllfgdakpjmdmgeejdeljdhfgdknp', key: 'options_sibling_tagsentry' },
-  { name: 'Clipwell', id: 'cjbmpaclmclcofabjbolkbdgphjhndfc', key: 'options_sibling_clipwell' },
-  { name: 'Brolly', id: 'naanpnmchlfaineojmdeeaellpmjdhom', key: 'options_sibling_brolly' },
-  { name: 'Tamis', id: 'gbealimmmdpllngehcjmgaifdmodijhm', key: 'options_sibling_tamis' },
-];
-
 function renderSiblings(): void {
   const box = document.getElementById('siblings');
   if (!box) return;
+  const links = siblingLinks(false);
   const nodes: Array<Node | string> = [`${msg('options_more_from_maker')} `];
-  SIBLINGS.forEach((s, i) => {
+  links.forEach((s, i) => {
     if (i > 0) nodes.push(' · ');
     const a = document.createElement('a');
-    a.href = `https://chromewebstore.google.com/detail/${s.id}`;
+    a.href = s.url;
     a.target = '_blank';
     a.rel = 'noopener';
     a.title = msg(s.key);
@@ -820,6 +869,33 @@ $<HTMLInputElement>('darkModeEnabled').addEventListener('change', async () => {
   }
   void loadDarkMode();
 });
+
+async function saveDarkSchedule(): Promise<void> {
+  const enabledEl = document.getElementById('darkScheduleEnabled') as HTMLInputElement | null;
+  const startEl = document.getElementById('darkScheduleStart') as HTMLInputElement | null;
+  const endEl = document.getElementById('darkScheduleEnd') as HTMLInputElement | null;
+  if (!enabledEl || !startEl || !endEl) return;
+  const data = await request<DarkModeData>({
+    type: 'darkmode:setSchedule',
+    schedule: {
+      enabled: enabledEl.checked,
+      start: startEl.value || DEFAULT_DARK_MODE_SCHEDULE.start,
+      end: endEl.value || DEFAULT_DARK_MODE_SCHEDULE.end,
+    },
+  });
+  if (!data) {
+    setStatus($('darkActionHint'), msg('options_setting_not_saved'), true);
+    void loadDarkMode();
+    return;
+  }
+  renderDarkMode(data);
+}
+
+for (const id of ['darkScheduleEnabled', 'darkScheduleStart', 'darkScheduleEnd']) {
+  document.getElementById(id)?.addEventListener('change', () => {
+    void saveDarkSchedule();
+  });
+}
 
 /** Run a purchase action; its outcome is rendered after the reload so the reload cannot erase it. */
 async function licenseAction(
@@ -1241,9 +1317,9 @@ function backupStatus(text: string, warn = false): void {
 }
 
 $<HTMLButtonElement>('exportBtn').addEventListener('click', async () => {
-  const r = await request<{ json: string }>({ type: 'settings:export' });
-  if (!r) {
-    backupStatus(msg('options_export_failed'), true);
+  const r = await request<{ ok?: boolean; json?: string; locked?: boolean; error?: string }>({ type: 'settings:export' });
+  if (!r || !r.json) {
+    backupStatus(r?.locked ? msg('options_backup_bundle_locked') : msg('options_export_failed'), true);
     return;
   }
   // Object URL rather than a data: URL — settings can exceed data-URL length limits once a

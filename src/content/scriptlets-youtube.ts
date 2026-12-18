@@ -3,9 +3,10 @@
 // List scriptlets come separately, from the registered shard scripts (scriptlets-runtime.js).
 
 import { installYoutubeEarlyHooks } from '../scriptlets/library.js';
+import { frameScope } from '../shared/frame-scope.js';
 
 try {
-  installYoutubeEarlyHooks();
+  if (frameScope().registered) installYoutubeEarlyHooks();
 } catch {
   /* never break the page */
 }

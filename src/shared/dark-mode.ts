@@ -1,7 +1,7 @@
 // Pure helpers for paid dark-mode gating and per-host override resolution.
 // Kept free of chrome.* so unit tests can exercise grace + apply logic.
 
-import type { DarkModeSiteOverride, LicenseState, Settings } from './types.js';
+import type { DarkModeSchedule, DarkModeSiteOverride, LicenseState, Settings } from './types.js';
 import { LICENSE_FUTURE_SKEW_MS, LICENSE_GRACE_MS } from './constants.js';
 import { normalizeHostname } from './hostname.js';
 
@@ -46,11 +46,50 @@ export function isDevUnlockLicense(license: Pick<LicenseState, 'paid' | 'provide
   return license.paid && license.provider === 'none' && license.verifiedAt != null;
 }
 
+export const DEFAULT_DARK_MODE_SCHEDULE: DarkModeSchedule = {
+  enabled: false,
+  start: '20:00',
+  end: '07:00',
+};
+
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export function isValidScheduleTime(value: string): boolean {
+  return TIME_RE.test(value);
+}
+
+export function normalizeDarkModeSchedule(raw: unknown): DarkModeSchedule {
+  if (!raw || typeof raw !== 'object') return { ...DEFAULT_DARK_MODE_SCHEDULE };
+  const row = raw as Partial<DarkModeSchedule>;
+  return {
+    enabled: row.enabled === true,
+    start: typeof row.start === 'string' && isValidScheduleTime(row.start) ? row.start : DEFAULT_DARK_MODE_SCHEDULE.start,
+    end: typeof row.end === 'string' && isValidScheduleTime(row.end) ? row.end : DEFAULT_DARK_MODE_SCHEDULE.end,
+  };
+}
+
+function minutesOfDay(hhmm: string): number {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h! * 60 + m!;
+}
+
+/** True when `now` falls inside `schedule` (or when `schedule.enabled` is false). */
+export function isWithinDarkSchedule(schedule: DarkModeSchedule | undefined, now: Date = new Date()): boolean {
+  if (!schedule?.enabled) return true;
+  const start = minutesOfDay(isValidScheduleTime(schedule.start) ? schedule.start : DEFAULT_DARK_MODE_SCHEDULE.start);
+  const end = minutesOfDay(isValidScheduleTime(schedule.end) ? schedule.end : DEFAULT_DARK_MODE_SCHEDULE.end);
+  if (start === end) return true;
+  const cur = now.getHours() * 60 + now.getMinutes();
+  return start < end ? cur >= start && cur < end : cur >= start || cur < end;
+}
+
 export interface DarkModeResolveInput {
   paid: boolean;
   enabled: boolean;
   overrides: Settings['darkModeSiteOverrides'];
   hostname: string | null | undefined;
+  schedule?: DarkModeSchedule;
+  now?: Date;
 }
 
 export interface DarkModeResolveResult {
@@ -60,7 +99,7 @@ export interface DarkModeResolveResult {
   override: DarkModeSiteOverride | null;
 }
 
-/** Resolve global × per-site override × paid → apply dark mode? */
+/** Resolve global × per-site override × schedule × paid → apply dark mode? */
 export function resolveDarkModeForHost(input: DarkModeResolveInput): DarkModeResolveResult {
   if (!input.paid) {
     return { apply: false, override: null };
@@ -69,7 +108,10 @@ export function resolveDarkModeForHost(input: DarkModeResolveInput): DarkModeRes
   const override = host && host in input.overrides ? input.overrides[host] : null;
   if (override === 'off') return { apply: false, override: 'off' };
   if (override === 'on') return { apply: true, override: 'on' };
-  return { apply: input.enabled, override: null };
+  return {
+    apply: input.enabled && isWithinDarkSchedule(input.schedule, input.now),
+    override: null,
+  };
 }
 
 /** Hosts with force-off (exclude from global registration). */

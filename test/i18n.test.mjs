@@ -41,7 +41,7 @@ function keysUsed() {
   const prefixes = [];
   // The element picker and the SponsorBlock toast are content scripts; they read their own
   // `picker_` and `sponsorblock_` keys.
-  for (const f of ['src/popup/popup.ts', 'src/options/options.ts', 'src/content/picker.ts', 'src/content/sponsorblock.ts']) {
+  for (const f of ['src/popup/popup.ts', 'src/options/options.ts', 'src/shared/siblings.ts', 'src/content/picker.ts', 'src/content/sponsorblock.ts']) {
     const ts = readFileSync(f, 'utf8');
     for (const m of ts.matchAll(/['"`]((?:popup|options|picker|sponsorblock)_[a-z0-9_]+)['"`]/g)) used.add(m[1]);
     // Keys assembled at runtime: msg(`options_list_age_${level}`). The literal part is a

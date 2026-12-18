@@ -5,9 +5,11 @@
 // the frame's own URL — switching off youtube.com would otherwise unhook every embed elsewhere.
 
 import { installYoutubeEarlyHooks } from '../scriptlets/library.js';
+import { frameScope } from '../shared/frame-scope.js';
 
 try {
-  if (window !== window.top) installYoutubeEarlyHooks();
+  const scope = frameScope();
+  if (!scope.isTop && !scope.registered) installYoutubeEarlyHooks();
 } catch {
   /* never break the page */
 }

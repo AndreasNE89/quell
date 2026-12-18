@@ -115,12 +115,18 @@ import { frameScope } from '../shared/frame-scope.js';
   });
   hello();
 
-  function report(kind: GuardKind, offenderHost?: string): void {
+  function report(kind: GuardKind, offenderHost?: string, learnable = true): void {
     if (kind !== 'notification') fired = true;
     try {
       dispatch.call(
         doc,
-        new NativeCustomEvent(hitName, { detail: jsonStringify({ kind, offenderHost: offenderHost || undefined }) }),
+        new NativeCustomEvent(hitName, {
+          detail: jsonStringify({
+            kind,
+            offenderHost: offenderHost || undefined,
+            ...(learnable === false ? { learnable: false } : {}),
+          }),
+        }),
       );
     } catch {
       /* never break the page */
@@ -378,9 +384,14 @@ import { frameScope } from '../shared/frame-scope.js';
     };
   }
 
-  function blocked(url: string, layer: HTMLElement | null, trap: boolean | undefined): void {
+  function blocked(
+    url: string,
+    layer: HTMLElement | null,
+    trap: boolean | undefined,
+    learnable = true,
+  ): void {
     armedAt = now();
-    report('popup', httpHostOf(url) || undefined);
+    report('popup', httpHostOf(url) || undefined, learnable);
     if (trap && layer) {
       hide(layer);
       lastClick = null;
@@ -426,7 +437,7 @@ import { frameScope } from '../shared/frame-scope.js';
           return Reflect.apply(target, thisArg, args);
         }
         if (v.verdict.allow) return Reflect.apply(target, thisArg, args);
-        blocked(url, v.layer, v.verdict.trap);
+        blocked(url, v.layer, v.verdict.trap, v.verdict.reason !== 'no-activation');
         return fakeWindow();
       },
     });

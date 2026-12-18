@@ -174,7 +174,7 @@ function license(over = {}) {
     provider: 'none',
     configured: true,
     unpacked: false,
-    priceLabel: 'US$2',
+    priceLabel: 'US$4.99',
     ...over,
   };
 }
@@ -188,6 +188,8 @@ function darkData(over = {}, licenseOver = {}) {
     override: null,
     restricted: false,
     siteOverrides: {},
+    monetizationMode: 'bundle',
+    backupLocked: over.paid ? false : true,
     ...over,
     license: license({ paid: !!over.paid, ...licenseOver }),
   };
@@ -441,10 +443,10 @@ test('popup: the dark-mode offer says the price in US dollars and the restore on
   if (!ui) return;
   await ui.settle();
   const { page } = ui;
-  assert.equal(await text(page, '#darkSummary'), 'US$2');
+  assert.equal(await text(page, '#darkSummary'), 'US$4.99');
   await page.click('details:has(#darkSummary) > summary');
   const offer = await text(page, '#darkUpsellText');
-  assert.ok(offer.includes('One-time US$2 unlock'), offer);
+  assert.ok(offer.includes('One-time US$4.99 unlock'), offer);
   // Restore works where the purchase can follow: Chrome, not "every browser".
   assert.ok(offer.includes('Already paid? Restore it in any Chrome browser'), offer);
   assert.equal(await isHidden(page, '#darkHint'), true, 'the restore line was said twice');
@@ -820,7 +822,7 @@ test('options: unpaid hides the dark-mode switch and the override form instead o
   assert.equal(await isHidden(page, '#darkOverrideForm'), true);
   assert.equal(await isHidden(page, '#darkOverrides'), true);
   assert.equal(await isHidden(page, '#darkBuy'), false);
-  assert.equal(await text(page, '#darkBuy'), 'Buy dark mode (US$2)');
+  assert.equal(await text(page, '#darkBuy'), 'Buy dark mode (US$4.99)');
   assert.doesNotMatch(await text(page, '[data-i18n="options_optional_one_time_unlock_that_darkens_ordinary"]'), /invert/);
 
   const paid = await open(

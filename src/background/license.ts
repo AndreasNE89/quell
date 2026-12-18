@@ -103,13 +103,116 @@ function getExtPay() {
   return extPayInstance;
 }
 
+export const CHECKOUT_PENDING_KEY = 'stampstack.checkoutPendingUntil';
+export const CHECKOUT_POLL_WINDOW_MS = 3 * 60_000;
+const CHECKOUT_POLL_INTERVAL_MS = 2_000;
+const CHECKOUT_POLL_MAX_STEPS = 60;
+
+async function markCheckoutPending(nowMs: number = Date.now()): Promise<void> {
+  try {
+    await chrome.storage.session?.set({
+      [CHECKOUT_PENDING_KEY]: nowMs + CHECKOUT_POLL_WINDOW_MS,
+    });
+  } catch {
+    /* storage.session unavailable */
+  }
+}
+
+async function clearCheckoutPending(): Promise<void> {
+  try {
+    await chrome.storage.session?.remove(CHECKOUT_PENDING_KEY);
+  } catch {
+    /* storage.session unavailable */
+  }
+}
+
+export async function hasPendingCheckout(nowMs: number = Date.now()): Promise<boolean> {
+  try {
+    const stored = await chrome.storage.session?.get(CHECKOUT_PENDING_KEY);
+    const until = stored?.[CHECKOUT_PENDING_KEY];
+    if (typeof until === 'number' && Number.isFinite(until) && until > nowMs) return true;
+    if (until !== undefined) await clearCheckoutPending();
+  } catch {
+    /* storage.session unavailable */
+  }
+  return false;
+}
+
+export function isTrustedExtPaySender(sender: chrome.runtime.MessageSender | undefined): boolean {
+  if (!sender) return false;
+  const extId = typeof chrome !== 'undefined' ? chrome.runtime?.id : undefined;
+  if (extId && sender.id !== extId) return false;
+  const url = sender.url;
+  if (!url) return true;
+  if (url.startsWith('https://extensionpay.com/')) return true;
+  if (extId && url.startsWith(`chrome-extension://${extId}/`)) return true;
+  return false;
+}
+
+async function pollCheckoutUntilPaid(): Promise<boolean> {
+  for (let i = 0; i < CHECKOUT_POLL_MAX_STEPS; i++) {
+    const { license } = await refreshLicenseDetailed();
+    if (license.paid) {
+      await clearCheckoutPending();
+      return true;
+    }
+    await new Promise((r) => setTimeout(r, CHECKOUT_POLL_INTERVAL_MS));
+  }
+  return false;
+}
+
 /** Call once from the service worker. Registers ExtPay background + onPaid when configured. */
 export function initLicense(onPaidUnlocked: LicensePaidListener): void {
   paidListener = onPaidUnlocked;
   if (!isExtPayConfigured() || backgroundStarted) return;
   try {
     const extpay = getExtPay();
-    extpay.startBackground();
+    const onMsg = chrome?.runtime?.onMessage;
+    const origAdd = onMsg?.addListener?.bind(onMsg);
+    let activePoll: Promise<boolean> | null = null;
+    if (onMsg && origAdd) {
+      onMsg.addListener = ((listener: Parameters<typeof onMsg.addListener>[0]) => {
+        const guarded: typeof listener = (message, sender, sendResponse) => {
+          if (
+            message === 'extpay-fetch-user' ||
+            message === 'extpay-trial-start' ||
+            message === 'extpay-extinfo'
+          ) {
+            if (!isTrustedExtPaySender(sender)) return undefined;
+            if (message === 'extpay-fetch-user') {
+              void markCheckoutPending();
+              try {
+                listener(message, sender, sendResponse);
+              } catch {
+                /* keep alarm/message poll running */
+              }
+              if (!activePoll) {
+                activePoll = pollCheckoutUntilPaid().finally(() => {
+                  activePoll = null;
+                });
+              }
+              void activePoll.then((paid) => {
+                try {
+                  sendResponse({ paid });
+                } catch {
+                  /* channel closed */
+                }
+              });
+              return true;
+            }
+          }
+          return listener(message, sender, sendResponse);
+        };
+        return origAdd(guarded);
+      }) as typeof onMsg.addListener;
+      try {
+        extpay.startBackground();
+      } finally {
+        onMsg.addListener = origAdd;
+      }
+    } else {
+      extpay.startBackground();
+    }
     backgroundStarted = true;
     extpay.onPaid.addListener((user) => {
       void (async () => {
@@ -119,6 +222,7 @@ export function initLicense(onPaidUnlocked: LicensePaidListener): void {
           verifiedAt: Date.now(),
           email: user.email ?? undefined,
         };
+        if (next.paid) await clearCheckoutPending();
         await withLicenseLock(() => saveLicense(next));
         if (paidListener) await paidListener(next);
       })();
@@ -161,6 +265,7 @@ export async function refreshLicenseDetailed(): Promise<{ license: LicenseState;
   const before = await loadLicense();
   const result = await withLicenseLock(() => refreshLicenseLocked());
   const next = result.license;
+  if (next.paid) void clearCheckoutPending();
   // Restore-purchase and any refresh that observes the unlock before ExtPay's own onPaid does
   // must still light up the paid features. The listener is idempotent (it re-syncs state), so
   // firing here as well as from onPaid is safe.
@@ -278,6 +383,7 @@ export async function openCheckout(): Promise<PurchaseResult> {
     return { ok: false, code: 'unconfigured', error: extPayMisconfiguredError('checkout') };
   }
   try {
+    void markCheckoutPending();
     await getExtPay().openPaymentPage();
     return { ok: true };
   } catch (e) {
@@ -296,6 +402,7 @@ export async function openRestore(): Promise<PurchaseResult> {
     return { ok: false, code: 'unconfigured', error: extPayMisconfiguredError('restore') };
   }
   try {
+    void markCheckoutPending();
     await getExtPay().openLoginPage();
     return { ok: true };
   } catch (e) {

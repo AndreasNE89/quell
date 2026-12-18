@@ -5,7 +5,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { build } from 'esbuild';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { bootServiceWorker, capturingWarnings, workerBundleBytes } from './helpers/sw-harness.mjs';
+
+const QUELL_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+async function isFunnelModeActive() {
+  const { outputFiles } = await build({
+    entryPoints: [join(QUELL_ROOT, 'src/shared/monetization.ts')],
+    bundle: true,
+    format: 'esm',
+    write: false,
+    platform: 'browser',
+  });
+  const mod = await import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].text).toString('base64'));
+  return mod.isFunnelMode();
+}
 
 const META = JSON.parse(readFileSync('src/generated/meta.json', 'utf8'));
 const DEFAULTS = META.lists.filter((l) => l.enabledByDefault).map((l) => l.id);
@@ -191,7 +207,9 @@ test('opening the popup re-verifies a paid stamp from the future', async () => {
   assert.equal(ext.calls, 1);
   assert.equal(sw.local()['stampstack.license'].paid, false);
   assert.ok(sw.local()['stampstack.license'].verifiedAt <= Date.now());
-  assert.equal(sw.script('quell-dark-mode'), undefined);
+  if (!(await isFunnelModeActive())) {
+    assert.equal(sw.script('quell-dark-mode'), undefined);
+  }
 });
 
 test('dark mode switched on then off in quick succession leaves nothing registered', async () => {
@@ -342,12 +360,17 @@ test('a verify stamp from the future does not keep dark mode unlocked', async ()
   });
   await sw.settle();
   const dark = await sw.send({ type: 'darkmode:get', hostname: 'news.example' });
-  assert.equal(dark.paid, false);
-  assert.equal(sw.script('quell-dark-mode'), undefined);
+  assert.equal(dark.license.paid, false);
+  if (!(await isFunnelModeActive())) {
+    assert.equal(dark.paid, false);
+    assert.equal(sw.script('quell-dark-mode'), undefined);
+  }
   assert.ok(ext.calls >= 1, 'it is re-verified instead');
   ext.answer({ paid: true });
   await sw.settle();
-  assert.equal((await sw.send({ type: 'darkmode:get', hostname: 'news.example' })).paid, true);
+  const after = await sw.send({ type: 'darkmode:get', hostname: 'news.example' });
+  assert.equal(after.paid, true);
+  assert.equal(after.license.paid, true);
 });
 
 test('"Refresh license" says when ExtensionPay could not be reached', async () => {

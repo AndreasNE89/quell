@@ -392,22 +392,29 @@ test('a frame follows the switch of the page it is on, not its own host (B7)', a
   assert.deepEqual(await ask('www.youtube.com', pre), off);
 });
 
-test('YouTube embeds keep their hooks when youtube.com is switched off (B7)', async () => {
+test('YouTube embeds keep their hooks when youtube.com is switched off (B7, SS-M7)', async () => {
   const sw = await bootServiceWorker({ host: HOST });
   await sw.settle();
+  // Before any allowlist excludes exist, both top and frame scripts are registered.
+  assert.ok(sw.script('quell-scriptlets-youtube-frames'), 'embed hooks start registered');
+
   await sw.send({ type: 'popup:toggleSite', hostname: 'www.youtube.com', enabled: false });
   await sw.settle();
 
   const top = sw.script('quell-scriptlets-youtube');
-  assert.equal(top.allFrames, false, 'top-level hooks: the frame URL is the page');
+  assert.equal(top.allFrames, true, 'top-level and same-host YouTube frames share excludeMatches');
   assert.ok(top.excludeMatches.includes('*://*.youtube.com/*'));
-  const frames = sw.script('quell-scriptlets-youtube-frames');
-  assert.ok(frames, 'embed hooks are registered');
-  assert.deepEqual(frames.js, ['scriptlets-youtube-frames.js']);
-  assert.equal(frames.allFrames, true);
-  assert.equal(frames.world, 'MAIN');
-  assert.deepEqual(frames.excludeMatches ?? [], [], 'embeds must not be excluded by their own URL');
-  assert.deepEqual(frames.matches, top.matches);
+  // Once allowlist excludes exist, the blind global embed script is unregistered so embeds
+  // follow the parent page's switch via handleScriptlets.
+  assert.equal(sw.script('quell-scriptlets-youtube-frames'), undefined);
+
+  // Non-allowlisted parent page still gets embed hooks injected via scriptlets:get.
+  const r = await sw.send(
+    { type: 'scriptlets:get', hostname: 'www.youtube.com', topHost: 'news.example', registered: false },
+    { frameId: 2, documentId: 'F2', url: 'https://www.youtube.com/embed/x', tab: { id: 1, url: 'https://news.example/' } },
+  );
+  assert.equal(r.allowlisted, false);
+  assert.equal(r.injected, true);
 
   // Both follow Pause and the sponsored toggle.
   await sw.send({ type: 'popup:setPaused', paused: true });
@@ -418,7 +425,7 @@ test('YouTube embeds keep their hooks when youtube.com is switched off (B7)', as
 
 test('the embed hook script only acts in subframes', () => {
   const src = readFileSync('src/content/scriptlets-youtube-frames.ts', 'utf8');
-  assert.match(src, /if \(window !== window\.top\) installYoutubeEarlyHooks\(\);/);
+  assert.match(src, /if \(!scope\.isTop && !scope\.registered\) installYoutubeEarlyHooks\(\);/);
   const build = readFileSync('scripts/build.mjs', 'utf8');
   assert.match(build, /'content\/scriptlets-youtube-frames\.ts', 'scriptlets-youtube-frames\.js'/);
 });

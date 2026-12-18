@@ -27,6 +27,7 @@ import type {
   YoutubeOptionsData,
   SponsorBlockSegmentsData,
   DarkModeData,
+  DarkModeSchedule,
   DarkModeSiteOverride,
   LicenseData,
   LicenseState,
@@ -88,6 +89,7 @@ import {
   isUnpackedInstall,
   probeInstallEnvironment,
   toLicenseData,
+  hasPendingCheckout,
 } from './license.js';
 import { classifyHosts } from '../shared/page-report.js';
 import {
@@ -176,7 +178,15 @@ import {
   hostsWithForceOn,
   isExtensionRestrictedHostname,
   isHttpOrHttpsUrl,
+  isWithinDarkSchedule,
+  normalizeDarkModeSchedule,
 } from '../shared/dark-mode.js';
+import {
+  STAMPSTACK_MONETIZATION_MODE,
+  isDarkModeUnlocked,
+  isBackupExportLocked,
+  isCustomScheduleLocked,
+} from '../shared/monetization.js';
 import {
   matchCosmetic,
   genericCssRegistration,
@@ -530,12 +540,33 @@ async function syncRulesets(settings: Settings): Promise<void> {
   // logged it every wake). Chrome says how much room is left, so a pool that cannot fit a list
   // costs one query per wake rather than a refused call and a warning.
   const ruleCount = (id: string): number => META.lists.find((l) => l.id === id)?.ruleCount ?? 0;
+  const DROP_PRIORITY = [
+    'cjx-annoyance',
+    'easylist-china',
+    'easylist-cookie',
+    'phishing-filter',
+    'urlhaus-filter',
+    'ubo-badware',
+    'ubo-filters',
+    'easyprivacy',
+    'easylist',
+    'ubo-unbreak',
+  ];
+  const dropRank = (id: string): number => {
+    const idx = DROP_PRIORITY.indexOf(id);
+    return idx >= 0 ? idx : 3.5;
+  };
   let pending = want.filter((id) => !liveSet.has(id));
-  const largestDroppable = (ids: string[]): string | null => {
+  const nextDroppable = (ids: string[]): string | null => {
     const droppable = ids.filter((id) => id !== 'quell-seed');
-    return droppable.length
-      ? droppable.reduce((a, b) => (ruleCount(b) > ruleCount(a) ? b : a))
-      : null;
+    if (!droppable.length) return null;
+    return droppable.reduce((best, id) => {
+      const rb = dropRank(best);
+      const r = dropRank(id);
+      if (r < rb) return id;
+      if (r > rb) return best;
+      return ruleCount(id) > ruleCount(best) ? id : best;
+    });
   };
   let room: number | null = null;
   try {
@@ -545,9 +576,9 @@ async function syncRulesets(settings: Settings): Promise<void> {
   }
   if (room != null) {
     while (pending.reduce((n, id) => n + ruleCount(id), 0) > room) {
-      const largest = largestDroppable(pending);
-      if (!largest) break;
-      pending = pending.filter((id) => id !== largest);
+      const drop = nextDroppable(pending);
+      if (!drop) break;
+      pending = pending.filter((id) => id !== drop);
     }
   }
   while (pending.length) {
@@ -555,13 +586,13 @@ async function syncRulesets(settings: Settings): Promise<void> {
       await chrome.declarativeNetRequest.updateEnabledRulesets({ enableRulesetIds: pending });
       break;
     } catch (e) {
-      const largest = largestDroppable(pending);
-      if (!largest) {
+      const drop = nextDroppable(pending);
+      if (!drop) {
         console.error('[StampStack] updateEnabledRulesets failed for the minimal set', e);
         pending = [];
         break;
       }
-      pending = pending.filter((id) => id !== largest);
+      pending = pending.filter((id) => id !== drop);
     }
   }
   const loaded = new Set([...liveSet, ...pending]);
@@ -822,14 +853,13 @@ async function syncRegisteredScripts(settings: Settings): Promise<void> {
     matches: youtubeMatches,
     excludeMatches: allowlistExclude,
     runAt: 'document_start',
-    allFrames: false,
+    allFrames: true,
     world: 'MAIN',
     persistAcrossSessions: true,
   };
-  // Embeds follow the page they sit on, which excludeMatches cannot test: switching off
-  // youtube.com must not unhook YouTube players on every other site. The script itself skips
-  // the top frame. Known limit, the other way round: a YouTube frame on an allowlisted page
-  // (youtube.com's own subframes included) is still hooked.
+  // Embeds follow the page they sit on, which excludeMatches cannot test: when any site
+  // is allowlisted or under script-patch repair, unregister the blind global iframe script
+  // and inject scriptlets-youtube-frames.js only into non-allowlisted frames from handleScriptlets.
   const youtubeFrames: chrome.scripting.RegisteredContentScript = {
     id: YOUTUBE_FRAME_SCRIPTLETS_SCRIPT_ID,
     js: ['scriptlets-youtube-frames.js'],
@@ -868,7 +898,7 @@ async function syncRegisteredScripts(settings: Settings): Promise<void> {
     ],
     // Sponsored scrub runs only when the YouTube sponsored toggle is on.
     [youtube.id, syncOneRegisteredScript(youtube, youtubeOn)],
-    [youtubeFrames.id, syncOneRegisteredScript(youtubeFrames, youtubeOn)],
+    [youtubeFrames.id, syncOneRegisteredScript(youtubeFrames, youtubeOn && allowlistExclude.length === 0)],
     [pageGuard.id, syncOneRegisteredScript(pageGuard, pageGuardOn)],
     ['scriptlet shards', syncScriptletShards(ids, allowlistExclude)],
   ]);
@@ -1003,11 +1033,29 @@ async function removeLegacyScriptlets(): Promise<void> {
  * Paid dark mode — independent of pause/allowlist cosmetics.
  * Global on → register with force-off excludes; global off → force-on matches only.
  */
+let darkScheduleTick: ReturnType<typeof setTimeout> | null = null;
+function scheduleDarkBoundarySync(active: boolean): void {
+  if (darkScheduleTick !== null) {
+    clearTimeout(darkScheduleTick);
+    darkScheduleTick = null;
+  }
+  if (!active) return;
+  const delayMs = Math.max(1000, 60_500 - (Date.now() % 60_000));
+  darkScheduleTick = setTimeout(() => {
+    darkScheduleTick = null;
+    void loadLicense().then((lic) => syncDarkModeNow(lic)).catch(() => {});
+  }, delayMs);
+  (darkScheduleTick as unknown as { unref?: () => void }).unref?.();
+}
+
 async function syncDarkModeScripts(
   settings: Settings,
   license: LicenseState = defaultLicense(),
 ): Promise<void> {
-  const paid = isLicenseEffectivelyPaid(license);
+  const paid = isDarkModeUnlocked(isLicenseEffectivelyPaid(license));
+  const schedule = normalizeDarkModeSchedule(settings.darkModeSchedule);
+  scheduleDarkBoundarySync(paid && settings.darkModeEnabled && schedule.enabled);
+  const globalActive = settings.darkModeEnabled && isWithinDarkSchedule(schedule);
   const forceOffExclude = [
     ...new Set(hostsWithForceOff(settings.darkModeSiteOverrides).flatMap(darkModeHostPatterns)),
   ];
@@ -1039,7 +1087,7 @@ async function syncDarkModeScripts(
     persistAcrossSessions: true,
   };
 
-  const globalOn = paid && settings.darkModeEnabled;
+  const globalOn = paid && globalActive;
   await settleEach('syncDarkModeScripts', [
     [globalScript.id, syncOneRegisteredScript(globalScript, globalOn)],
     // When global is on, force-on hosts are already covered; only need force script when global off.
@@ -1047,7 +1095,7 @@ async function syncDarkModeScripts(
       forceOnScript.id,
       syncOneRegisteredScript(
         forceOnScript,
-        paid && !settings.darkModeEnabled && forceOnMatches.length > 0,
+        paid && !globalActive && forceOnMatches.length > 0,
       ),
     ],
   ]);
@@ -1431,16 +1479,17 @@ let licenseUiRecheckAt = 0;
 
 async function maybeReverifyLicense(): Promise<void> {
   const now = Date.now();
-  if (now - licenseUiRecheckAt < LICENSE_UI_RECHECK_MS) return;
-  licenseUiRecheckAt = now;
   const cached = await loadLicense();
+  const pendingCheckout = !isLicenseEffectivelyPaid(cached) && (await hasPendingCheckout(now));
+  if (!pendingCheckout && now - licenseUiRecheckAt < LICENSE_UI_RECHECK_MS) return;
+  licenseUiRecheckAt = now;
   // A stamp ahead of the clock is not a recent check (loadLicense lets up to a day of skew
   // through), and licenseIsFresh keeps a wake from asking about it either: this is where it
   // gets re-verified.
   const age = cached.verifiedAt == null ? null : now - cached.verifiedAt;
-  if (age != null && age >= 0 && age < LICENSE_UI_RECHECK_MS) return;
+  if (!pendingCheckout && age != null && age >= 0 && age < LICENSE_UI_RECHECK_MS) return;
   const wasPaid = isLicenseEffectivelyPaid(cached);
-  const license = await refreshLicenseShared(LICENSE_UI_RECHECK_MS);
+  const license = await refreshLicenseShared(pendingCheckout ? 0 : LICENSE_UI_RECHECK_MS);
   // A new unlock has already re-synced through onLicenseUnlocked; a lapse or refund must here.
   if (wasPaid && !isLicenseEffectivelyPaid(license)) await syncDarkModeNow(license);
 }
@@ -1756,6 +1805,9 @@ async function handleMessage(
     case 'darkmode:setEnabled':
       return handleDarkModeSetEnabled(msg.enabled);
 
+    case 'darkmode:setSchedule':
+      return handleDarkModeSetSchedule(msg.schedule);
+
     case 'darkmode:setSiteOverride':
       return handleDarkModeSetSiteOverride(msg.hostname, msg.override);
 
@@ -1764,6 +1816,9 @@ async function handleMessage(
 
     case 'darkmode:preview':
       return handleDarkModePreview(msg.hostname);
+
+    case 'darkmode:preview:stop':
+      return handleDarkModePreviewStop(msg.hostname);
 
     case 'cosmetic:refresh':
     case 'darkmode:refresh':
@@ -2058,6 +2113,19 @@ async function insertableSheets(origin: SheetOrigin): Promise<string[]> {
  * A single executeScript lands the data files and the runtime together, targeted at the
  * document that asked rather than its frame slot (B26).
  */
+function isYoutubeDomain(host: string): boolean {
+  return (
+    host === 'youtube.com' ||
+    host.endsWith('.youtube.com') ||
+    host === 'youtube-nocookie.com' ||
+    host.endsWith('.youtube-nocookie.com') ||
+    host === 'youtu.be' ||
+    host.endsWith('.youtu.be') ||
+    host === 'youtubekids.com' ||
+    host.endsWith('.youtubekids.com')
+  );
+}
+
 async function handleScriptlets(
   msg: Extract<Message, { type: 'scriptlets:get' }>,
   sender: chrome.runtime.MessageSender,
@@ -2074,19 +2142,26 @@ async function handleScriptlets(
   ) {
     return { allowlisted: true, injected: false };
   }
+  const extraFiles: string[] = [];
+  if (!msg.registered && sender.frameId && settings.youtubeBlockSponsored !== false && isYoutubeDomain(frameHost)) {
+    const reg = await chrome.scripting
+      .getRegisteredContentScripts({ ids: [YOUTUBE_FRAME_SCRIPTLETS_SCRIPT_ID] })
+      .catch(() => []);
+    if (!reg.length) extraFiles.push('scriptlets-youtube-frames.js');
+  }
   const ids = enabledListIds(settings);
   const live = msg.registered ? await liveShardFiles() : null;
   // The usual case for a top frame: every registration is in place, so there is nothing to
   // look up (the host index is only built when a frame actually needs it).
   if (
+    !extraFiles.length &&
     live &&
     shardRegistrations(SHARDS, ids).every((r) => (live.get(r.id) ?? []).join('\n') === r.js.join('\n'))
   ) {
     return { allowlisted: false, injected: false };
   }
   const plan = frameHost ? planShardInjection(SHARDS, frameHost, ids) : null;
-  if (!plan) return { allowlisted: false, injected: false };
-  let groups = plan.registrations;
+  let groups = plan?.registrations ?? [];
   if (live) {
     groups = groups.map((g) => {
       // A registered bundle already ran every data file inside it.
@@ -2094,12 +2169,14 @@ async function handleScriptlets(
       return { id: g.id, files: g.files.filter((f) => !ran.includes(f)) };
     });
   }
-  const files = groups.flatMap((g) => g.files);
-  if (!files.length) return { allowlisted: false, injected: false };
-  return { allowlisted: false, injected: await injectScriptletFallback(files, sender) };
+  const shardFiles = groups.flatMap((g) => g.files);
+  const injectFiles: string[] = [...extraFiles];
+  if (shardFiles.length) injectFiles.push(...shardFiles, SHARDS.fallback, SCRIPTLET_RUNTIME_FILE);
+  if (!injectFiles.length) return { allowlisted: false, injected: false };
+  return { allowlisted: false, injected: await injectScriptletFiles(injectFiles, sender) };
 }
 
-async function injectScriptletFallback(
+async function injectScriptletFiles(
   files: string[],
   sender: chrome.runtime.MessageSender,
 ): Promise<boolean> {
@@ -2115,7 +2192,7 @@ async function injectScriptletFallback(
       target,
       world: 'MAIN',
       injectImmediately: true,
-      files: [...files, SHARDS.fallback, SCRIPTLET_RUNTIME_FILE],
+      files,
     });
     return true;
   } catch (e) {
@@ -2202,11 +2279,13 @@ async function handleBreakageReport(hostname: string): Promise<BreakageReport> {
   }
   const { rows, degraded } = await buildListRows(settings);
   const license = await loadLicense();
+  const darkUnlocked = isDarkModeUnlocked(isLicenseEffectivelyPaid(license));
   const dark = resolveDarkModeForHost({
-    paid: isLicenseEffectivelyPaid(license),
+    paid: darkUnlocked,
     enabled: settings.darkModeEnabled,
     overrides: settings.darkModeSiteOverrides,
     hostname: host,
+    schedule: settings.darkModeSchedule,
   });
   const custom = customCosmeticsFor(settings.customFilters, host);
   return buildBreakageReport({
@@ -2224,7 +2303,7 @@ async function handleBreakageReport(hostname: string): Promise<BreakageReport> {
     refusedLists: rows.filter((l) => l.refused).map((l) => l.id),
     customRules: custom.hide.length + custom.unhide.length + (custom.procedural?.length ?? 0),
     guards: guardStateFor(host, settings),
-    darkMode: isLicenseEffectivelyPaid(license) ? dark.apply : null,
+    darkMode: darkUnlocked ? dark.apply : null,
     youtube: YOUTUBE_HOST_RE.test(host)
       ? {
           sponsored: settings.youtubeBlockSponsored !== false,
@@ -2594,7 +2673,12 @@ async function handleGuardHit(
   }
   // Pop-ups and click traps name where they lead, which the page chose: only the same
   // destination turning up on several unrelated sites counts (withPopupEvidence).
-  if ((hit.kind === 'popup' || hit.kind === 'clickjack') && offender && offender !== host) {
+  if (
+    (hit.kind === 'popup' || hit.kind === 'clickjack') &&
+    msg.learnable !== false &&
+    offender &&
+    offender !== host
+  ) {
     void learnFromHit('popup', offender, host).catch((e) =>
       console.error('[StampStack] learning from a pop-up failed', e),
     );
@@ -3140,9 +3224,17 @@ async function handleSiteFixList(): Promise<SiteRulesData> {
 }
 
 /** Settings as a portable JSON document (no license state — that is tied to the purchase). */
-async function handleSettingsExport(): Promise<{ json: string }> {
+async function handleSettingsExport(): Promise<{ ok: boolean; json?: string; locked?: boolean; error?: string }> {
+  const license = await loadLicense();
+  if (isBackupExportLocked(isLicenseEffectivelyPaid(license))) {
+    return {
+      ok: false,
+      locked: true,
+      error: 'Rule backup and export require the StampStack Pro bundle.',
+    };
+  }
   const s = await loadSettings();
-  return { json: JSON.stringify(buildSettingsExportDocument(s), null, 2) };
+  return { ok: true, json: JSON.stringify(buildSettingsExportDocument(s), null, 2) };
 }
 
 async function handleSettingsImport(json: string): Promise<SettingsImportResult> {
@@ -3263,16 +3355,19 @@ async function buildDarkModeData(
   hostname: string | null | undefined,
 ): Promise<DarkModeData> {
   const licenseData = toLicenseData(license);
+  const unlocked = isDarkModeUnlocked(licenseData.paid);
+  const schedule = normalizeDarkModeSchedule(settings.darkModeSchedule);
   const host = hostname ? normalizeHostname(hostname) : null;
   const restricted = !!(host && isExtensionRestrictedHostname(host));
   const resolved = resolveDarkModeForHost({
-    paid: licenseData.paid,
+    paid: unlocked,
     enabled: settings.darkModeEnabled,
     overrides: settings.darkModeSiteOverrides,
     hostname: host,
+    schedule,
   });
   return {
-    paid: licenseData.paid,
+    paid: unlocked,
     enabled: settings.darkModeEnabled,
     apply: restricted ? false : resolved.apply,
     hostname: host,
@@ -3280,6 +3375,9 @@ async function buildDarkModeData(
     restricted,
     siteOverrides: { ...settings.darkModeSiteOverrides },
     license: licenseData,
+    schedule,
+    monetizationMode: STAMPSTACK_MONETIZATION_MODE,
+    backupLocked: isBackupExportLocked(licenseData.paid),
   };
 }
 
@@ -3329,7 +3427,7 @@ async function loadDarkPreview(): Promise<DarkPreview | null> {
 async function handleDarkModePreview(hostname: string): Promise<DarkModeData> {
   const license = await loadLicense();
   const host = normalizeHostname(String(hostname ?? ''));
-  if (isLicenseEffectivelyPaid(license) || !host || isExtensionRestrictedHostname(host)) {
+  if (isDarkModeUnlocked(isLicenseEffectivelyPaid(license)) || !host || isExtensionRestrictedHostname(host)) {
     return handleDarkModeGet(host || null);
   }
   const now = Date.now();
@@ -3338,6 +3436,19 @@ async function handleDarkModePreview(hostname: string): Promise<DarkModeData> {
     void refreshDarkModeInOpenTabs();
   }
   return handleDarkModeGet(host);
+}
+
+async function handleDarkModePreviewStop(hostname?: string | null): Promise<DarkModeData> {
+  const preview = await loadDarkPreview();
+  const now = Date.now();
+  if (preview && darkPreviewActive(preview, now)) {
+    await chrome.storage.local.set({
+      [DARK_PREVIEW_KEY]: { ...preview, until: preview.startedAt },
+    });
+    void refreshDarkModeInOpenTabs();
+  }
+  const host = hostname ? normalizeHostname(String(hostname)) : '';
+  return handleDarkModeGet(host || null);
 }
 
 /**
@@ -3366,12 +3477,26 @@ async function handleDarkModeGetForPage(
 
 async function handleDarkModeSetEnabled(enabled: boolean): Promise<DarkModeData> {
   const license = await loadLicense();
-  if (!isLicenseEffectivelyPaid(license) || typeof enabled !== 'boolean') {
+  if (!isDarkModeUnlocked(isLicenseEffectivelyPaid(license)) || typeof enabled !== 'boolean') {
     const settings = await loadSettings();
     return buildDarkModeData(settings, license, null);
   }
   await mutateSettings((s) => {
     s.darkModeEnabled = enabled;
+  });
+  await syncDarkModeNow(license);
+  return handleDarkModeGet();
+}
+
+async function handleDarkModeSetSchedule(schedule: DarkModeSchedule): Promise<DarkModeData> {
+  const license = await loadLicense();
+  if (isCustomScheduleLocked(isLicenseEffectivelyPaid(license))) {
+    const settings = await loadSettings();
+    return buildDarkModeData(settings, license, null);
+  }
+  const clean = normalizeDarkModeSchedule(schedule);
+  await mutateSettings((s) => {
+    s.darkModeSchedule = clean;
   });
   await syncDarkModeNow(license);
   return handleDarkModeGet();
@@ -3386,7 +3511,7 @@ async function handleDarkModeSetSiteOverride(
   const host = siteRuleKeyFromInput(String(hostname ?? ''));
   const license = await loadLicense();
   const valid = override === null || override === 'on' || override === 'off';
-  if (!isLicenseEffectivelyPaid(license) || !host || !valid) {
+  if (!isDarkModeUnlocked(isLicenseEffectivelyPaid(license)) || !host || !valid) {
     const settings = await loadSettings();
     return buildDarkModeData(settings, license, host || null);
   }

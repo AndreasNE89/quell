@@ -2,6 +2,17 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
+## 2.7.1
+
+Smart Dark Mode unlocked for all users, plus schedule support and hardening fixes.
+
+- **Smart Dark Mode unlocked for everyone.** Dark Mode and site rules now work without a paywall,
+  including a configurable schedule option and an unobtrusive link to Pryglass for Safari/iOS/Mac.
+- **Feedback & sister extensions.** The popup and Settings footers add Send feedback and include
+  TagSentry in the sister extensions line.
+- **Reliability & security fixes.** Improved service-worker and dark-mode hardening with zero new
+  permissions or filter-list changes.
+
 ## 2.7.0
 
 New languages and a way to try dark mode. Blocking, permissions and filter lists are unchanged

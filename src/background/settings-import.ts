@@ -9,6 +9,7 @@
 // this install and named in the answer.
 
 import type { Settings, SiteFixLevel, DarkModeSiteOverride } from '../shared/types.js';
+import { isValidScheduleTime, normalizeDarkModeSchedule } from '../shared/dark-mode.js';
 import { siteRuleKey } from '../shared/site-rules.js';
 import { normalizeHostname, isValidMatchPatternHost } from '../shared/hostname.js';
 
@@ -126,6 +127,20 @@ export function sanitizeImportedSettings(raw: unknown): SanitizedImport {
       }
       out.darkModeSiteOverrides = overrides;
     } else ignored.push('darkModeSiteOverrides');
+  }
+
+  if (has('darkModeSchedule')) {
+    const v = raw.darkModeSchedule;
+    if (
+      isPlainObject(v) &&
+      typeof v.enabled === 'boolean' &&
+      typeof v.start === 'string' &&
+      isValidScheduleTime(v.start) &&
+      typeof v.end === 'string' &&
+      isValidScheduleTime(v.end)
+    ) {
+      out.darkModeSchedule = normalizeDarkModeSchedule(v);
+    } else ignored.push('darkModeSchedule');
   }
 
   if (has('sponsorBlockCategories')) {

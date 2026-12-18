@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import {  fileURLToPath , pathToFileURL } from 'node:url';
 import { rmSync, readFileSync } from 'node:fs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,7 +32,7 @@ export { LICENSE_GRACE_MS, LICENSE_FUTURE_SKEW_MS } from './src/shared/constants
     platform: 'neutral',
     outfile,
   });
-  mod = await import(`file://${outfile}?t=${Date.now()}`);
+  mod = await import(`${pathToFileURL(outfile).href}?t=${Date.now()}`);
   process.on('exit', () => {
     try {
       rmSync(outfile);

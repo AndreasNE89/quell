@@ -271,6 +271,7 @@ function hideReportedFrame(source: MessageEventSource): void {
     if (!onlyWrapsFrame(p)) break;
     if (isMaxZFixed(p)) target = p;
   }
+  if (hidden.has(frame) || hidden.has(target)) return;
   hideEl(target);
   reportGuardHit('overlay', frameHost(frame));
   const parent = target.parentElement;
@@ -326,7 +327,7 @@ function scheduleScan(): void {
   // Templates are often appended empty and filled a moment later.
   followUpTimer = setTimeout(() => {
     followUpTimer = null;
-    scheduleScan();
+    if (scanTimer === null) scanTimer = setTimeout(scanNow, SCAN_THROTTLE_MS);
   }, FOLLOW_UP_MS);
 }
 

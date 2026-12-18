@@ -10,7 +10,6 @@ import type {
   CosmeticResponse,
   ScriptletsResponse,
   YoutubeOptionsData,
-  Settings,
 } from '../shared/types.js';
 import { STORAGE_KEY } from '../shared/constants.js';
 import { injectSpecificCss } from './specific-css.js';
@@ -18,7 +17,6 @@ import { ProceduralRunner, type ProceduralRuleInput } from './procedural-runner.
 import {
   applyYoutubeFeatures,
   watchYoutubeSpa,
-  youtubeOptsFromSettings,
   isYoutubeHost,
   stopYoutubeFeatures,
 } from './youtube-ui.js';
@@ -96,29 +94,20 @@ function onYoutubeStorageChanged(host: string): void {
 
 async function refreshYoutubeOpts(host: string): Promise<void> {
   try {
-    const raw = await send({ type: 'youtube:getOptions', hostname: host, topHost: frameScope().top });
-    youtubeOpts = raw as YoutubeOptionsData | null;
-    if (youtubeOpts) applyYoutubeFeatures(youtubeOpts);
+    const raw = await sendWithRetry<YoutubeOptionsData>({
+      type: 'youtube:getOptions',
+      hostname: host,
+      topHost: frameScope().top,
+    });
+    if (orphaned()) return;
+    if (raw) {
+      youtubeOpts = raw;
+      applyYoutubeFeatures(youtubeOpts);
+    }
     refreshSponsorBlock();
   } catch {
-    /* SW may be asleep; storage bootstrap already applied */
+    /* SW unavailable */
   }
-}
-
-/**
- * Host of the page this frame belongs to, for the storage fast path below. The service worker
- * decides the same way from the tab: a YouTube embed follows the site it is embedded in.
- */
-function pageHost(): string {
-  if (window === window.top) return location.hostname;
-  try {
-    const origins = location.ancestorOrigins;
-    const top = origins?.[origins.length - 1];
-    if (top && top !== 'null') return new URL(top).hostname;
-  } catch {
-    /* opaque or unavailable: fall back to this frame */
-  }
-  return location.hostname;
 }
 
 /** Shorts redirect + hide must start before cosmetic:get (can take hundreds of ms). */
@@ -129,20 +118,6 @@ function bootstrapYoutube(host: string): void {
   startSponsorBlock({ getOpts: () => youtubeOpts });
   teardowns.push(stopYoutubeFeatures, stopSponsorBlock);
   onYoutubeStorageChanged(host);
-  try {
-    void chrome.storage.local
-      .get(STORAGE_KEY)
-      .then((stored) => {
-        const partial = stored[STORAGE_KEY] as Partial<Settings> | undefined;
-        if (!partial) return;
-        youtubeOpts = youtubeOptsFromSettings(partial, pageHost());
-        applyYoutubeFeatures(youtubeOpts);
-        refreshSponsorBlock();
-      })
-      .catch(() => {});
-  } catch {
-    /* storage closed to content scripts: youtube:getOptions below answers instead */
-  }
   void refreshYoutubeOpts(host);
 }
 

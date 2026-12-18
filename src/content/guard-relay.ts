@@ -48,7 +48,12 @@ function sendCtl(ctl: GuardCtl): void {
  * its own host (an ad frame the overlay guard blanked); the worker checks it against the URL
  * Chrome gives for the sender and learns from nothing else a page could have written.
  */
-export function reportGuardHit(kind: GuardKind, offenderHost?: string, self = false): void {
+export function reportGuardHit(
+  kind: GuardKind,
+  offenderHost?: string,
+  self = false,
+  learnable = true,
+): void {
   if (sentCount >= MAX_HITS_PER_PAGE) return;
   const key = `${kind}|${offenderHost ?? ''}|${self ? 1 : 0}`;
   const t = Date.now();
@@ -62,6 +67,7 @@ export function reportGuardHit(kind: GuardKind, offenderHost?: string, self = fa
     topHost: frameScope().top,
     ...(offenderHost ? { offenderHost } : {}),
     ...(self ? { self: true } : {}),
+    ...(learnable === false ? { learnable: false } : {}),
   };
   try {
     void chrome.runtime.sendMessage(msg).catch(() => {});
@@ -80,28 +86,37 @@ export function startGuardRelay(): () => void {
   if (started) return detach ?? (() => {});
   started = true;
   const preParse = (): boolean =>
-    !document.documentElement || document.documentElement.childElementCount === 0;
+    document.readyState === 'loading' &&
+    (!document.documentElement || document.documentElement.childElementCount === 0);
 
   const onHit = (e: Event): void => {
     const hit = parseGuardHit((e as CustomEvent).detail);
-    if (hit) reportGuardHit(hit.kind, hit.offenderHost);
+    if (hit) reportGuardHit(hit.kind, hit.offenderHost, false, hit.learnable !== false);
   };
   const onHello = (e: Event): void => {
     const t = (e as CustomEvent).detail;
     if (token || !isGuardToken(t) || !preParse()) return;
     token = t;
     document.removeEventListener(GUARD_HELLO_EVENT, onHello);
+    document.removeEventListener('DOMContentLoaded', onDomReady);
     document.addEventListener(guardHitEvent(t), onHit);
     sendCtl({ ack: true, ...pendingCtl });
     pendingCtl = {};
   };
-  document.addEventListener(GUARD_HELLO_EVENT, onHello);
-  // The MAIN script may have run first and announced itself to nobody: ask once more.
-  // A hello once the parser has started could come from the page (onHello refuses it): where no
-  // MAIN script runs (setting off, an excluded host, an about:blank frame) nothing is relayed.
-  if (preParse()) document.dispatchEvent(new CustomEvent(GUARD_PING_EVENT));
+  const onDomReady = (): void => {
+    document.removeEventListener(GUARD_HELLO_EVENT, onHello);
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener(GUARD_HELLO_EVENT, onHello);
+    document.addEventListener('DOMContentLoaded', onDomReady, { once: true });
+    // The MAIN script may have run first and announced itself to nobody: ask once more.
+    // A hello once the parser has started could come from the page (onHello refuses it): where no
+    // MAIN script runs (setting off, an excluded host, an about:blank frame) nothing is relayed.
+    if (preParse()) document.dispatchEvent(new CustomEvent(GUARD_PING_EVENT));
+  }
   detach = () => {
     document.removeEventListener(GUARD_HELLO_EVENT, onHello);
+    document.removeEventListener('DOMContentLoaded', onDomReady);
     if (token) document.removeEventListener(guardHitEvent(token), onHit);
   };
   return detach;

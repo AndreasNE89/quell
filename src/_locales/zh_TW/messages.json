@@ -45,7 +45,7 @@
     "message": "攔截次數（僅開發版）"
   },
   "options_buy_dark_mode_2": {
-    "message": "購買深色模式（US$$2）"
+    "message": "購買 Pro 套裝 (US$$4.99)"
   },
   "options_buy_dark_mode_price": {
     "message": "購買深色模式（$PRICE$）",
@@ -1390,6 +1390,9 @@
       }
     }
   },
+  "popup_dark_preview_stop": {
+    "message": "停止試用"
+  },
   "options_more_from_maker": {
     "message": "同一開發者的其他擴充功能："
   },
@@ -1404,5 +1407,38 @@
   },
   "options_sibling_tamis": {
     "message": "依作者的國家或語言篩選 X 上的貼文"
+  },
+  "options_dark_mode_free": {
+    "message": "智慧深色模式"
+  },
+  "options_dark_free_desc": {
+    "message": "使用柔和霧面深色主題智慧調暗一般網頁，現已對所有使用者免費開放。原本就是深色的介面維持不變，且不受暫停與允許清單影響。"
+  },
+  "options_dark_included_free": {
+    "message": "已對所有 StampStack 使用者免費解鎖。"
+  },
+  "options_pryglass_callout": {
+    "message": "使用 Safari、iPhone 或 Mac？歡迎體驗本機優先的追蹤器防護應用 Pryglass："
+  },
+  "options_pryglass_link": {
+    "message": "在 App Store 下載 Pryglass →"
+  },
+  "popup_pryglass_link": {
+    "message": "Safari / iPhone / Mac 使用者歡迎試用 Pryglass →"
+  },
+  "options_dark_schedule_title": {
+    "message": "自訂排程"
+  },
+  "options_dark_schedule_hint": {
+    "message": "僅在以下當地時段內啟用全域深色模式"
+  },
+  "options_dark_schedule_start": {
+    "message": "開始"
+  },
+  "options_dark_schedule_end": {
+    "message": "結束"
+  },
+  "options_backup_bundle_locked": {
+    "message": "匯出規則備份包含在上方的 StampStack Pro 套裝解鎖中。"
   }
 }

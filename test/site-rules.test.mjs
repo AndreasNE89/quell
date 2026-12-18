@@ -35,7 +35,9 @@ test('ordinary hosts cover their subdomains; refused suffix look-alikes cover th
   assert.equal(m.siteRuleScope('www.example.com'), 'domain');
   assert.equal(m.siteRuleScope('10.0.0.1'), 'domain');
   assert.equal(m.siteRuleScope('localhost'), 'domain');
-  for (const host of ['go.dev', 'lg.com', 'wordpress.com', 'codesandbox.io', 'intranet', 'nas', 'github.io', 'co.uk']) {
+  assert.equal(m.siteRuleScope('go.dev'), 'domain');
+  assert.equal(m.siteRuleScope('lg.com'), 'domain');
+  for (const host of ['wordpress.com', 'codesandbox.io', 'intranet', 'nas', 'github.io', 'co.uk']) {
     assert.equal(m.siteRuleScope(host), 'exact', host);
   }
 });
@@ -54,7 +56,7 @@ test('hosts no rule can hold say why', () => {
 
 test('an exact entry never reaches a subdomain, a tenant or a sibling under the suffix', () => {
   assert.equal(m.siteRuleCovers('go.dev', 'go.dev'), true);
-  assert.equal(m.siteRuleCovers('go.dev', 'pkg.go.dev'), false);
+  assert.equal(m.siteRuleCovers('go.dev', 'pkg.go.dev'), true);
   assert.equal(m.siteRuleCovers('wordpress.com', 'wordpress.com'), true);
   assert.equal(m.siteRuleCovers('wordpress.com', 'someblog.wordpress.com'), false);
   assert.equal(m.siteRuleCovers('github.io', 'someone.github.io'), false);
@@ -68,7 +70,7 @@ test('an exact entry never reaches a subdomain, a tenant or a sibling under the 
 });
 
 test('match patterns and DNR conditions carry the same scope', () => {
-  assert.deepEqual(m.siteRuleMatchPatterns('go.dev'), ['*://go.dev/*']);
+  assert.deepEqual(m.siteRuleMatchPatterns('wordpress.com'), ['*://wordpress.com/*']);
   assert.deepEqual(m.siteRuleMatchPatterns('intranet'), ['*://intranet/*']);
   assert.deepEqual(m.siteRuleMatchPatterns('example.com'), [
     '*://example.com/*',
@@ -77,12 +79,12 @@ test('match patterns and DNR conditions carry the same scope', () => {
   ]);
   assert.deepEqual(m.siteRuleMatchPatterns('[::1]'), []);
   assert.deepEqual(m.siteRuleDnrConditions('example.com'), [{ requestDomains: ['example.com'] }]);
-  // requestDomains alone would cover every host under go.dev, an anchored URL alone also
-  // `https://go.dev@evil.example/`; together they cover go.dev alone (checked against Chromium's
+  // requestDomains alone would cover every host under wordpress.com, an anchored URL alone also
+  // `https://wordpress.com@evil.example/`; together they cover wordpress.com alone (checked against Chromium's
   // testMatchOutcome in site-rules-chromium.test.mjs).
-  assert.deepEqual(m.siteRuleDnrConditions('go.dev'), [
-    { urlFilter: '|https://go.dev^', requestDomains: ['go.dev'] },
-    { urlFilter: '|http://go.dev^', requestDomains: ['go.dev'] },
+  assert.deepEqual(m.siteRuleDnrConditions('wordpress.com'), [
+    { urlFilter: '|https://wordpress.com^', requestDomains: ['wordpress.com'] },
+    { urlFilter: '|http://wordpress.com^', requestDomains: ['wordpress.com'] },
   ]);
   assert.deepEqual(m.siteRuleDnrConditions('[::1]'), []);
 });
@@ -96,10 +98,11 @@ test('Options input becomes the key the popup would store', () => {
   assert.equal(m.siteRuleKeyFromInput('http://[::1]/'), '');
 });
 
-test('a repair step on go.dev applies there and nowhere under it', () => {
-  const fixes = { 'go.dev': 'cosmetics', 'example.com': 'injection' };
-  assert.equal(m.resolveSiteFix('go.dev', fixes), 'cosmetics');
-  assert.equal(m.resolveSiteFix('pkg.go.dev', fixes), null);
+test('a repair step on an exact host applies there and nowhere under it', () => {
+  const fixes = { 'wordpress.com': 'cosmetics', 'example.com': 'injection', 'go.dev': 'cosmetics' };
+  assert.equal(m.resolveSiteFix('wordpress.com', fixes), 'cosmetics');
+  assert.equal(m.resolveSiteFix('someblog.wordpress.com', fixes), null);
+  assert.equal(m.resolveSiteFix('pkg.go.dev', fixes), 'cosmetics');
   assert.equal(m.resolveSiteFix('forum.example.com', fixes), 'injection');
 });
 

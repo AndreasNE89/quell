@@ -45,7 +45,7 @@
     "message": "blocked count (dev only)"
   },
   "options_buy_dark_mode_2": {
-    "message": "Buy dark mode (US$$2)"
+    "message": "Buy Pro bundle (US$$4.99)"
   },
   "options_buy_dark_mode_price": {
     "message": "Buy dark mode ($PRICE$)",
@@ -1392,6 +1392,10 @@
       }
     }
   },
+  "popup_dark_preview_stop": {
+    "message": "Stop preview",
+    "description": "Button in the popup to stop the active 10-minute dark mode preview early."
+  },
   "options_more_from_maker": {
     "message": "More from the same developer:",
     "description": "Footer of the settings page, followed by links to the developer's other extensions."
@@ -1411,5 +1415,38 @@
   "options_sibling_tamis": {
     "message": "Filter posts on X by the author's country or language",
     "description": "Tooltip for the Tamis link in the settings footer."
+  },
+  "options_dark_mode_free": {
+    "message": "Smart dark mode"
+  },
+  "options_dark_free_desc": {
+    "message": "Darkens ordinary web pages with a smart, matte dark theme — unlocked free for everyone. Surfaces that are already dark are left as they are, independent of pause and the site allowlist."
+  },
+  "options_dark_included_free": {
+    "message": "Unlocked free for all StampStack users."
+  },
+  "options_pryglass_callout": {
+    "message": "On Safari, iPhone, or Mac? Try Pryglass for local-first tracker protection and site trust scores:"
+  },
+  "options_pryglass_link": {
+    "message": "Get Pryglass on the App Store →"
+  },
+  "popup_pryglass_link": {
+    "message": "On Safari, iPhone, or Mac? Try Pryglass →"
+  },
+  "options_dark_schedule_title": {
+    "message": "Custom schedule"
+  },
+  "options_dark_schedule_hint": {
+    "message": "Only turn global dark mode on between these local times"
+  },
+  "options_dark_schedule_start": {
+    "message": "Start"
+  },
+  "options_dark_schedule_end": {
+    "message": "End"
+  },
+  "options_backup_bundle_locked": {
+    "message": "Exporting rule backups is included in the StampStack Pro bundle unlock above."
   }
 }

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import {  fileURLToPath , pathToFileURL } from 'node:url';
 import { rmSync } from 'node:fs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -21,7 +21,7 @@ before(async () => {
     outfile,
     logLevel: 'silent',
   });
-  m = await import(`file://${outfile}?t=${Date.now()}`);
+  m = await import(`${pathToFileURL(outfile).href}?t=${Date.now()}`);
   process.on('exit', () => {
     try {
       rmSync(outfile);

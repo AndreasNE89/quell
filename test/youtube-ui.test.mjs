@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import {  fileURLToPath , pathToFileURL } from 'node:url';
 import { rmSync } from 'node:fs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,7 +22,7 @@ before(async () => {
     platform: 'neutral',
     outfile,
   });
-  ({ youtubeOptsFromSettings } = await import(`file://${outfile}`));
+  ({ youtubeOptsFromSettings } = await import(`${pathToFileURL(outfile).href}`));
   rmSync(outfile, { force: true });
 });
 

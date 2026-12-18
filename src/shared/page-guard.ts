@@ -61,6 +61,7 @@ export interface GuardCtl {
 export interface GuardHit {
   kind: GuardKind;
   offenderHost?: string;
+  learnable?: boolean;
 }
 
 const HOST_RE = /^[a-z0-9.-]{1,253}$/;
@@ -77,10 +78,13 @@ export function parseGuardHit(raw: unknown): GuardHit | null {
     }
   }
   if (!v || typeof v !== 'object') return null;
-  const o = v as { kind?: unknown; offenderHost?: unknown };
+  const o = v as { kind?: unknown; offenderHost?: unknown; learnable?: unknown };
   if (!isGuardKind(o.kind)) return null;
   const host = typeof o.offenderHost === 'string' ? o.offenderHost.trim().toLowerCase() : '';
-  return HOST_RE.test(host) && host.includes('.') ? { kind: o.kind, offenderHost: host } : { kind: o.kind };
+  const learnable = o.learnable === false ? { learnable: false } : {};
+  return HOST_RE.test(host) && host.includes('.')
+    ? { kind: o.kind, offenderHost: host, ...learnable }
+    : { kind: o.kind, ...learnable };
 }
 
 // ---------------------------------------------------------------------------

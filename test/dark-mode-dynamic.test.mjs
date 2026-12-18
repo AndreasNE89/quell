@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import {  fileURLToPath , pathToFileURL } from 'node:url';
 import { rmSync } from 'node:fs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,7 +28,7 @@ export { THEME_ATTRIBUTE_FILTER } from './src/content/dark-mode-dynamic.ts';`,
     platform: 'neutral',
     outfile,
   });
-  mod = await import(`file://${outfile}?t=${Date.now()}`);
+  mod = await import(`${pathToFileURL(outfile).href}?t=${Date.now()}`);
   rmSync(outfile, { force: true });
 });
 

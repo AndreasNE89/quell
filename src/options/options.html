@@ -94,13 +94,17 @@
       </section>
 
       <section>
-        <h2 data-i18n="options_dark_mode_paid">Dark mode (paid)</h2>
-        <p class="hint" data-i18n="options_optional_one_time_unlock_that_darkens_ordinary">
+        <h2 id="darkSectionTitle" data-i18n="options_dark_mode_paid">Dark mode (paid)</h2>
+        <p class="hint" id="darkSectionDesc" data-i18n="options_optional_one_time_unlock_that_darkens_ordinary">
           Optional one-time unlock that darkens ordinary web pages with a smart, matte dark theme.
           Surfaces that are already dark are left as they are.
           Independent of pause and the site allowlist — ad blocking stays free.
-          Reinstalling? Use Restore purchase with the email from your ExtensionPay / Stripe receipt.
+          Reinstalling? Use Restore purchase with the email from your receipt.
         </p>
+        <div class="pryglass-callout" id="pryglassCallout" hidden>
+          <span data-i18n="options_pryglass_callout">Smart Dark Mode is unlocked free for everyone. On Safari, iPhone, or Mac, try Pryglass for local-first tracker protection &amp; site trust scores:</span>
+          <a id="pryglassLink" href="https://apps.apple.com/app/id6761009625" target="_blank" rel="noopener" data-i18n="options_pryglass_link">Get Pryglass on the App Store →</a>
+        </div>
         <div class="lists">
           <div class="list-item">
             <div class="list-info">
@@ -115,7 +119,7 @@
           </div>
         </div>
         <div class="dark-actions">
-          <button type="button" class="btn" id="darkBuy" data-i18n="options_buy_dark_mode_2">Buy dark mode (US$2)</button>
+          <button type="button" class="btn" id="darkBuy" data-i18n="options_buy_dark_mode_2">Buy dark mode (US$4.99)</button>
           <button type="button" class="btn btn-secondary" id="darkRestore" data-i18n="popup_restore_purchase">Restore purchase</button>
           <button type="button" class="btn btn-secondary" id="darkRefresh" data-i18n="options_refresh_license">Refresh license</button>
           <button type="button" class="btn btn-secondary" id="darkDevUnlock" hidden data-i18n="popup_dev_unlock_unpacked">
@@ -125,6 +129,22 @@
         <p class="hint" id="darkActionHint" role="status"></p>
         <!-- Paid only: an unpaid add was refused by the worker and the form cleared itself anyway. -->
         <div id="darkOverridesBlock" hidden>
+          <div class="lists dark-schedule-list">
+            <div class="list-item">
+              <div class="list-info">
+                <div class="list-title" data-i18n="options_dark_schedule_title">Custom schedule</div>
+                <div class="list-meta" data-i18n="options_dark_schedule_hint">Only turn global dark mode on between these local times</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="darkScheduleEnabled" aria-label="Custom schedule" data-i18n-attr="aria-label:options_dark_schedule_title" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="schedule-row" id="darkScheduleTimes">
+              <label><span data-i18n="options_dark_schedule_start">Start</span> <input type="time" id="darkScheduleStart" value="20:00" /></label>
+              <label><span data-i18n="options_dark_schedule_end">End</span> <input type="time" id="darkScheduleEnd" value="07:00" /></label>
+            </div>
+          </div>
           <h3 class="subhead" data-i18n="options_per_site_overrides">Per-site overrides</h3>
           <p class="hint" data-i18n="options_force_on_or_off_for_specific_hostnames">Force on or off for specific hostnames. Clear an entry to follow the global toggle.</p>
           <div id="darkOverrides" class="lists" data-i18n="options_none_yet">None yet.</div>
@@ -294,6 +314,7 @@
           <button type="button" class="btn btn-secondary" id="importBtn" data-i18n="options_import_settings">Import settings…</button>
           <input type="file" id="importFile" accept="application/json,.json" hidden />
         </div>
+        <p class="hint" id="backupLockNote" hidden data-i18n="options_backup_bundle_locked">Exporting rule backups is included in the StampStack Pro bundle unlock above.</p>
         <p class="hint" id="backupStatus" role="status"></p>
       </section>
 

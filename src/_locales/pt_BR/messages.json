@@ -45,7 +45,7 @@
     "message": "bloqueados (só desenvolvimento)"
   },
   "options_buy_dark_mode_2": {
-    "message": "Comprar modo escuro (US$$2)"
+    "message": "Comprar pacote Pro (US$$4.99)"
   },
   "options_buy_dark_mode_price": {
     "message": "Comprar modo escuro ($PRICE$)",
@@ -1390,6 +1390,9 @@
       }
     }
   },
+  "popup_dark_preview_stop": {
+    "message": "Parar teste"
+  },
   "options_more_from_maker": {
     "message": "Mais do mesmo desenvolvedor:"
   },
@@ -1404,5 +1407,38 @@
   },
   "options_sibling_tamis": {
     "message": "Filtre posts do X pelo país ou idioma do autor"
+  },
+  "options_dark_mode_free": {
+    "message": "Modo escuro inteligente"
+  },
+  "options_dark_free_desc": {
+    "message": "Escurece páginas comuns com um tema escuro fosco inteligente, liberado gratuitamente para todos. Superfícies já escuras permanecem iguais, independente de pausa e exceções."
+  },
+  "options_dark_included_free": {
+    "message": "Liberado gratuitamente para todos os usuários do StampStack."
+  },
+  "options_pryglass_callout": {
+    "message": "No Safari, iPhone ou Mac? Experimente o Pryglass para proteção local contra rastreadores e pontuação de confiança:"
+  },
+  "options_pryglass_link": {
+    "message": "Baixar Pryglass na App Store →"
+  },
+  "popup_pryglass_link": {
+    "message": "No Safari, iPhone ou Mac? Conheça o Pryglass →"
+  },
+  "options_dark_schedule_title": {
+    "message": "Horário personalizado"
+  },
+  "options_dark_schedule_hint": {
+    "message": "Ativar o modo escuro global apenas entre estes horários locais"
+  },
+  "options_dark_schedule_start": {
+    "message": "Início"
+  },
+  "options_dark_schedule_end": {
+    "message": "Fim"
+  },
+  "options_backup_bundle_locked": {
+    "message": "A exportação de backups de regras está incluída no desbloqueio do pacote StampStack Pro acima."
   }
 }

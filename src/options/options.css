@@ -250,6 +250,52 @@ code {
   gap: 8px;
   margin: 12px 0 0;
 }
+.pryglass-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 13px;
+}
+.pryglass-callout a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pryglass-callout a:hover {
+  text-decoration: underline;
+}
+.dark-schedule-list {
+  margin-top: 12px;
+}
+.schedule-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.schedule-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.schedule-row input[type='time'] {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
 
 .override-form {
   display: flex;

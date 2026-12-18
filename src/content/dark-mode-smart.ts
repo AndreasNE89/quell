@@ -106,14 +106,15 @@ async function run(): Promise<void> {
 
   if (!data?.paid || !data.apply) {
     stopDynamicDark();
-    // Disarm the registered document_start shell — its :where(:not([data-stampstack-off]))
-    // guard stops matching, so the site's OWN html background/color-scheme return exactly
-    // (an !important counter-value would stomp them — natively-dark sites went white).
-    // Top frame only (registration is top-frame-only). Always set on unpaid/off — including
-    // first paint — so a race where the shell still injects (or a paid→unpaid refresh)
-    // cannot leave the charcoal canvas stuck without the engine.
+    // Disarm the registered document_start shell only when the user actually has paid dark mode
+    // (the shell scriptlet is registered for paid users). Never mutate the DOM on unpaid pages,
+    // which would fingerprint StampStack globally and trigger hydration warnings.
     if (isTopFrame()) {
-      document.documentElement?.setAttribute('data-stampstack-off', '');
+      if (data?.paid) {
+        document.documentElement?.setAttribute('data-stampstack-off', '');
+      } else {
+        document.documentElement?.removeAttribute('data-stampstack-off');
+      }
     }
     return;
   }

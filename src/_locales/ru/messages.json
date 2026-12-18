@@ -45,7 +45,7 @@
     "message": "заблокировано (только для разработки)"
   },
   "options_buy_dark_mode_2": {
-    "message": "Купить тёмную тему (US$$2)"
+    "message": "Купить Pro-набор (US$$4.99)"
   },
   "options_buy_dark_mode_price": {
     "message": "Купить тёмную тему ($PRICE$)",
@@ -1390,6 +1390,9 @@
       }
     }
   },
+  "popup_dark_preview_stop": {
+    "message": "Остановить пробный режим"
+  },
   "options_more_from_maker": {
     "message": "Ещё от этого разработчика:"
   },
@@ -1404,5 +1407,38 @@
   },
   "options_sibling_tamis": {
     "message": "Фильтр постов в X по стране или языку автора"
+  },
+  "options_dark_mode_free": {
+    "message": "Умная тёмная тема"
+  },
+  "options_dark_free_desc": {
+    "message": "Затемняет обычные веб-страницы матовой тёмной темой — бесплатно для всех. Уже тёмные блоки не меняются, независимо от паузы и списка исключений."
+  },
+  "options_dark_included_free": {
+    "message": "Разблокировано бесплатно для всех пользователей StampStack."
+  },
+  "options_pryglass_callout": {
+    "message": "Пользуетесь Safari, iPhone или Mac? Попробуйте Pryglass — локальная защита от трекеров и оценка доверия сайтам:"
+  },
+  "options_pryglass_link": {
+    "message": "Скачать Pryglass в App Store →"
+  },
+  "popup_pryglass_link": {
+    "message": "Для Safari, iPhone и Mac — Pryglass →"
+  },
+  "options_dark_schedule_title": {
+    "message": "Расписание"
+  },
+  "options_dark_schedule_hint": {
+    "message": "Включать общую тёмную тему только в указанные местные часы"
+  },
+  "options_dark_schedule_start": {
+    "message": "Начало"
+  },
+  "options_dark_schedule_end": {
+    "message": "Конец"
+  },
+  "options_backup_bundle_locked": {
+    "message": "Экспорт резервных копий правил входит в набор StampStack Pro выше."
   }
 }

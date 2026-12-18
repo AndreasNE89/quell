@@ -45,7 +45,7 @@
     "message": "ブロック数（開発用）"
   },
   "options_buy_dark_mode_2": {
-    "message": "ダークモードを購入（US$$2）"
+    "message": "Pro バンドルを購入 (US$$4.99)"
   },
   "options_buy_dark_mode_price": {
     "message": "ダークモードを購入（$PRICE$）",
@@ -1390,6 +1390,9 @@
       }
     }
   },
+  "popup_dark_preview_stop": {
+    "message": "試用を終了"
+  },
   "options_more_from_maker": {
     "message": "同じ開発者の拡張機能："
   },
@@ -1404,5 +1407,38 @@
   },
   "options_sibling_tamis": {
     "message": "X の投稿を投稿者の国や言語で絞り込み"
+  },
+  "options_dark_mode_free": {
+    "message": "スマートダークモード"
+  },
+  "options_dark_free_desc": {
+    "message": "通常のウェブページを落ち着いたマットなダークテーマで暗くします（全ユーザー無料解放済み）。すでに暗い画面はそのままに、一時停止や許可サイトとは独立して動作します。"
+  },
+  "options_dark_included_free": {
+    "message": "すべての StampStack ユーザーに無料で開放されています。"
+  },
+  "options_pryglass_callout": {
+    "message": "Safari・iPhone・Mac をお使いですか？ローカル完結のトラッカー対策「Pryglass」をお試しください："
+  },
+  "options_pryglass_link": {
+    "message": "App Store で Pryglass を入手 →"
+  },
+  "popup_pryglass_link": {
+    "message": "Safari・iPhone・Mac なら Pryglass →"
+  },
+  "options_dark_schedule_title": {
+    "message": "カスタムスケジュール"
+  },
+  "options_dark_schedule_hint": {
+    "message": "このローカル時間帯のみグローバルのダークモードを有効にする"
+  },
+  "options_dark_schedule_start": {
+    "message": "開始"
+  },
+  "options_dark_schedule_end": {
+    "message": "終了"
+  },
+  "options_backup_bundle_locked": {
+    "message": "ルールのバックアップ書き出しは上の StampStack Pro バンドルに含まれています。"
   }
 }
