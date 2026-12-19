@@ -438,3 +438,151 @@ test('an undo lasts for the video, through a pause and back', async () => {
   page.tick();
   assert.equal(page.video.seeks.length, 2, 'the undone segment was skipped again');
 });
+
+test('scrubbing backward after an auto-skip suppresses that segment instead of looping', async () => {
+  let now = 1_000_000;
+  Date.now = () => now;
+  try {
+    const sb = await freshModule();
+    const page = fakePage('https://www.youtube.com/watch?v=AAAAAAAAAAA', { video: fakeVideo({ duration: 600 }) });
+    const seg = { category: 'sponsor', actionType: 'skip', segment: [100, 140], UUID: 'loop-1' };
+    sb.startSponsorBlock({ getOpts: () => opts(), fetchSegments: fetcher(() => [seg]) });
+    await flush();
+
+    // Auto-skip fires on the first encounter.
+    page.video.t = 100.5;
+    page.tick();
+    assert.deepEqual(page.video.seeks, [[100.5, 140]]);
+
+    // Playback advances slightly, then user scrubs back inside [100, 140].
+    now += 2000;
+    page.video.t = 142;
+    page.tick();
+    now += 1000;
+    page.video.t = 115;
+    page.tick();
+    assert.equal(page.video.seeks.length, 1, 'scrubbing back into a skipped segment re-skipped it');
+
+    // Also verify scrubbing back slightly before the segment start suppresses it.
+    const sb2 = await freshModule();
+    const page2 = fakePage('https://www.youtube.com/watch?v=CCCCCCCCCCC', { video: fakeVideo({ duration: 600 }) });
+    sb2.startSponsorBlock({ getOpts: () => opts(), fetchSegments: fetcher(() => [seg]) });
+    await flush();
+    page2.video.t = 100.5;
+    page2.tick();
+    assert.deepEqual(page2.video.seeks, [[100.5, 140]]);
+    now += 2000;
+    page2.video.t = 142;
+    page2.tick();
+    now += 1000;
+    page2.video.t = 95;
+    page2.tick();
+    page2.video.t = 100.5;
+    page2.tick();
+    assert.equal(page2.video.seeks.length, 1, 'rewinding before start and replaying re-skipped the segment');
+
+    // Scrubbing forward into an unskipped segment still skips it.
+    const sb3 = await freshModule();
+    const page3 = fakePage('https://www.youtube.com/watch?v=DDDDDDDDDDD', { video: fakeVideo({ duration: 600 }) });
+    sb3.startSponsorBlock({ getOpts: () => opts(), fetchSegments: fetcher(() => [seg]) });
+    await flush();
+    page3.video.t = 10;
+    page3.tick();
+    page3.video.t = 115;
+    page3.tick();
+    assert.deepEqual(page3.video.seeks, [[115, 140]], 'scrubbing forward into an unskipped segment must skip');
+
+    // An ad clock reset (300 -> 0 while ad-showing) must not suppress an early segment.
+    const sb4 = await freshModule();
+    const page4 = fakePage('https://www.youtube.com/watch?v=EEEEEEEEEEE', { video: fakeVideo({ duration: 600 }) });
+    const early = { category: 'sponsor', actionType: 'skip', segment: [5, 15], UUID: 'early-1' };
+    sb4.startSponsorBlock({ getOpts: () => opts(), fetchSegments: fetcher(() => [early]) });
+    await flush();
+    page4.video.t = 300;
+    page4.tick();
+    page4.player.classes.add('ad-showing');
+    page4.video.t = 0;
+    page4.tick();
+    page4.player.classes.delete('ad-showing');
+    page4.video.t = 6;
+    page4.tick();
+    assert.deepEqual(page4.video.seeks, [[6, 15]], 'ad clock reset must not suppress an unskipped early segment');
+  } finally {
+    Date.now = realNow;
+  }
+});
+
+test('segments whose videoDuration mismatches or extends past video duration are not skipped', async () => {
+  const sb = await freshModule();
+  const page = fakePage('https://www.youtube.com/watch?v=AAAAAAAAAAA', { video: fakeVideo({ duration: 600 }) });
+  const badDur = { category: 'sponsor', actionType: 'skip', segment: [10, 25], UUID: 'drift', videoDuration: 660 };
+  const closeDur = { category: 'sponsor', actionType: 'skip', segment: [40, 55], UUID: 'close', videoDuration: 602 };
+  const noDur = { category: 'sponsor', actionType: 'skip', segment: [70, 85], UUID: 'nodur' };
+  const pastEnd = { category: 'sponsor', actionType: 'skip', segment: [580, 620], UUID: 'past' };
+  sb.startSponsorBlock({ getOpts: () => opts(), fetchSegments: fetcher(() => [badDur, closeDur, noDur, pastEnd]) });
+  await flush();
+
+  page.video.t = 12;
+  page.tick();
+  assert.deepEqual(page.video.seeks, [], 'mismatched videoDuration (660 vs 600) must not skip');
+
+  page.video.t = 42;
+  page.tick();
+  assert.deepEqual(page.video.seeks, [[42, 55]], 'videoDuration within 5s tolerance still skips');
+
+  page.video.t = 72;
+  page.tick();
+  assert.deepEqual(page.video.seeks, [[42, 55], [72, 85]], 'omitted videoDuration still skips');
+
+  page.video.t = 585;
+  page.tick();
+  assert.equal(page.video.seeks.length, 2, 'segment extending past duration + 2 must not skip');
+
+  // Unflagged short ad clip (duration 30) with main-video segment (videoDuration 600) must not skip.
+  const sbAd = await freshModule();
+  const adPage = fakePage('https://www.youtube.com/watch?v=FFFFFFFFFFF', { video: fakeVideo({ duration: 30 }) });
+  sbAd.startSponsorBlock({
+    getOpts: () => opts(),
+    fetchSegments: fetcher(() => [{ category: 'sponsor', actionType: 'skip', segment: [5, 20], UUID: 'ad-clip', videoDuration: 600 }]),
+  });
+  await flush();
+  adPage.video.t = 6;
+  adPage.tick();
+  assert.deepEqual(adPage.video.seeks, [], 'main-video segment must not skip on a 30s unflagged ad clip');
+});
+
+test('does not skip while player video id disagrees with the URL video id', async () => {
+  const sb = await freshModule();
+  const query = {
+    'ytd-watch-flexy': { getAttribute: (a) => (a === 'video-id' ? 'AAAAAAAAAAA' : null) },
+  };
+  const page = fakePage('https://www.youtube.com/watch?v=BBBBBBBBBBB', { query });
+  sb.startSponsorBlock({ getOpts: () => opts(), fetchSegments: fetcher(() => [SPONSOR]) });
+  await flush();
+
+  page.video.t = 10.5;
+  page.tick();
+  assert.deepEqual(page.video.seeks, [], 'must not skip while ytd-watch-flexy names a different video');
+
+  query['ytd-watch-flexy'] = { getAttribute: (a) => (a === 'video-id' ? 'BBBBBBBBBBB' : null) };
+  page.tick();
+  assert.deepEqual(page.video.seeks, [[10.5, 20]], 'skips once player video id matches URL');
+
+  // Title link mismatch inside #movie_player also blocks skip.
+  const sb2 = await freshModule();
+  const page2 = fakePage('https://www.youtube.com/watch?v=BBBBBBBBBBB');
+  const origQuery = page2.player.querySelector;
+  let linkHref = 'https://www.youtube.com/watch?v=AAAAAAAAAAA';
+  page2.player.querySelector = (sel) => {
+    if (sel === 'a.ytp-title-link') return { getAttribute: () => linkHref, href: linkHref };
+    return origQuery(sel);
+  };
+  sb2.startSponsorBlock({ getOpts: () => opts(), fetchSegments: fetcher(() => [SPONSOR]) });
+  await flush();
+  page2.video.t = 10.5;
+  page2.tick();
+  assert.deepEqual(page2.video.seeks, [], 'must not skip while title link names a different video');
+  linkHref = 'https://www.youtube.com/watch?v=BBBBBBBBBBB';
+  page2.tick();
+  assert.deepEqual(page2.video.seeks, [[10.5, 20]], 'skips once title link matches URL');
+});

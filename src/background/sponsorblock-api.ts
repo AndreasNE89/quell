@@ -4,6 +4,7 @@
 import {
   SPONSORBLOCK_SKIP_CATEGORIES,
   MAX_SEGMENT_SHARE,
+  MIN_SEGMENT_SECONDS,
   type SponsorSegment,
 } from '../shared/sponsorblock.js';
 
@@ -68,7 +69,8 @@ export function normalizeSegments(raw: unknown): SponsorSegment[] {
     const start = Number(seg[0]);
     const end = Number(seg[1]);
     if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) continue;
-    if (start < 0 || end - start > MAX_SEGMENT_SECONDS) continue;
+    if (start < 0 || end - start < MIN_SEGMENT_SECONDS || end - start > MAX_SEGMENT_SECONDS) continue;
+    if (typeof o.votes === 'number' && Number.isFinite(o.votes) && o.votes < 0) continue;
     // The duration the submitter saw; 0 when the submission predates the field.
     const videoDuration = Number(o.videoDuration);
     if (videoDuration > 0 && end - start > MAX_SEGMENT_SHARE * videoDuration) continue;
@@ -80,6 +82,7 @@ export function normalizeSegments(raw: unknown): SponsorSegment[] {
       actionType,
       segment: [start, end],
       UUID: typeof o.UUID === 'string' ? o.UUID : undefined,
+      ...(Number.isFinite(videoDuration) && videoDuration > 0 ? { videoDuration } : {}),
     });
   }
   // Prefer earlier segments first for stable findSkipSegment.

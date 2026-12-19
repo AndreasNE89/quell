@@ -240,6 +240,70 @@ test('should seek video to end when html5 player is ad-showing', () => {
   }
 });
 
+test('tickYoutubeAdSkipAssist ignores non-ad skip buttons and refuses to skip long main videos', () => {
+  const g = globalThis;
+  const prevDoc = Object.getOwnPropertyDescriptor(g, 'document');
+  let clicks = 0;
+  const genericSkipBtn = {
+    getAttribute: () => null,
+    disabled: false,
+    click: () => {
+      clicks++;
+    },
+  };
+  let adShowing = false;
+  let duration = 600;
+  const video = {
+    get duration() {
+      return duration;
+    },
+    currentTime: 120,
+  };
+  const player = {
+    classList: { contains: (c) => c === 'ad-showing' && adShowing },
+    querySelector: (sel) => (String(sel).includes('video') ? video : null),
+    querySelectorAll: (sel) => (String(sel).includes('skip-button') ? [genericSkipBtn] : []),
+  };
+  const doc = {
+    getElementById: (id) => (id === 'movie_player' ? player : null),
+    querySelector: (sel) => {
+      const s = String(sel);
+      if (s === '.html5-video-player') return player;
+      if (s.includes('html5-main-video') || s.includes('video-player video')) return video;
+      return null;
+    },
+    querySelectorAll: (sel) => {
+      const s = String(sel);
+      if (s.includes('button[id*="skip-button"]') && !s.includes('.ytp-ad-module') && !s.includes('.video-ads')) {
+        return [genericSkipBtn];
+      }
+      return [];
+    },
+  };
+  Object.defineProperty(g, 'document', { value: doc, configurable: true });
+  try {
+    // Not in ad-showing: unscoped button[id*="skip-button"] must never be clicked.
+    mod.tickYoutubeAdSkipAssist();
+    assert.equal(clicks, 0, 'clicked a non-ad button outside ad-showing');
+
+    // In ad-showing while main 10-minute video stream is still attached: must not seek to 600.
+    adShowing = true;
+    duration = 600;
+    video.currentTime = 120;
+    mod.tickYoutubeAdSkipAssist();
+    assert.equal(video.currentTime, 120, 'seeked a >300s main video to its end during ad-showing');
+
+    // In ad-showing with short ad duration (30s): seeks to 30 as expected.
+    duration = 30;
+    video.currentTime = 1;
+    mod.tickYoutubeAdSkipAssist();
+    assert.equal(video.currentTime, 30);
+  } finally {
+    if (prevDoc) Object.defineProperty(g, 'document', prevDoc);
+    else delete g.document;
+  }
+});
+
 test('the YouTube skip assist outlives 10 minutes and observes only the player', () => {
   // YouTube is a single-page app: one document serves every video in the tab, so the old
   // 10-minute cutoff ended skipping for every later pre-roll and mid-roll.

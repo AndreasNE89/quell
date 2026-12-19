@@ -2089,50 +2089,72 @@ function installInlinePlayerScrub(): void {
   }, 25);
 }
 
-const YT_SKIP_SEL =
-  [
-    '.ytp-ad-skip-button',
-    '.ytp-ad-skip-button-modern',
-    '.ytp-skip-ad-button',
-    '.ytp-ad-skip-button-container button',
-    '.ytp-ad-overlay-close-button',
-    'button.ytp-ad-skip-button-modern',
-    '.ytp-ad-skip-button-slot button',
-    // Newer player chrome (attribute / id variants).
-    'button[id*="skip-button"]',
-    '.ytp-skip-ad button',
-  ].join(', ');
+const YT_OVERLAY_CLOSE_SEL = '.ytp-ad-overlay-close-button';
+
+const YT_AD_SKIP_SEL = [
+  '.ytp-ad-skip-button',
+  '.ytp-ad-skip-button-modern',
+  '.ytp-skip-ad-button',
+  '.ytp-ad-skip-button-container button',
+  'button.ytp-ad-skip-button-modern',
+  '.ytp-ad-skip-button-slot button',
+  '.ytp-ad-module button[id*="skip-button"]',
+  '.video-ads button[id*="skip-button"]',
+  '.ytp-skip-ad button',
+].join(', ');
+
+function clickFirstEnabled(selector: string): boolean {
+  const nodes = document.querySelectorAll(selector);
+  for (const node of nodes) {
+    const el = node as HTMLElement;
+    if (el.getAttribute('disabled') != null) continue;
+    if (typeof (el as HTMLButtonElement).disabled === 'boolean' && (el as HTMLButtonElement).disabled) {
+      continue;
+    }
+    if (el.style?.display === 'none') continue;
+    if (typeof el.click === 'function') {
+      el.click();
+      return true;
+    }
+  }
+  return false;
+}
 
 /**
- * Click Skip when YouTube shows it; if the player is in `.ad-showing` with a
- * finite ad duration, seek to the end. Does not redefine player getters.
+ * Dismiss ad overlays anytime; click Skip or seek to the end ONLY when the player is in
+ * `.ad-showing` / `.ad-interrupting` with a plausible ad duration (<= 300s).
  */
 export function tickYoutubeAdSkipAssist(): void {
   try {
-    const skips = document.querySelectorAll(YT_SKIP_SEL);
-    for (const node of skips) {
-      const skip = node as HTMLElement;
-      if (skip.getAttribute('disabled') != null) continue;
-      if (typeof (skip as HTMLButtonElement).disabled === 'boolean' && (skip as HTMLButtonElement).disabled) {
-        continue;
-      }
-      if (typeof skip.click === 'function') {
-        skip.click();
-        return;
-      }
-    }
+    if (clickFirstEnabled(YT_OVERLAY_CLOSE_SEL)) return;
+  } catch {
+    /* ignore */
+  }
+  let player: Element | null = null;
+  try {
+    player =
+      (typeof document.getElementById === 'function' ? document.getElementById('movie_player') : null) ??
+      document.querySelector('.html5-video-player');
+  } catch {
+    return;
+  }
+  if (!player) return;
+  const adShowing =
+    player.classList?.contains('ad-showing') || player.classList?.contains('ad-interrupting');
+  if (!adShowing) return;
+  try {
+    if (clickFirstEnabled(YT_AD_SKIP_SEL)) return;
   } catch {
     /* ignore */
   }
   try {
-    const player = document.querySelector('.html5-video-player');
-    if (!player?.classList.contains('ad-showing')) return;
-    const video = document.querySelector('video.html5-main-video, .html5-video-player video') as
+    const video = (player.querySelector?.('video.html5-main-video, video') ??
+      document.querySelector('video.html5-main-video, .html5-video-player video')) as
       | HTMLVideoElement
       | null;
     if (!video) return;
     const dur = video.duration;
-    if (Number.isFinite(dur) && dur > 0 && video.currentTime < dur - 0.25) {
+    if (Number.isFinite(dur) && dur > 0 && dur <= 300 && video.currentTime < dur - 0.25) {
       video.currentTime = dur;
     }
   } catch {

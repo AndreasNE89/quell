@@ -172,3 +172,19 @@ test('a segment longer than most of its video is dropped, by the duration Sponso
     ],
   );
 });
+
+test('normalizeSegments preserves positive videoDuration and drops downvoted or sub-second segments', async () => {
+  const api = await freshModule();
+  const out = api.normalizeSegments([
+    { category: 'sponsor', actionType: 'skip', segment: [10, 25], UUID: 'ok-dur', videoDuration: 300, votes: 2 },
+    { category: 'sponsor', actionType: 'skip', segment: [30, 40], UUID: 'ok-nodur', videoDuration: 0 },
+    { category: 'sponsor', actionType: 'skip', segment: [50, 65], UUID: 'downvoted', videoDuration: 300, votes: -1 },
+    { category: 'sponsor', actionType: 'skip', segment: [70, 70.4], UUID: 'tiny', videoDuration: 300, votes: 1 },
+  ]);
+  assert.deepEqual(
+    out.map((s) => s.UUID),
+    ['ok-dur', 'ok-nodur'],
+  );
+  assert.equal(out[0].videoDuration, 300);
+  assert.equal('videoDuration' in out[1], false);
+});

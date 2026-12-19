@@ -2,6 +2,20 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
+## 2.7.3
+
+Fixes false mid-video skips on YouTube and rewind loops during SponsorBlock skips.
+
+- **No more false skips from ad-skip assist.** Scoped `skip-button` clicking to active ad
+  containers during `.ad-showing`/`.ad-interrupting` only, and capped fallback ad seeking at
+  `<= 300s` so main videos never jump to their end during a mid-roll transition.
+- **Safer SponsorBlock matching and scrub-back.** Drops net-downvoted (`votes < 0`) and
+  sub-second segments, ignores segments whose `videoDuration` disagrees with the playing video
+  (or extends past its end), waits when the player video ID disagrees with the URL, ignores
+  live/ad-overlay states, and auto-suppresses a segment when you scrub back into it.
+- **More visible skip toast in fullscreen.** Prefers `#movie_player` when fullscreened with
+  higher z-index and border contrast.
+
 ## 2.7.2
 
 Fixes for the dark-mode schedule and free settings export.

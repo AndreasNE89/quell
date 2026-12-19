@@ -3,7 +3,11 @@
 // finds the playing video, seeks the player, and reacts to YouTube SPA navigations.
 
 import type { Message, YoutubeOptionsData } from '../shared/types.js';
-import { MAX_SEGMENT_SHARE, type SponsorSegment } from '../shared/sponsorblock.js';
+import {
+  MAX_SEGMENT_SHARE,
+  MAX_VIDEO_DURATION_DRIFT_SEC,
+  type SponsorSegment,
+} from '../shared/sponsorblock.js';
 import { isYoutubeHost } from './youtube-ui.js';
 
 export type { SponsorSegment } from '../shared/sponsorblock.js';
@@ -104,7 +108,17 @@ export function findSkipSegment(
     // Checked here, not on the pick: an undone segment used to win as the earliest cover and
     // then block every segment overlapping it until it ended.
     if (suppressed?.has(segmentKey(s))) continue;
-    if (duration != null && duration > 0 && end - start > MAX_SEGMENT_SHARE * duration) continue;
+    if (duration != null && duration > 0) {
+      if (end - start > MAX_SEGMENT_SHARE * duration) continue;
+      if (
+        s.videoDuration != null &&
+        s.videoDuration > 0 &&
+        Math.abs(s.videoDuration - duration) > MAX_VIDEO_DURATION_DRIFT_SEC
+      ) {
+        continue;
+      }
+      if (end > duration + 2) continue;
+    }
     // Inside the segment, or just before the start (lead-in so we don't miss short ones).
     if (t + leadIn >= start && t < end - 0.05) {
       if (!best || start < best.segment[0]) best = s;
@@ -159,7 +173,41 @@ function findPlayerVideo(): HTMLVideoElement | null {
  */
 function playerShowingAd(): boolean {
   const p = activePlayer();
-  return !!p && (p.classList.contains('ad-showing') || p.classList.contains('ad-interrupting'));
+  return (
+    !!p &&
+    (p.classList.contains('ad-showing') ||
+      p.classList.contains('ad-interrupting') ||
+      p.classList.contains('ytp-live') ||
+      p.classList.contains('ytp-live-playback') ||
+      p.querySelector?.('.ytp-ad-player-overlay-layout') != null)
+  );
+}
+
+/**
+ * True when the player element visibly belongs to a different video than `videoId` (e.g. SPA
+ * navigation changed the URL before the player swapped).
+ */
+function playerMismatchesVideo(player: HTMLElement | null, videoId: string): boolean {
+  const link = player?.querySelector?.<HTMLAnchorElement>('a.ytp-title-link');
+  const rawHref = link?.getAttribute?.('href') || link?.href;
+  if (rawHref) {
+    try {
+      const linkId = extractYoutubeVideoId(new URL(rawHref, location.href).href);
+      if (linkId && linkId !== videoId) return true;
+    } catch {
+      /* ignore malformed title link */
+    }
+  }
+  if (!embedded && !isShortsPage() && !document.querySelector('ytd-app')?.hasAttribute?.('miniplayer-is-active')) {
+    const flexyId = document.querySelector('ytd-watch-flexy')?.getAttribute?.('video-id');
+    if (flexyId && isVideoId(flexyId) && flexyId !== videoId) return true;
+  }
+  if (isShortsPage()) {
+    const activeReel = document.querySelector('ytd-reel-video-renderer[is-active]');
+    const playerReel = player?.closest?.('ytd-reel-video-renderer');
+    if (activeReel && playerReel && activeReel !== playerReel) return true;
+  }
+  return false;
 }
 
 /**
@@ -186,6 +234,10 @@ function playingVideoId(): string | null {
 const skipSuppressed = new Set<string>();
 let suppressedFor: string | null = null;
 let toastTimer: number | null = null;
+/** Playback clock & auto-skip history for detecting rewind/scrub-back into a skipped segment. */
+let clockVideoId: string | null = null;
+let lastVideoTime: number | null = null;
+const autoSkipped = new Map<string, { start: number; end: number; skippedAt: number }>();
 
 function suppress(videoId: string, key: string): void {
   if (suppressedFor !== videoId) {
@@ -243,12 +295,14 @@ function showToast(hit: SponsorSegment, from: number, videoId: string): void {
       left: '50%',
       bottom: '72px',
       transform: 'translateX(-50%)',
-      zIndex: '2147483646',
+      zIndex: '2147483647',
       display: 'flex',
       alignItems: 'center',
       gap: '10px',
       padding: '8px 10px 8px 14px',
       borderRadius: '8px',
+      border: '1px solid rgba(255, 255, 255, 0.22)',
+      boxShadow: '0 4px 16px rgba(0, 0, 0, 0.45)',
       background: 'rgba(20, 20, 20, 0.88)',
       color: '#f2f2f2',
       font: '13px/1.3 system-ui, sans-serif',
@@ -264,8 +318,14 @@ function showToast(hit: SponsorSegment, from: number, videoId: string): void {
   // renders, so a toast on <html> announced nothing — skips looked like random glitches with
   // no explanation and no reachable Undo. A <video> cannot render children; use its parent.
   const fs = document.fullscreenElement;
-  const root =
-    fs && fs.tagName !== 'VIDEO' ? fs : (fs?.parentElement ?? document.documentElement ?? document.body);
+  const player = fs ? activePlayer() : null;
+  const root = fs
+    ? player && fs.contains?.(player)
+      ? player
+      : fs.tagName !== 'VIDEO'
+        ? fs
+        : (fs.parentElement ?? document.documentElement ?? document.body)
+    : (document.documentElement ?? document.body);
   if (el.parentElement !== root) root.appendChild(el);
   el.textContent = '';
 
@@ -380,6 +440,9 @@ const VIDEO_LOST_GRACE_MS = 1000;
 /** Forget the loaded segments (nothing playing, or SponsorBlock off here). */
 function drop(): void {
   videoLostAt = null;
+  clockVideoId = null;
+  lastVideoTime = null;
+  autoSkipped.clear();
   if (loadedVideoId === null && loadedKey === null && !segments.length) return;
   fetchGen++;
   segments = [];
@@ -441,14 +504,29 @@ function tick(): void {
 
   // During an ad the element clock is the ad's, not the video's — nothing may skip.
   if (playerShowingAd()) return;
+  if (playerMismatchesVideo(activePlayer(), videoId)) return;
+
+  if (clockVideoId !== videoId) {
+    clockVideoId = videoId;
+    lastVideoTime = null;
+    autoSkipped.clear();
+  }
 
   const t = video.currentTime;
+  if (lastVideoTime !== null && t < lastVideoTime - 0.5) {
+    const now = Date.now();
+    for (const [key, info] of autoSkipped) {
+      if (
+        t < info.end - 0.05 &&
+        (t >= Math.max(0, info.start - 10) || now - info.skippedAt < 30_000)
+      ) {
+        suppress(videoId, key);
+      }
+    }
+  }
+  lastVideoTime = t;
+
   const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : null;
-  // Scrubbing into a segment skips it, same as the official SponsorBlock. An earlier draft
-  // tried to detect deliberate scrubs from media-time jumps between ticks; adversarial review
-  // killed it with executed repros — background tabs throttle setInterval to once a minute,
-  // so every tick read as a 60s scrub and sponsors silently played, and an arrow-key nudge is
-  // indistinguishable from a scrub anyway. Undo on the toast is the escape hatch.
   const hit = findSkipSegment(segments, t, {
     suppressed: suppressedFor === videoId ? skipSuppressed : undefined,
     duration,
@@ -466,6 +544,8 @@ function tick(): void {
     const from = t;
     try {
       video.currentTime = end;
+      autoSkipped.set(segmentKey(hit), { start: hit.segment[0], end, skippedAt: Date.now() });
+      lastVideoTime = end;
       showToast(hit, from, videoId);
     } catch {
       /* seek can throw if media not ready */

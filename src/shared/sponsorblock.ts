@@ -108,6 +108,10 @@ export function migrateLegacySponsorCategories(
  * whole-video sponsorships with its own `full` action type, which is never requested.
  */
 export const MAX_SEGMENT_SHARE = 0.8;
+/** Max allowed drift (seconds) between a segment's videoDuration and the playing video's duration. */
+export const MAX_VIDEO_DURATION_DRIFT_SEC = 5;
+/** Shortest segment worth skipping (seconds); filters accidental sub-second submissions. */
+export const MIN_SEGMENT_SECONDS = 1;
 
 export interface SponsorSegment {
   category: string;
@@ -115,4 +119,6 @@ export interface SponsorSegment {
   /** [startSec, endSec] */
   segment: [number, number];
   UUID?: string;
+  /** Submitter's reported video duration in seconds, when > 0. */
+  videoDuration?: number;
 }
