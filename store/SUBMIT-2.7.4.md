@@ -18,7 +18,7 @@ checked in Chromium.
 2.7.4
 • Sponsor segments are skipped again when a YouTube video loops or is replayed.
 • Settings no longer flashes a Buy button before it loads. Dark mode is free.
-• Pages can no longer detect StampStack from its dark-mode marker.
+• Pages you open with dark mode off no longer carry a StampStack marker.
 ```
 
 ## Store listing
