@@ -197,6 +197,16 @@ test('a pop-up destination is learned after three sites, never when the user vis
   assert.equal(sw.rules().filter(LEARNED).length, 0);
 });
 
+test('a worker left over from an earlier test cannot write into the next one', async () => {
+  const first = await boot();
+  await first.hit({ kind: 'popup', offenderHost: 'go.popnet.test' });
+  const { sw, hit } = await boot();
+  // The first worker saves its counts a second after the hit; this worker has not read them yet.
+  await new Promise((r) => setTimeout(r, 1200));
+  await hit({ kind: 'popup', offenderHost: 'go.popnet.test' });
+  assert.equal((await sw.send({ type: 'popup:get' })).guardHits.popup, 1);
+});
+
 test('the missed-ad report names what the guards caught; backups leave the lists out', async () => {
   const { sw, hit } = await boot();
   await hit({ kind: 'popup', offenderHost: 'go.popnet.test' });

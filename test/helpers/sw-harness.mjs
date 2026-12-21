@@ -369,7 +369,9 @@ export async function bootServiceWorker({
   // an hour on the multi-megabyte lines. A temp file keeps stack frames to a path.
   // The unique filename is also what gives each test its own module instance.
   const file = join(stubDir, `sw-${prepared.seq++}.mjs`);
-  writeFileSync(file, bundle);
+  // Each worker keeps its own `chrome`. Read from the global, a worker left over from an earlier
+  // test saved its counts (a 1 s timer) into whichever test was running when the timer fired.
+  writeFileSync(file, `const chrome = globalThis.chrome;\n${bundle}`);
   await import(pathToFileURL(file).href);
 
   assert.ok(listener, 'service worker registered no onMessage listener');
