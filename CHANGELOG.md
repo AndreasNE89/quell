@@ -2,7 +2,7 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
-## Unreleased
+## 2.7.4
 
 - **Sponsor skipping works again after a loop or replay.** From 2.7.3, a video that restarted could
   play the sponsor segments it had already skipped once. This mostly affected Shorts.
