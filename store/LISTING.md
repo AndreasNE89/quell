@@ -46,7 +46,7 @@ What it blocks
 • Pop-unders, and pages that hijack your click to open an ad in a new tab
 • Many "please turn off your ad blocker" messages
 • Cookie banners, once you turn on the EasyList Cookie list in Settings (it is off by default)
-• Malware and phishing sites, including when you open one directly, not only when a page loads something from one
+• Malware sites, including when you open one directly, not only when a page loads something from one. A phishing list is in Settings (off by default)
 
 Protection from shady pages
 • Some sites open an ad tab whenever you click, cover the page with an invisible layer that catches your first click, or show fake chat and "Close Ad" pop-ups. StampStack stops these by what they do, so it also works on sites no filter list knows yet. Windows you open on purpose, such as sign-in, payment and share windows, still open
@@ -101,7 +101,6 @@ Tips
 • After you install it, just browse. Blocking starts right away
 • If a site looks wrong, open the popup and use "Site broken?" before turning anything off
 • Alt+Shift+X starts the element picker without opening the popup
-• Earlier supporter? Restore a legacy dark-mode receipt in Settings if needed
 ```
 
 ### Where the claims come from
@@ -199,9 +198,9 @@ Block ads and trackers using Declarative Net Request, cosmetic filters, and scri
 
 When answering Chrome Web Store privacy practices, disclose:
 
-- Optional one-time in-extension purchase via ExtensionPay (Stripe)
-- Email may be collected by the payment provider for receipt / restore
-- ExtensionPay's library stores a license key and, once the user has paid or signed in, the purchase email in `chrome.storage.sync`, which Chrome syncs across the user's signed-in browsers (StampStack's own license cache is in `chrome.storage.local`); it always stores the install date there too
+- Nothing is sold in the extension. Dark mode was a one-time purchase via ExtensionPay (Stripe) until it became free
+- For those earlier buyers, the payment provider may hold an email for the receipt
+- ExtensionPay's library keeps a license key for anyone who opened the purchase or restore page while dark mode was paid, and the purchase email once they paid or signed in, in `chrome.storage.sync`, which Chrome syncs across the user's signed-in browsers (StampStack's own license cache is in `chrome.storage.local`); it always stores the install date there too
 - SponsorBlock: on by default; sends a 4-character SHA-256 hash prefix of the video id to sponsor.ajay.app (never the video id or page URL, no cookies), and can be turned off in Options
 - No browsing history shared with the payment provider
 - Optional uninstall survey and feedback page on ext-feedback.andreas-nelvik-engebretsen.workers.dev: receive only what the person chooses to submit, plus the extension name, version and UI language (in the page address); no identifiers. Opened as ordinary tabs, never fetched by the extension

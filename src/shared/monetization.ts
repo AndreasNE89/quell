@@ -9,6 +9,9 @@
  *   (Safari/iOS/Mac).
  * - 'bundle': Gates Smart Dark Mode + Custom Schedule + Settings Backup Export
  *   behind a single one-time US$4.99 unlock (existing paid users stay unlocked).
+ *
+ * Do not switch back without changing the store texts first: since December 2026 every listing
+ * promises that dark mode is free and stays free, and the privacy policy says nothing is sold.
  */
 
 export type StampStackMonetizationMode = 'funnel' | 'bundle';

@@ -94,12 +94,11 @@
       </section>
 
       <section>
-        <h2 id="darkSectionTitle" data-i18n="options_dark_mode_paid">Dark mode (paid)</h2>
-        <p class="hint" id="darkSectionDesc" data-i18n="options_optional_one_time_unlock_that_darkens_ordinary">
-          Optional one-time unlock that darkens ordinary web pages with a smart, matte dark theme.
-          Surfaces that are already dark are left as they are.
-          Independent of pause and the site allowlist — ad blocking stays free.
-          Reinstalling? Use Restore purchase with the email from your receipt.
+        <h2 id="darkSectionTitle" data-i18n="options_dark_mode_free">Smart dark mode</h2>
+        <p class="hint" id="darkSectionDesc" data-i18n="options_dark_free_desc">
+          Darkens ordinary web pages with a smart, matte dark theme — unlocked free for everyone.
+          Surfaces that are already dark are left as they are, independent of pause and the site
+          allowlist.
         </p>
         <div class="pryglass-callout" id="pryglassCallout" hidden>
           <span data-i18n="options_pryglass_callout">Smart Dark Mode is unlocked free for everyone. On Safari, iPhone, or Mac, try Pryglass for local-first tracker protection &amp; site trust scores:</span>
@@ -118,10 +117,11 @@
             </label>
           </div>
         </div>
+        <!-- Hidden until options.ts knows the mode, so a free install never flashes a Buy button. -->
         <div class="dark-actions">
-          <button type="button" class="btn" id="darkBuy" data-i18n="options_buy_dark_mode_2">Buy dark mode (US$4.99)</button>
-          <button type="button" class="btn btn-secondary" id="darkRestore" data-i18n="popup_restore_purchase">Restore purchase</button>
-          <button type="button" class="btn btn-secondary" id="darkRefresh" data-i18n="options_refresh_license">Refresh license</button>
+          <button type="button" class="btn" id="darkBuy" hidden data-i18n="options_buy_dark_mode_2">Buy dark mode (US$4.99)</button>
+          <button type="button" class="btn btn-secondary" id="darkRestore" hidden data-i18n="popup_restore_purchase">Restore purchase</button>
+          <button type="button" class="btn btn-secondary" id="darkRefresh" hidden data-i18n="options_refresh_license">Refresh license</button>
           <button type="button" class="btn btn-secondary" id="darkDevUnlock" hidden data-i18n="popup_dev_unlock_unpacked">
             Dev unlock (unpacked)
           </button>

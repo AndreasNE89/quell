@@ -79,7 +79,7 @@ Free ad blocker for ads, pop-ups and trackers. Cuts YouTube ads, skips sponsor s
 
 ### Description: dashboard, Store listing, Description
 
-6,266 characters, of 16,000 allowed. The lines are not hard-wrapped, because the dashboard keeps every line break.
+6,319 characters, of 16,000 allowed. The lines are not hard-wrapped, because the dashboard keeps every line break.
 
 ```
 One lightweight extension for Ads + Pop-ups + Trackers + YouTube Sponsor Skip + Element Picker (Alt+Shift+X) + Free Dark Mode.
@@ -150,7 +150,6 @@ Tips
 • After you install it, just browse. Blocking starts right away
 • If a site looks wrong, open the popup and use "Site broken?" before turning anything off
 • Alt+Shift+X starts the element picker without opening the popup
-• Earlier supporter? Restore a legacy dark-mode receipt in Settings if needed
 ```
 
 ### Category
@@ -223,7 +222,7 @@ StampStack — Ad, Pop-up & Tracker Blocker
 
 ### Description: Partner Center, Store listings, Details for English, Description
 
-6,288 characters. Edge requires at least 250 and allows up to 10,000. It is the Chrome text with the four
+6,341 characters. Edge requires at least 250 and allows up to 10,000. It is the Chrome text with the four
 places that said "Chrome" made browser-neutral.
 
 ```
@@ -295,7 +294,6 @@ Tips
 • After you install it, just browse. Blocking starts right away
 • If a site looks wrong, open the popup and use "Site broken?" before turning anything off
 • Alt+Shift+X starts the element picker without opening the popup
-• Earlier supporter? Restore a legacy dark-mode receipt in Settings if needed
 ```
 
 ### Category: Partner Center, Properties, Category
@@ -321,11 +319,8 @@ malware blocker
 
 ### Before the first Edge submission
 
-- **The privacy policy names only Chrome.** It says "Chrome's synced storage" and "Chrome syncs".
-  On Edge the same storage syncs through Edge sync. The Edge description says "the browser's
-  synced storage". Before you submit, add a line to `docs/privacy-policy.md` and `.html` saying
-  this applies to Edge in the same way. Until that line exists, the Edge text goes one word
-  beyond the published policy.
+- **Privacy policy.** Since 21 December 2026 it names Edge sync as well as Chrome sync. Publish that
+  version before the first Edge submission.
 - Note: dark mode is now unlocked for all users in `funnel` mode (check Settings in Edge before listing).
 - **Reviewer notes.** Reuse the "Review notes" block from `docs/CHROME_WEB_STORE.md`. Its single
   purpose and permission text apply to Edge unchanged.
@@ -371,7 +366,7 @@ StampStack — 广告拦截器：YouTube、弹窗广告与跟踪器
 拦截广告、弹窗广告和跟踪器，浏览器为中文时自动启用 EasyList China。减少 YouTube 广告、跳过赞助片段，网站出问题也不必关闭拦截。
 ```
 
-**Chrome Web Store description**: dashboard, language 中文 (简体). Needs native review. 2,645 characters.
+**Chrome Web Store description**: dashboard, language 中文 (简体). Needs native review. 2,565 characters.
 
 ```
 StampStack 是一款免费的广告拦截器。它拦截广告、弹窗广告、背投广告（在你当前窗口后面打开的窗口）和跟踪器，减少 YouTube 广告并跳过赞助片段，还会拦截已知的恶意网站。
@@ -441,10 +436,9 @@ YouTube
 • 安装后直接浏览即可，拦截会立刻开始
 • 页面显示异常时，先用弹窗里的修复功能，不要急着整个关掉
 • 按 Alt+Shift+X 可以不打开弹窗，直接开始隐藏元素
-• 之前购买过深色模式的老用户仍可在设置中用邮箱恢复购买
 ```
 
-**Edge description**: Partner Center, Details for Chinese (Simplified). Needs native review. 2,631 characters.
+**Edge description**: Partner Center, Details for Chinese (Simplified). Needs native review. 2,555 characters.
 
 ```
 StampStack 是一款免费的广告拦截器。它拦截广告、弹窗广告、背投广告（在你当前窗口后面打开的窗口）和跟踪器，减少 YouTube 广告并跳过赞助片段，还会拦截已知的恶意网站。
@@ -514,7 +508,6 @@ YouTube
 • 安装后直接浏览即可，拦截会立刻开始
 • 页面显示异常时，先用弹窗里的修复功能，不要急着整个关掉
 • 按 Alt+Shift+X 可以不打开弹窗，直接开始隐藏元素
-• 之前购买过深色模式的老用户仍可在设置中用邮箱恢复购买
 ```
 
 **Edge search terms (zh_CN).** Needs native review.
@@ -543,7 +536,7 @@ StampStack — 廣告攔截器：YouTube、彈出廣告與追蹤器
 攔截廣告、彈出廣告與追蹤器，瀏覽器為中文時自動啟用 EasyList China。減少 YouTube 廣告、略過贊助片段，網站出問題也不必關閉攔截。
 ```
 
-**Chrome Web Store description**: dashboard, language 中文 (繁體). Needs native review. 2,681 characters.
+**Chrome Web Store description**: dashboard, language 中文 (繁體). Needs native review. 2,594 characters.
 
 ```
 StampStack 是免費的廣告攔截器。它會攔截廣告、彈出廣告、背景彈出視窗（在你目前視窗後方開啟的視窗）與追蹤器，減少 YouTube 廣告並略過贊助片段，還會攔截已知的惡意網站。
@@ -590,7 +583,7 @@ YouTube
 • 略過了想看的內容？提示列上可以復原
 • YouTube 經常改版。這些功能可以減少廣告，但無法保證完全沒有廣告
 
-選購的深色模式（免費，支援排程）
+選用的深色模式（免費，支援排程）
 • 為一般網頁提供深色主題，支援依網站個別設定與每日排程
 • 原本就是深色的網頁會保持原樣，不會被反轉成亮色
 • 與廣告攔截完全獨立，廣告攔截一直免費
@@ -613,10 +606,9 @@ YouTube
 • 安裝後直接瀏覽即可，攔截會立刻開始
 • 網頁顯示異常時，先用彈出視窗中的修復功能，不要急著整個關掉
 • 按 Alt+Shift+X 可以不開啟彈出視窗，直接開始隱藏元素
-• 之前購買過深色模式的老用戶仍可在設定中用電子郵件還原購買
 ```
 
-**Edge description**: Partner Center, Details for Chinese (Traditional). Needs native review. 2,667 characters.
+**Edge description**: Partner Center, Details for Chinese (Traditional). Needs native review. 2,584 characters.
 
 ```
 StampStack 是免費的廣告攔截器。它會攔截廣告、彈出廣告、背景彈出視窗（在你目前視窗後方開啟的視窗）與追蹤器，減少 YouTube 廣告並略過贊助片段，還會攔截已知的惡意網站。
@@ -663,7 +655,7 @@ YouTube
 • 略過了想看的內容？提示列上可以復原
 • YouTube 經常改版。這些功能可以減少廣告，但無法保證完全沒有廣告
 
-選購的深色模式（免費，支援排程）
+選用的深色模式（免費，支援排程）
 • 為一般網頁提供深色主題，支援依網站個別設定與每日排程
 • 原本就是深色的網頁會保持原樣，不會被反轉成亮色
 • 與廣告攔截完全獨立，廣告攔截一直免費
@@ -686,7 +678,6 @@ YouTube
 • 安裝後直接瀏覽即可，攔截會立刻開始
 • 網頁顯示異常時，先用彈出視窗中的修復功能，不要急著整個關掉
 • 按 Alt+Shift+X 可以不開啟彈出視窗，直接開始隱藏元素
-• 之前購買過深色模式的老用戶仍可在設定中用電子郵件還原購買
 ```
 
 **Edge search terms (zh_TW).** Needs native review.
@@ -722,7 +713,7 @@ Werbung, Tracker und Malware
 YouTube, Element-Picker & Seitenreparatur
 • Blendet gesponserte Kacheln und Anzeigen aus und überspringt Sponsorensegmente über die Community-Datenbank SponsorBlock (mit Rückgängig-Taste; optionale Kategorien und YouTube-Shorts-Blocker in den Einstellungen).
 • Mit „Element ausblenden“ (oder Alt+Shift+X) lässt sich jedes störende Seitenelement dauerhaft ausblenden.
-• „Seite defekt?“ repariert Probleme schrittweise (zuerst Kosmetikfilter, dann Skript-Patches), ohne den Werbe- und Trackerschutz abzuschalten.
+• „Website kaputt?“ repariert Probleme schrittweise (zuerst Kosmetikfilter, dann Skript-Patches), ohne den Werbe- und Trackerschutz abzuschalten.
 • Ein Klick auf das Symbolleisten-Icon zeigt alle bekannten Tracker, die eine Seite kontaktiert hat — vollständig lokal im Browser berechnet.
 
 Optionaler Dunkelmodus (kostenlos, mit Zeitplan)
@@ -752,7 +743,7 @@ Anuncios, rastreadores y malware
 YouTube, selector de elementos y reparación por pasos
 • Oculta tarjetas patrocinadas, elimina datos publicitarios del reproductor y salta segmentos patrocinados mediante la base comunitaria SponsorBlock (con botón Deshacer y bloqueador opcional de Shorts en Ajustes).
 • Pulsa Alt+Shift+X para señalar y ocultar permanentemente cualquier elemento molesto en un sitio.
-• Si una página se ve mal, «¿Sitio roto?» corrige el problema paso a paso sin desactivar el bloqueo de anuncios y rastreadores.
+• Si una página se ve mal, «¿El sitio no funciona?» corrige el problema paso a paso sin desactivar el bloqueo de anuncios y rastreadores.
 • Haz clic en el icono de la barra para ver los rastreadores conocidos que contactó la página — calculado localmente en tu navegador.
 
 Modo oscuro opcional (gratis, con horario diario)
@@ -842,7 +833,7 @@ Anúncios, rastreadores e malware
 YouTube, seletor de elementos e reparo em etapas
 • Oculta cards patrocinados, remove dados de anúncios do player e pula segmentos patrocinados usando o banco comunitário SponsorBlock (com botão Desfazer e bloqueio opcional de Shorts em Configurações).
 • Pressione Alt+Shift+X para apontar e ocultar permanentemente qualquer elemento incômodo em um site.
-• Se um site quebrar, «Site com problema?» corrige em etapas sem desligar o bloqueio de anúncios e rastreadores.
+• Se um site quebrar, «Site quebrado?» corrige em etapas sem desligar o bloqueio de anúncios e rastreadores.
 • Clique no ícone da barra para ver quais rastreadores conhecidos a página contatou — tudo calculado localmente no navegador.
 
 Modo escuro opcional (grátis, com agendamento diário)
@@ -924,6 +915,7 @@ YouTube, скрытие элементов и пошаговое исправл�
 | Store listing → English → Description | Section 1, Description |
 | Store listing → 中文 (简体) → Description | Section 4, zh_CN Chrome Web Store description |
 | Store listing → 中文 (繁體) → Description | Section 4, zh_TW Chrome Web Store description |
+| Store listing → Deutsch, Español, Français, 日本語, Português (Brasil), Русский → Description | Section 4, the block for that language (replaces the live text that still says "$2 one-time") |
 | Store listing → Category | Privacy & Security (unchanged) |
 | Privacy practices, Single purpose, Permissions | Unchanged. Use `store/LISTING.md` and `store/PERMISSIONS.md` |
 | Screenshots and promo tiles | Unchanged. They contain no title text that needs to match |
@@ -937,11 +929,12 @@ YouTube, скрытие элементов и пошаговое исправл�
 | Properties → Website / Support | Leave blank, as on the Chrome Web Store, until a public page exists |
 | Privacy → Single purpose, Permission justification | The "Single purpose" block and `store/PERMISSIONS.md`, as for the Chrome Web Store |
 | Privacy → Remote code | "No, I am not using remote code" |
-| Privacy → Privacy policy URL | The hosted `privacy-policy.html`, after adding the Edge line (section 3) |
+| Privacy → Privacy policy URL | The hosted `privacy-policy.html` (it names Edge sync since 21 December 2026) |
 | Store listings → English → Description | Section 3, Edge description |
 | Store listings → English → Search terms | Section 3, Edge search terms |
 | Store listings → Chinese (Simplified) → Description / Search terms | Section 4, zh_CN Edge description and search terms |
 | Store listings → Chinese (Traditional) → Description / Search terms | Section 4, zh_TW Edge description and search terms |
+| Store listings → German, Spanish, French, Japanese, Portuguese (Brazil), Russian → Description | Section 4, the block for that language, with "Chrome" in the ExtensionPay line changed to "the browser" in that language |
 | Store listings → each language → logo, tiles, screenshots | `src/icons/icon-128.png` (or a 300×300 render), `store/promo-small.png`, `store/promo-marquee.png`, `store/screenshots/*` (1280×800). Use "Duplicate" to copy them to all languages |
 | Submit → Notes for certification | The "Review notes" block in `docs/CHROME_WEB_STORE.md` |
 

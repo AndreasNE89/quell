@@ -54,9 +54,10 @@ test('the html policy and its markdown source say the same thing where it matter
     'not synced to your other browsers',
     'normal and Incognito windows',
     'It always records the date the extension was installed',
-    'here or in another browser that shares your Chrome sync',
+    'here or in another browser that shares your browser sync',
     'It never contains the text of your filters',
-    'the first time you buy or restore dark mode, that count is raised',
+    'if an earlier dark-mode purchase is restored, that count is raised',
+    'nothing in StampStack is for sale',
   ]) {
     assert.ok(html.includes(phrase), `html lacks "${phrase}"`);
     assert.ok(md.includes(phrase), `md lacks "${phrase}"`);

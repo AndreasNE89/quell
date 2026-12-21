@@ -237,7 +237,9 @@ let toastTimer: number | null = null;
 /** Playback clock & auto-skip history for detecting rewind/scrub-back into a skipped segment. */
 let clockVideoId: string | null = null;
 let lastVideoTime: number | null = null;
-const autoSkipped = new Map<string, { start: number; end: number; skippedAt: number }>();
+/** From this close to the end to this close to the start, the video restarted (loop, replay). */
+const RESTART_WINDOW_S = 3;
+const autoSkipped = new Map<string, { start: number; end: number; jumped: number; skippedAt: number }>();
 
 function suppress(videoId: string, key: string): void {
   if (suppressedFor !== videoId) {
@@ -513,7 +515,19 @@ function tick(): void {
   }
 
   const t = video.currentTime;
-  if (lastVideoTime !== null && t < lastVideoTime - 0.5) {
+  const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : null;
+  if (
+    lastVideoTime !== null &&
+    duration !== null &&
+    lastVideoTime > duration - RESTART_WINDOW_S &&
+    t < Math.min(RESTART_WINDOW_S, duration / 2) &&
+    // Segments that together cover the video would otherwise skip it end to end on every loop.
+    [...autoSkipped.values()].reduce((sum, s) => sum + s.jumped, 0) <= MAX_SEGMENT_SHARE * duration
+  ) {
+    // The video looped or was replayed: a new viewing, not a scrub back to see what was skipped.
+    // An explicit Undo lives in skipSuppressed and still holds.
+    autoSkipped.clear();
+  } else if (lastVideoTime !== null && t < lastVideoTime - 0.5) {
     const now = Date.now();
     for (const [key, info] of autoSkipped) {
       if (
@@ -526,7 +540,6 @@ function tick(): void {
   }
   lastVideoTime = t;
 
-  const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : null;
   const hit = findSkipSegment(segments, t, {
     suppressed: suppressedFor === videoId ? skipSuppressed : undefined,
     duration,
@@ -544,7 +557,14 @@ function tick(): void {
     const from = t;
     try {
       video.currentTime = end;
-      autoSkipped.set(segmentKey(hit), { start: hit.segment[0], end, skippedAt: Date.now() });
+      const key = segmentKey(hit);
+      autoSkipped.set(key, {
+        start: hit.segment[0],
+        end,
+        // A seek can land a hair short and be repeated; that must not shrink what was jumped.
+        jumped: Math.max(end - from, autoSkipped.get(key)?.jumped ?? 0),
+        skippedAt: Date.now(),
+      });
       lastVideoTime = end;
       showToast(hit, from, videoId);
     } catch {

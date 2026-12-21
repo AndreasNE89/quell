@@ -823,7 +823,7 @@ test('options: unpaid hides the dark-mode switch and the override form instead o
   assert.equal(await isHidden(page, '#darkOverrides'), true);
   assert.equal(await isHidden(page, '#darkBuy'), false);
   assert.equal(await text(page, '#darkBuy'), 'Buy dark mode (US$4.99)');
-  assert.doesNotMatch(await text(page, '[data-i18n="options_optional_one_time_unlock_that_darkens_ordinary"]'), /invert/);
+  assert.doesNotMatch(await text(page, '#darkSectionDesc'), /invert/);
 
   const paid = await open(
     t,

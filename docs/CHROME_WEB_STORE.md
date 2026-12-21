@@ -101,7 +101,7 @@ These steps require your Google account, developer registration, and (usually) p
   variant that covers the dark-mode theming; do not retype a shorter one.
 - [ ] Data usage: answer from the "Privacy / payments disclosure" list in
   [store/LISTING.md](../store/LISTING.md), not "does not collect user data". No analytics and no
-  browsing history leave the device, but the optional purchase handles the buyer's email
+  browsing history leave the device, but an earlier dark-mode purchase involves the buyer's email
   (ExtensionPay / Stripe, and ExtensionPay's library keeps it with a license key in
   `chrome.storage.sync`), and SponsorBlock lookups send a 4-character hash prefix of the video id
 - [ ] Remote code: **No** (extension does not load remote code)
@@ -127,17 +127,17 @@ These steps require your Google account, developer registration, and (usually) p
 ```
 StampStack is a Manifest V3 ad/tracker blocker.
 
-Single purpose: Block ads and trackers using Declarative Net Request, cosmetic filters, and scriptlets. Optional related browsing aids: YouTube cleanup toggles and a paid dark-mode theme.
+Single purpose: Block ads and trackers using Declarative Net Request, cosmetic filters, and scriptlets. Optional related browsing aids: YouTube cleanup toggles and a free dark-mode theme.
 
 Permissions:
 - declarativeNetRequest: apply packaged EasyList-style rulesets
 - scripting: inject cosmetic CSS and allowlisted scriptlets
-- storage: settings and site allowlist in chrome.storage.local; the ExtensionPay payment library keeps its license key (and a buyer's email) in chrome.storage.sync
+- storage: settings and site allowlist in chrome.storage.local; the ExtensionPay library, kept for people who bought dark mode before it became free, keeps the install date and any earlier license key and purchase email in chrome.storage.sync
 - host <all_urls>: required for general-purpose blocking on websites
 
 Optional feedback: an uninstall survey (chrome.runtime.setUninstallURL) and a "Send feedback" link open pages on ext-feedback.andreas-nelvik-engebretsen.workers.dev in a normal tab. The URL carries only the extension name, version and UI language; the page receives only what the user submits. A one-time rating card in the popup is driven by on-device counters only.
 
-Network requests the extension makes itself: SponsorBlock segment lookups to sponsor.ajay.app (on by default; a 4-character SHA-256 prefix of the video id, no cookies) and, for the optional $2 dark-mode unlock, ExtensionPay (extensionpay.com) once the user opens checkout or restore.
+Network requests the extension makes itself: SponsorBlock segment lookups to sponsor.ajay.app (on by default; a 4-character SHA-256 prefix of the video id, no cookies) and, only for users who bought dark mode or opened its purchase or restore page while it was a paid add-on (in this browser or another one sharing the same browser sync), a license check to ExtensionPay (extensionpay.com). An install with no stored ExtensionPay license key never contacts it. Nothing is sold in the extension.
 
 No remote code execution. No analytics. Privacy policy: <PASTE_YOUR_HTTPS_URL>
 

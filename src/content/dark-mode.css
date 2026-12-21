@@ -17,6 +17,8 @@
 
 @media screen {
   html:where(:not([data-stampstack-off])) {
+    /* Lets dark-mode-smart.ts see that this sheet is on the page, so it disarms only then. */
+    --stampstack-shell: 1;
     background-color: #1c1c1e !important;
     color-scheme: dark !important;
   }

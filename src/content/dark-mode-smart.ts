@@ -18,6 +18,8 @@ import { frameScope } from '../shared/frame-scope.js';
 import { applyDynamicDark, stopDynamicDark } from './dark-mode-dynamic.js';
 
 let runGeneration = 0;
+/** The worker put this copy into a loaded page (after an install or update), not document_start. */
+const intoLoadedPage = document.readyState !== 'loading';
 /** Undoes startDarkModeSmart's listeners (stopDarkModeSmart). */
 let unlisten: (() => void) | null = null;
 
@@ -133,12 +135,12 @@ async function run(): Promise<void> {
 
   if (!data?.paid || !data.apply) {
     stopDynamicDark();
-    // Disarm the registered document_start shell only when the user actually has paid dark mode
-    // (the shell scriptlet is registered for paid users). Never mutate the DOM on unpaid pages,
-    // which would fingerprint StampStack globally and trigger hydration warnings.
+    // Disarm the registered document_start shell only where it is actually on the page: it is
+    // registered only while dark mode is on. Marking every page would let any site detect
+    // StampStack and would trigger hydration warnings.
     if (isTopFrame()) {
       if (data?.paid) {
-        document.documentElement?.setAttribute('data-stampstack-off', '');
+        if (shellIsPainting()) document.documentElement.setAttribute('data-stampstack-off', '');
       } else {
         document.documentElement?.removeAttribute('data-stampstack-off');
       }
@@ -151,6 +153,17 @@ async function run(): Promise<void> {
   await waitForBody(2000);
   if (gen !== runGeneration) return;
   applyDynamicDark(isTopFrame());
+}
+
+/** The registered dark-mode.css is on this page and not already disarmed. */
+function shellIsPainting(): boolean {
+  const html = document.documentElement;
+  if (!html) return false;
+  const cs = getComputedStyle(html);
+  if (cs.getPropertyValue('--stampstack-shell').trim() === '1') return true;
+  // A tab open across the update from 2.7.3 or older keeps that version's sheet, which has no
+  // --stampstack-shell. Our own shell is already gone here, so color-scheme gives it away.
+  return intoLoadedPage && cs.colorScheme === 'dark';
 }
 
 async function waitForBody(maxMs: number): Promise<void> {

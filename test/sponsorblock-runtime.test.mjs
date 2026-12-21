@@ -512,6 +512,73 @@ test('scrubbing backward after an auto-skip suppresses that segment instead of l
   }
 });
 
+test('a looping or replayed video skips its segments again', async () => {
+  let now = 1_000_000;
+  Date.now = () => now;
+  try {
+    const sb = await freshModule();
+    const page = fakePage('https://www.youtube.com/watch?v=AAAAAAAAAAA', { video: fakeVideo({ duration: 45 }) });
+    const intro = { category: 'sponsor', actionType: 'skip', segment: [2, 6], UUID: 'intro' };
+    const outro = { category: 'sponsor', actionType: 'skip', segment: [38, 45], UUID: 'outro' };
+    sb.startSponsorBlock({ getOpts: () => opts(), fetchSegments: fetcher(() => [intro, outro]) });
+    await flush();
+    for (let round = 1; round <= 3; round++) {
+      for (const t of [0.2, 2.1, 20, 38.1]) {
+        now += 5000;
+        page.video.t = t;
+        page.tick();
+      }
+      assert.equal(page.video.seeks.length, round * 2, `round ${round} must skip both segments`);
+    }
+
+    // Scrubbing back into the outro from the end is still a scrub, not a restart.
+    now += 200;
+    page.video.t = 40;
+    page.tick();
+    assert.equal(page.video.seeks.length, 6, 'scrubbing back into the outro re-skipped it');
+  } finally {
+    Date.now = realNow;
+  }
+});
+
+test('a looping video that its segments cover end to end plays after the first pass', async () => {
+  let now = 1_000_000;
+  Date.now = () => now;
+  const loops = async (segments, rounds) => {
+    const sb = await freshModule();
+    const page = fakePage('https://www.youtube.com/watch?v=AAAAAAAAAAA', { video: fakeVideo({ duration: 60 }) });
+    const list = segments.map((segment, i) => ({ category: 'sponsor', actionType: 'skip', segment, UUID: `s${i}` }));
+    sb.startSponsorBlock({ getOpts: () => opts(), fetchSegments: fetcher(() => list) });
+    await flush();
+    const perRound = [];
+    for (let r = 0; r < rounds; r++) {
+      const before = page.video.seeks.length;
+      page.video.t = 0.2;
+      // Play in one-second steps until the end; a skip moves the clock itself.
+      for (let guard = 0; guard < 200 && page.video.t < 59.5; guard++) {
+        now += 1000;
+        page.tick();
+        page.video.t += 1;
+      }
+      page.video.t = 59.7;
+      now += 1000;
+      page.tick();
+      perRound.push(page.video.seeks.length - before);
+    }
+    return perRound;
+  };
+  try {
+    const covered = await loops([[0, 30], [29, 60]], 3);
+    assert.ok(covered[0] >= 1, 'the first pass still skips');
+    assert.deepEqual(covered.slice(1), [0, 0], 'a covered video must play from the second pass on');
+    // Overlapping segments that leave plenty to watch keep skipping: seconds jumped, not lengths.
+    const overlapping = await loops([[0, 30], [5, 35]], 3);
+    assert.ok(overlapping.every((n) => n >= 1), `every pass must skip: ${overlapping}`);
+  } finally {
+    Date.now = realNow;
+  }
+});
+
 test('segments whose videoDuration mismatches or extends past video duration are not skipped', async () => {
   const sb = await freshModule();
   const page = fakePage('https://www.youtube.com/watch?v=AAAAAAAAAAA', { video: fakeVideo({ duration: 600 }) });
