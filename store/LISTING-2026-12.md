@@ -82,6 +82,8 @@ Free ad blocker for ads, pop-ups and trackers. Cuts YouTube ads, skips sponsor s
 6,266 characters, of 16,000 allowed. The lines are not hard-wrapped, because the dashboard keeps every line break.
 
 ```
+One lightweight extension for Ads + Pop-ups + Trackers + YouTube Sponsor Skip + Element Picker (Alt+Shift+X) + Free Dark Mode.
+
 StampStack is a free ad blocker. It blocks ads, pop-ups, pop-unders and trackers, cuts down YouTube ads and skips sponsor segments, and blocks known malware sites.
 It starts working as soon as you install it. No account, no telemetry, nothing to set up.
 If a site breaks, fix it in steps without turning ad blocking off. Point at anything else that annoys you and hide it with a click.
@@ -225,6 +227,8 @@ StampStack — Ad, Pop-up & Tracker Blocker
 places that said "Chrome" made browser-neutral.
 
 ```
+One lightweight extension for Ads + Pop-ups + Trackers + YouTube Sponsor Skip + Element Picker (Alt+Shift+X) + Free Dark Mode.
+
 StampStack is a free ad blocker. It blocks ads, pop-ups, pop-unders and trackers, cuts down YouTube ads and skips sponsor segments, and blocks known malware sites.
 It starts working as soon as you install it. No account, no telemetry, nothing to set up.
 If a site breaks, fix it in steps without turning ad blocking off. Point at anything else that annoys you and hide it with a click.
@@ -697,12 +701,189 @@ YouTube 廣告
 略過贊助片段
 ```
 
-### Languages the market report suggests
+### Languages added in December 2026 (`de`, `es`, `fr`, `ja`, `pt_BR`, `ru`) — CWS descriptions
 
-Since 15 December 2026 the UI also ships de, es, fr, ja, pt_BR and ru (`src/_locales/`), each with
-its own `extName` and `extDescription`, so the store title and summary already change with the
-browser language. The strings are machine-written and need a native reader. The long
-Description for those languages is not written yet; until it is, those users see the English one.
+Since 15 December 2026 the UI also ships `de`, `es`, `fr`, `ja`, `pt_BR`, and `ru` (`src/_locales/`), each with its own `extName` and `extDescription`. The localized CWS descriptions below front-load the all-in-one bundle hook and preserve the exact free-dark-mode and privacy disclosures (needs native review).
+
+#### Deutsch (`de`) — Chrome Web Store description
+
+```
+Eine leichte Erweiterung für Werbung + Pop-ups + Tracker + YouTube-Sponsor-Skip + Element-Picker (Alt+Shift+X) + kostenloser Dunkelmodus.
+
+StampStack ist ein kostenloser Werbeblocker. Er blockiert Werbung, Pop-ups, Pop-unders und Tracker, reduziert YouTube-Werbung, überspringt Sponsorensegmente und blockiert bekannte Malware-Websites.
+Sofort nach der Installation aktiv. Kein Konto, keine Telemetrie, keine Einrichtung nötig.
+Werbung blockieren und der Dunkelmodus sind kostenlos und bleiben kostenlos — kein Abo, keine Paywall.
+
+Werbung, Tracker und Malware
+• Rund 130.000 Filterregeln sind von Anfang an aktiv (EasyList, EasyPrivacy, uBlock-Origin-Filterlisten für Werbung und Schadsoftware, Malicious URL Blocklist sowie die Unbreak-Liste gegen Darstellungsfehler). Mit optionalen Listen für Cookie-Banner, Phishing-Seiten und chinesische Websites stehen insgesamt rund 213.000 Regeln bereit.
+• Bekannte Malware-Websites werden auch beim direkten Öffnen blockiert; eine Phishing-Liste lässt sich in den Einstellungen aktivieren (standardmäßig aus).
+• Blockiert Pop-unders, Klick-Hijacking, unsichtbare Overlay-Layer und unerwünschte Benachrichtigungsanfragen, während gewünschte Login-, Zahlungs- und Teilen-Fenster normal öffnen.
+
+YouTube, Element-Picker & Seitenreparatur
+• Blendet gesponserte Kacheln und Anzeigen aus und überspringt Sponsorensegmente über die Community-Datenbank SponsorBlock (mit Rückgängig-Taste; optionale Kategorien und YouTube-Shorts-Blocker in den Einstellungen).
+• Mit „Element ausblenden“ (oder Alt+Shift+X) lässt sich jedes störende Seitenelement dauerhaft ausblenden.
+• „Seite defekt?“ repariert Probleme schrittweise (zuerst Kosmetikfilter, dann Skript-Patches), ohne den Werbe- und Trackerschutz abzuschalten.
+• Ein Klick auf das Symbolleisten-Icon zeigt alle bekannten Tracker, die eine Seite kontaktiert hat — vollständig lokal im Browser berechnet.
+
+Optionaler Dunkelmodus (kostenlos, mit Zeitplan)
+• Dunkles Design für helle Websites, mit Ausnahmen pro Website und eigenem Tageszeitplan. Bereits dunkle Seiten bleiben unverändert.
+
+Datenschutz
+• Kein Konto, keine Analyse, keine Telemetrie. Alle Einstellungen bleiben in deinem Browser.
+• Filterlisten sind direkt in die Erweiterung integriert — beim Surfen werden keine Listen nachgeladen.
+• SponsorBlock-Abfragen senden ausschließlich die ersten 4 Zeichen des Video-ID-Hashs, niemals die Video-ID, Seiten-URL oder Cookies (in den Einstellungen abschaltbar).
+• Der Dunkelmodus ist kostenlos und erfordert weder Zahlung noch Konto. Die eingebundene ExtensionPay-Bibliothek dient nur der Wiederherstellung früherer Käufe und speichert das Installationsdatum (sowie bei Wiederherstellung Lizenzschlüssel und Kauf-E-Mail) in Chromes synchronisiertem Speicher; es werden keine Browserdaten geteilt.
+```
+
+#### Español (`es`) — Chrome Web Store description
+
+```
+Una extensión ligera para Anuncios + Pop-ups + Rastreadores + Salto de patrocinadores en YouTube + Selector de elementos (Alt+Shift+X) + Modo oscuro gratis.
+
+StampStack es un bloqueador de anuncios gratuito. Bloquea anuncios, ventanas emergentes (pop-ups y pop-unders) y rastreadores, reduce los anuncios de YouTube, salta segmentos patrocinados y bloquea sitios de malware conocidos.
+Empieza a funcionar en cuanto la instalas. Sin cuenta, sin telemetría y sin configuración.
+Tanto el bloqueo de anuncios como el modo oscuro son gratuitos y siguen siéndolo — sin suscripciones ni muros de pago.
+
+Anuncios, rastreadores y malware
+• Alrededor de 130.000 reglas activas desde el inicio (EasyList, EasyPrivacy, listas de anuncios y badware de uBlock Origin, Malicious URL Blocklist y la lista Unbreak). Con listas opcionales para banners de cookies, phishing y sitios en chino llega a unas 213.000 reglas.
+• Bloquea sitios de malware incluso al abrirlos directamente; incluye una lista antiphishing opcional en Ajustes (desactivada por defecto).
+• Detiene pop-unders, secuestro de clics, capas invisibles y avisos de notificaciones no solicitados, dejando abiertas las ventanas legítimas de inicio de sesión o pago.
+
+YouTube, selector de elementos y reparación por pasos
+• Oculta tarjetas patrocinadas, elimina datos publicitarios del reproductor y salta segmentos patrocinados mediante la base comunitaria SponsorBlock (con botón Deshacer y bloqueador opcional de Shorts en Ajustes).
+• Pulsa Alt+Shift+X para señalar y ocultar permanentemente cualquier elemento molesto en un sitio.
+• Si una página se ve mal, «¿Sitio roto?» corrige el problema paso a paso sin desactivar el bloqueo de anuncios y rastreadores.
+• Haz clic en el icono de la barra para ver los rastreadores conocidos que contactó la página — calculado localmente en tu navegador.
+
+Modo oscuro opcional (gratis, con horario diario)
+• Tema oscuro para páginas web normales con reglas por sitio y horario personalizable; las páginas que ya son oscuras no se alteran.
+
+Privacidad
+• Sin cuenta, sin analítica y sin telemetría. Tus ajustes se quedan en tu navegador.
+• Las listas de filtros vienen integradas en la extensión; no se descargan listas mientras navegas.
+• Las consultas de segmentos patrocinados solo envían los primeros 4 caracteres del hash del ID del vídeo, nunca el ID, la URL ni cookies (se puede desactivar en Ajustes).
+• El modo oscuro es gratuito y no requiere pago ni cuenta. La biblioteca ExtensionPay se mantiene solo para usuarios que apoyaron antes y guarda la fecha de instalación (y, si se restaura una compra anterior, la clave y el correo) en el almacenamiento sincronizado de Chrome; no se comparte ningún dato de navegación.
+```
+
+#### Français (`fr`) — Chrome Web Store description
+
+```
+Une extension légère pour Publicités + Pop-ups + Traqueurs + Saut des sponsors YouTube + Sélecteur d'éléments (Alt+Shift+X) + Mode sombre gratuit.
+
+StampStack est un bloqueur de publicités gratuit. Il bloque publicités, pop-ups, pop-unders et traqueurs, réduit les publicités YouTube, saute les segments sponsorisés et bloque les sites malveillants connus.
+Actif dès l'installation. Aucun compte, aucune télémétrie, aucun réglage requis.
+Le blocage de publicités et le mode sombre sont gratuits et le restent — sans abonnement ni paywall.
+
+Publicités, traqueurs et logiciels malveillants
+• Environ 130 000 règles actives par défaut (EasyList, EasyPrivacy, listes publicités/badware d'uBlock Origin, Malicious URL Blocklist et liste Unbreak). Jusqu'à environ 213 000 règles avec les listes optionnelles (bandeaux cookies, phishing, sites chinois).
+• Bloque les sites malveillants même ouverts directement ; liste antiphishing disponible dans les Paramètres (désactivée par défaut).
+• Stoppe les pop-unders, le détournement de clics, les couches invisibles et les demandes de notifications intrusives, tout en laissant fonctionner les fenêtres de connexion ou de paiement.
+
+YouTube, sélecteur d'éléments et réparation progressive
+• Masque les vignettes sponsorisées et saute les segments sponsorisés via la base communautaire SponsorBlock (avec bouton Annuler et blocage optionnel des Shorts dans les Paramètres).
+• Appuyez sur Alt+Shift+X pour pointer et masquer durablement n'importe quel élément gênant d'une page.
+• « Site cassé ? » corrige les problèmes étape par étape sans désactiver le blocage des publicités ni des traqueurs.
+• Cliquez sur l'icône pour voir les traqueurs connus contactés par la page — calculé localement dans votre navigateur.
+
+Mode sombre optionnel (gratuit, avec horaire quotidien)
+• Thème sombre pour les pages claires, avec exceptions par site et programmation horaire ; les pages déjà sombres restent intactes.
+
+Confidentialité
+• Aucun compte, aucune analyse, aucune télémétrie. Vos paramètres restent dans votre navigateur.
+• Les listes de filtres sont intégrées à l'extension : aucune liste n'est téléchargée pendant la navigation.
+• Les requêtes SponsorBlock n'envoient que les 4 premiers caractères du hachage de l'identifiant vidéo, jamais l'ID vidéo, l'URL ni de cookies (désactivable dans les Paramètres).
+• Le mode sombre est gratuit et ne nécessite ni paiement ni compte. La bibliothèque ExtensionPay est conservée uniquement pour restaurer d'anciens achats et stocke la date d'installation (ainsi que la clé et l'e-mail en cas de restauration) dans le stockage synchronisé de Chrome ; aucune donnée de navigation n'est partagée.
+```
+
+#### 日本語 (`ja`) — Chrome Web Store description
+
+```
+広告ブロック＋ポップアップ防止＋トラッカー対策＋YouTubeスポンサー自動スキップ＋要素非表示ピッカー（Alt+Shift+X）＋無料ダークモードを1つにまとめた軽量拡張機能。
+
+StampStack は無料の広告ブロッカーです。広告・ポップアップ・ポップアンダー・トラッカーを遮断し、YouTube広告の軽減やスポンサー区間の自動スキップ、既知のマルウェアサイトのブロックまで行います。
+インストール後すぐに動作します。アカウント不要・テレメトリなし・初期設定不要。
+広告ブロックもダークモードも無料で、サブスクリプションや課金壁はありません。
+
+広告・トラッカー・マルウェア対策
+• 初期状態で約130,000件のルールを有効化（EasyList、EasyPrivacy、uBlock Origin の広告・悪質サイト向けリスト、Malicious URL Blocklist、サイト崩れを防ぐ Unbreak リスト）。Cookieバナー、フィッシング対策、中国語サイト向けオプションを含めると合計約213,000件に対応。
+• 既知のマルウェアサイトは直接開いた場合もブロック（フィッシング対策リストは設定から有効化可能）。
+• ポップアンダー、クリック乗っ取り、透明オーバーレイ、勝手な通知許可プロンプトをブロックしつつ、ログインや決済などの必要なウィンドウはそのまま開きます。
+
+YouTube・要素ピッカー・段階的なサイト修復
+• スポンサー表示やプレイヤー広告データを除去し、コミュニティDB（SponsorBlock）でスポンサー区間をスキップ（取り消しボタン付き、YouTube Shorts 非表示も設定で切替可能）。
+• Alt+Shift+X またはポップアップから気になる要素をクリックするだけで恒久的に非表示にできます。
+• ページ表示が崩れた場合は「サイトが崩れた？」から要素非表示・スクリプト補正を段階的に外せるため、広告・トラッカーブロックを切らずに修復できます。
+• ツールバーアイコンから、そのページが通信した既知トラッカーをブラウザ内ローカル計算で確認できます。
+
+無料ダークモード（スケジュール対応）
+• 通常の明るいWebページをダークテーマ化し、サイト別設定や毎日の自動スケジュールに対応。もともと暗いページは反転しません。
+
+プライバシー
+• アカウント不要、解析なし、テレメトリなし。設定はすべてブラウザ内に保存されます。
+• フィルタリストは拡張機能に同梱されているため、閲覧中に外部からリストをダウンロードしません。
+• スポンサー区間の照会には動画IDハッシュの先頭4文字のみを使用し、動画ID・ページURL・Cookieは一切送信しません（設定でオフ可能）。
+• ダークモードは無料で支払いもアカウントも不要です。過去のサポーター向けに残している ExtensionPay ライブラリはインストール日（および旧購入の復元時のみライセンスキーと購入メール）を Chrome の同期ストレージに保存しますが、閲覧データは一切共有されません。
+```
+
+#### Português (Brasil) (`pt_BR`) — Chrome Web Store description
+
+```
+Uma extensão leve para Anúncios + Pop-ups + Rastreadores + Pular Patrocinadores no YouTube + Seletor de Elementos (Alt+Shift+X) + Modo Escuro Grátis.
+
+StampStack é um bloqueador de anúncios gratuito. Ele bloqueia anúncios, pop-ups, pop-unders e rastreadores, reduz anúncios no YouTube, pula segmentos patrocinados e bloqueia sites de malware conhecidos.
+Começa a funcionar assim que você instala. Sem conta, sem telemetria e sem configuração.
+Tanto o bloqueio de anúncios quanto o modo escuro são gratuitos e continuam gratuitos — sem assinatura nem paywall.
+
+Anúncios, rastreadores e malware
+• Cerca de 130.000 regras ativas desde o início (EasyList, EasyPrivacy, listas de anúncios e badware do uBlock Origin, Malicious URL Blocklist e lista Unbreak). Com listas opcionais para banners de cookies, phishing e sites em chinês chega a cerca de 213.000 regras.
+• Bloqueia sites de malware mesmo ao abri-los diretamente; há uma lista antiphishing opcional em Configurações (desativada por padrão).
+• Impede pop-unders, sequestro de cliques, camadas invisíveis e pedidos invasivos de notificação, mantendo abertas janelas legítimas de login ou pagamento.
+
+YouTube, seletor de elementos e reparo em etapas
+• Oculta cards patrocinados, remove dados de anúncios do player e pula segmentos patrocinados usando o banco comunitário SponsorBlock (com botão Desfazer e bloqueio opcional de Shorts em Configurações).
+• Pressione Alt+Shift+X para apontar e ocultar permanentemente qualquer elemento incômodo em um site.
+• Se um site quebrar, «Site com problema?» corrige em etapas sem desligar o bloqueio de anúncios e rastreadores.
+• Clique no ícone da barra para ver quais rastreadores conhecidos a página contatou — tudo calculado localmente no navegador.
+
+Modo escuro opcional (grátis, com agendamento diário)
+• Tema escuro para páginas comuns com exceções por site e horário programado; páginas que já são escuras não são alteradas.
+
+Privacidade
+• Sem conta, sem analytics, sem telemetria. Suas preferências ficam no navegador.
+• As listas de filtros vêm embutidas na extensão; nenhuma lista é baixada enquanto você navega.
+• As consultas de segmentos patrocinados enviam apenas os primeiros 4 caracteres do hash do ID do vídeo, nunca o ID, a URL nem cookies (pode ser desativado em Configurações).
+• O modo escuro é gratuito e não exige pagamento nem conta. A biblioteca ExtensionPay é mantida apenas para apoiadores anteriores e armazena a data de instalação (e, ao restaurar uma compra antiga, a chave e o e-mail) no armazenamento sincronizado do Chrome; nenhum dado de navegação é compartilhado.
+```
+
+#### Русский (`ru`) — Chrome Web Store description
+
+```
+Одно лёгкое расширение: Блокировка рекламы + Попапы + Трекеры + Пропуск спонсоров на YouTube + Скрытие элементов (Alt+Shift+X) + Бесплатная тёмная тема.
+
+StampStack — бесплатный блокировщик рекламы. Он блокирует рекламу, всплывающие окна (попапы и попандеры) и трекеры, уменьшает рекламу на YouTube, пропускает спонсорские вставки и защищает от известных вредоносных сайтов.
+Работает сразу после установки. Без аккаунта, без телеметрии и без лишних настроек.
+Блокировка рекламы и тёмная тема бесплатны и останутся бесплатными — без подписок и платного доступа.
+
+Реклама, трекеры и вредоносные сайты
+• Около 130 000 правил включены по умолчанию (EasyList, EasyPrivacy, списки uBlock Origin против рекламы и вредоносных сайтов, Malicious URL Blocklist и список Unbreak). С дополнительными списками для баннеров cookie, фишинга и китайских сайтов доступно около 213 000 правил.
+• Вредоносные сайты блокируются даже при прямом переходе; список против фишинга можно включить в Настройках (выключен по умолчанию).
+• Останавливает попандеры, перехват кликов, невидимые слои и навязчивые запросы уведомлений, не мешая окнам входа, оплаты и обмена.
+
+YouTube, скрытие элементов и пошаговое исправление сайтов
+• Скрывает рекламные карточки и пропускает спонсорские сегменты по базе сообщества SponsorBlock (с кнопкой отмены; в Настройках можно включить скрытие YouTube Shorts).
+• Нажмите Alt+Shift+X, чтобы указать на любой мешающий элемент и навсегда скрыть его на этом сайте.
+• Если сайт отображается некорректно, кнопка «Сайт сломался?» исправляет проблему по шагам, не отключая блокировку рекламы и трекеров.
+• Клик по иконке показывает, к каким известным трекерам обращалась страница — всё вычисляется локально в браузере.
+
+Тёмная тема (бесплатно, с расписанием)
+• Тёмное оформление для обычных светлых сайтов с исключениями и ежедневным расписанием; уже тёмные сайты остаются без изменений.
+
+Конфиденциальность
+• Без аккаунта, без аналитики и без телеметрии. Настройки хранятся локально в браузере.
+• Списки фильтров встроены в расширение и не загружаются из сети во время просмотра сайтов.
+• Запросы SponsorBlock передают только первые 4 символа хеша ID видео — никогда сам ID, URL страницы или cookie (можно отключить в Настройках).
+• Тёмная тема бесплатна и не требует оплаты или аккаунта. Библиотека ExtensionPay оставлена только для восстановления ранних покупок и хранит дату установки (и при восстановлении — ключ и email покупки) в синхронизируемом хранилище Chrome; данные о посещаемых сайтах никуда не передаются.
+```
 
 ---
 
