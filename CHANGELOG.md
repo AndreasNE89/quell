@@ -2,6 +2,15 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
+## 2.8.0
+
+A new look and a new icon. Blocking, filter lists and permissions work as before.
+
+- **The popup is built around a stamp.** The site's name and its switch sit on one large stamp, so you
+  can see at a glance whether StampStack is on for this page. Everything else is a quiet list below it.
+- **Settings has a contents list.** Jump straight to YouTube, dark mode, filter lists or your own rules.
+- **A new icon** that stays readable at toolbar size.
+
 ## 2.7.4
 
 - **Sponsor skipping works again after a loop or replay.** From 2.7.3, a video that restarted could
