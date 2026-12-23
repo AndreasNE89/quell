@@ -1,11 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
-  <!-- StampStack icon, hinted for 48 (src/icons/icon-48.png, chrome://extensions).
-       Same stamp and postmark as stampstack-icon.svg at the same 36/48 proportion, redrawn on the
-       pixel grid: 4 bites per side (r=1.5, centred on pixel centres), a 4px edge, the ring on whole
-       pixels (r=8/5) and 2px cancel bars. The 128's engraved frame line is dropped: at 0.75px it
-       only turns the panel muddy. -->
-  <path fill="#43906b" d="M6 6H12A1.5 1.5 0 0 0 15 6H19A1.5 1.5 0 0 0 22 6H26A1.5 1.5 0 0 0 29 6H33A1.5 1.5 0 0 0 36 6H42V12A1.5 1.5 0 0 0 42 15V19A1.5 1.5 0 0 0 42 22V26A1.5 1.5 0 0 0 42 29V33A1.5 1.5 0 0 0 42 36V42H36A1.5 1.5 0 0 0 33 42H29A1.5 1.5 0 0 0 26 42H22A1.5 1.5 0 0 0 19 42H15A1.5 1.5 0 0 0 12 42H6V36A1.5 1.5 0 0 0 6 33V29A1.5 1.5 0 0 0 6 26V22A1.5 1.5 0 0 0 6 19V15A1.5 1.5 0 0 0 6 12Z"/>
-  <rect fill="#1f4d37" x="10" y="10" width="28" height="28"/>
-  <path fill="#fbf6ea" d="M27 19H38V21H27ZM27 23H38V25H27ZM27 27H38V29H27Z"/>
-  <path fill="#fbf6ea" fill-rule="evenodd" d="M13 24A8 8 0 1 0 29 24A8 8 0 1 0 13 24ZM16 24A5 5 0 1 0 26 24A5 5 0 1 0 16 24Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 100 100" width="48" height="48">
+  <!-- StampStack: a stack of two perforated stamps; the front one carries a shield. The same drawing as the 128, nearly edge to edge, for 48 px and up. -->
+  <defs><linearGradient id="stampstack-sa" x1="0" y1="0" x2="0" y2="1" ><stop offset="0" stop-color="#5FC08F"/><stop offset="1" stop-color="#2F8A5F"/></linearGradient><linearGradient id="stampstack-sb" x1="0" y1="0" x2="0" y2="1" ><stop offset="0" stop-color="#FFD36B"/><stop offset="1" stop-color="#F0A02E"/></linearGradient><linearGradient id="stampstack-sp" x1="0" y1="0" x2="0" y2="1" ><stop offset="0" stop-color="#1F6247"/><stop offset="1" stop-color="#113C2B"/></linearGradient><linearGradient id="stampstack-sw" x1="0" y1="0" x2="0" y2="1" ><stop offset="0" stop-color="#FFFDF6"/><stop offset="1" stop-color="#EFE6D0"/></linearGradient><filter id="stampstack-sf" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.4" flood-color="#0A2A1D" flood-opacity="0.4"/></filter></defs>
+  <path d="M16 8H19.8A3.4 3.4 0 0 0 26.6 8H34.2A3.4 3.4 0 0 0 41 8H48.6A3.4 3.4 0 0 0 55.4 8H63A3.4 3.4 0 0 0 69.8 8H77.4A3.4 3.4 0 0 0 84.2 8H88V11.8A3.4 3.4 0 0 0 88 18.6V26.2A3.4 3.4 0 0 0 88 33V40.6A3.4 3.4 0 0 0 88 47.4V55A3.4 3.4 0 0 0 88 61.8V69.4A3.4 3.4 0 0 0 88 76.2V80H84.2A3.4 3.4 0 0 0 77.4 80H69.8A3.4 3.4 0 0 0 63 80H55.4A3.4 3.4 0 0 0 48.6 80H41A3.4 3.4 0 0 0 34.2 80H26.6A3.4 3.4 0 0 0 19.8 80H16V76.2A3.4 3.4 0 0 0 16 69.4V61.8A3.4 3.4 0 0 0 16 55V47.4A3.4 3.4 0 0 0 16 40.6V33A3.4 3.4 0 0 0 16 26.2V18.6A3.4 3.4 0 0 0 16 11.8Z" transform="rotate(11 52 44)" fill="url(#stampstack-sb)"/>
+  <g filter="url(#stampstack-sf)"><path d="M4 16H8A3.6 3.6 0 0 0 15.2 16H23.2A3.6 3.6 0 0 0 30.4 16H38.4A3.6 3.6 0 0 0 45.6 16H53.6A3.6 3.6 0 0 0 60.8 16H68.8A3.6 3.6 0 0 0 76 16H80V20A3.6 3.6 0 0 0 80 27.2V35.2A3.6 3.6 0 0 0 80 42.4V50.4A3.6 3.6 0 0 0 80 57.6V65.6A3.6 3.6 0 0 0 80 72.8V80.8A3.6 3.6 0 0 0 80 88V92H76A3.6 3.6 0 0 0 68.8 92H60.8A3.6 3.6 0 0 0 53.6 92H45.6A3.6 3.6 0 0 0 38.4 92H30.4A3.6 3.6 0 0 0 23.2 92H15.2A3.6 3.6 0 0 0 8 92H4V88A3.6 3.6 0 0 0 4 80.8V72.8A3.6 3.6 0 0 0 4 65.6V57.6A3.6 3.6 0 0 0 4 50.4V42.4A3.6 3.6 0 0 0 4 35.2V27.2A3.6 3.6 0 0 0 4 20Z" fill="url(#stampstack-sa)"/></g>
+  <rect x="13" y="25" width="58" height="58" rx="3" fill="url(#stampstack-sp)"/>
+  <path d="M42 32C48 36.5 54 38 60 38V53C60 64.5 52.5 72 42 77C31.5 72 24 64.5 24 53V38C30 38 36 36.5 42 32Z" fill="url(#stampstack-sw)"/>
+  <path d="M42 32C48 36.5 54 38 60 38V53C60 64.5 52.5 72 42 77Z" fill="#CDBF9C" opacity=".55"/>
 </svg>

@@ -1,15 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-  <!-- StampStack icon master (128 → src/icons/icon-128.png; also the store icon).
-       A perforated postage stamp, 96x96 inside a 16px transparent margin (CWS icon guideline),
-       cancelled by a postmark: a ring with three cancel bars running out of it to the edge of the
-       printed panel. Deliberately not a circle-slash, so it never reads as "blocked/disabled".
-       Colours: stamp green #43906b (>=3:1 on light and dark toolbars, so it carries the silhouette),
-       deep ink #1f4d37, paper cream #fbf6ea. 5 bites per side, r=4, on a 16px pitch. -->
-  <path fill="#43906b" d="M16 16H28A4 4 0 0 0 36 16H44A4 4 0 0 0 52 16H60A4 4 0 0 0 68 16H76A4 4 0 0 0 84 16H92A4 4 0 0 0 100 16H112V28A4 4 0 0 0 112 36V44A4 4 0 0 0 112 52V60A4 4 0 0 0 112 68V76A4 4 0 0 0 112 84V92A4 4 0 0 0 112 100V112H100A4 4 0 0 0 92 112H84A4 4 0 0 0 76 112H68A4 4 0 0 0 60 112H52A4 4 0 0 0 44 112H36A4 4 0 0 0 28 112H16V100A4 4 0 0 0 16 92V84A4 4 0 0 0 16 76V68A4 4 0 0 0 16 60V52A4 4 0 0 0 16 44V36A4 4 0 0 0 16 28Z"/>
-  <rect fill="#1f4d37" x="28" y="28" width="72" height="72"/>
-  <!-- engraved frame line; the cancel bars run over it. Too fine for 48, which has its own master. -->
-  <rect fill="none" stroke="#43906b" stroke-width="2" x="33" y="33" width="62" height="62"/>
-  <!-- cancel bars start inside the ring's stroke (outside its hole), so no knockout is needed -->
-  <path fill="#fbf6ea" d="M67 49H100V55H67ZM70 61H100V67H70ZM67 73H100V79H67Z"/>
-  <path fill="#fbf6ea" fill-rule="evenodd" d="M36 64A20 20 0 1 0 76 64A20 20 0 1 0 36 64ZM43 64A13 13 0 1 0 69 64A13 13 0 1 0 43 64Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 128 128" width="128" height="128">
+  <!-- StampStack: a stack of two perforated stamps; the front one carries a shield. Master for 128 px (96 px of art inside the 16 px margin the Chrome Web Store asks for). -->
+  <defs><linearGradient id="stampstack-sa" x1="0" y1="0" x2="0" y2="1" ><stop offset="0" stop-color="#5FC08F"/><stop offset="1" stop-color="#2F8A5F"/></linearGradient><linearGradient id="stampstack-sb" x1="0" y1="0" x2="0" y2="1" ><stop offset="0" stop-color="#FFD36B"/><stop offset="1" stop-color="#F0A02E"/></linearGradient><linearGradient id="stampstack-sp" x1="0" y1="0" x2="0" y2="1" ><stop offset="0" stop-color="#1F6247"/><stop offset="1" stop-color="#113C2B"/></linearGradient><linearGradient id="stampstack-sw" x1="0" y1="0" x2="0" y2="1" ><stop offset="0" stop-color="#FFFDF6"/><stop offset="1" stop-color="#EFE6D0"/></linearGradient><filter id="stampstack-sf" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.4" flood-color="#0A2A1D" flood-opacity="0.4"/></filter></defs>
+  <path d="M16 8H19.8A3.4 3.4 0 0 0 26.6 8H34.2A3.4 3.4 0 0 0 41 8H48.6A3.4 3.4 0 0 0 55.4 8H63A3.4 3.4 0 0 0 69.8 8H77.4A3.4 3.4 0 0 0 84.2 8H88V11.8A3.4 3.4 0 0 0 88 18.6V26.2A3.4 3.4 0 0 0 88 33V40.6A3.4 3.4 0 0 0 88 47.4V55A3.4 3.4 0 0 0 88 61.8V69.4A3.4 3.4 0 0 0 88 76.2V80H84.2A3.4 3.4 0 0 0 77.4 80H69.8A3.4 3.4 0 0 0 63 80H55.4A3.4 3.4 0 0 0 48.6 80H41A3.4 3.4 0 0 0 34.2 80H26.6A3.4 3.4 0 0 0 19.8 80H16V76.2A3.4 3.4 0 0 0 16 69.4V61.8A3.4 3.4 0 0 0 16 55V47.4A3.4 3.4 0 0 0 16 40.6V33A3.4 3.4 0 0 0 16 26.2V18.6A3.4 3.4 0 0 0 16 11.8Z" transform="rotate(11 52 44)" fill="url(#stampstack-sb)"/>
+  <g filter="url(#stampstack-sf)"><path d="M4 16H8A3.6 3.6 0 0 0 15.2 16H23.2A3.6 3.6 0 0 0 30.4 16H38.4A3.6 3.6 0 0 0 45.6 16H53.6A3.6 3.6 0 0 0 60.8 16H68.8A3.6 3.6 0 0 0 76 16H80V20A3.6 3.6 0 0 0 80 27.2V35.2A3.6 3.6 0 0 0 80 42.4V50.4A3.6 3.6 0 0 0 80 57.6V65.6A3.6 3.6 0 0 0 80 72.8V80.8A3.6 3.6 0 0 0 80 88V92H76A3.6 3.6 0 0 0 68.8 92H60.8A3.6 3.6 0 0 0 53.6 92H45.6A3.6 3.6 0 0 0 38.4 92H30.4A3.6 3.6 0 0 0 23.2 92H15.2A3.6 3.6 0 0 0 8 92H4V88A3.6 3.6 0 0 0 4 80.8V72.8A3.6 3.6 0 0 0 4 65.6V57.6A3.6 3.6 0 0 0 4 50.4V42.4A3.6 3.6 0 0 0 4 35.2V27.2A3.6 3.6 0 0 0 4 20Z" fill="url(#stampstack-sa)"/></g>
+  <rect x="13" y="25" width="58" height="58" rx="3" fill="url(#stampstack-sp)"/>
+  <path d="M42 32C48 36.5 54 38 60 38V53C60 64.5 52.5 72 42 77C31.5 72 24 64.5 24 53V38C30 38 36 36.5 42 32Z" fill="url(#stampstack-sw)"/>
+  <path d="M42 32C48 36.5 54 38 60 38V53C60 64.5 52.5 72 42 77Z" fill="#CDBF9C" opacity=".55"/>
 </svg>

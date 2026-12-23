@@ -1,11 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-  <!-- StampStack toolbar icon (src/icons/icon-16.png and icon-32.png), drawn on the 16px grid.
-       Full-bleed stamp so the toolbar gets every pixel: 3 bites per side on whole pixels (x 3-5,
-       7-9, 11-13), a 2px green edge, a 12x12 ink panel, and the postmark with a 2px ring (9px
-       across, 5px hole) plus three 1px cancel bars running into the edge. Ring and bars sit half a
-       pixel above centre on purpose (optical centre). At 32 the same geometry lands on a 2px grid. -->
-  <path fill="#43906b" d="M0 0H3A1 1 0 0 0 5 0H7A1 1 0 0 0 9 0H11A1 1 0 0 0 13 0H16V3A1 1 0 0 0 16 5V7A1 1 0 0 0 16 9V11A1 1 0 0 0 16 13V16H13A1 1 0 0 0 11 16H9A1 1 0 0 0 7 16H5A1 1 0 0 0 3 16H0V13A1 1 0 0 0 0 11V9A1 1 0 0 0 0 7V5A1 1 0 0 0 0 3Z"/>
-  <rect fill="#1f4d37" x="2" y="2" width="12" height="12"/>
-  <path fill="#fbf6ea" d="M9 5H14V6H9ZM9 7H14V8H9ZM9 9H14V10H9Z"/>
-  <path fill="#fbf6ea" fill-rule="evenodd" d="M2 7.5A4.5 4.5 0 1 0 11 7.5A4.5 4.5 0 1 0 2 7.5ZM4 7.5A2.5 2.5 0 1 0 9 7.5A2.5 2.5 0 1 0 4 7.5Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- StampStack: a stack of two perforated stamps; the front one carries a shield. Simplified for 16 to 32 px: fewer parts, straight edges on whole pixels. -->
+  <defs><linearGradient id="stampstack-sa" x1="0" y1="0" x2="0" y2="1" ><stop offset="0" stop-color="#5FC08F"/><stop offset="1" stop-color="#2F8A5F"/></linearGradient></defs><path d="M8.5 1L31 4.5L28 26L8 24Z" fill="#F7B440"/><path d="M0 6H3.85A1.15 1.15 0 0 0 6.15 6H11.85A1.15 1.15 0 0 0 14.15 6H19.85A1.15 1.15 0 0 0 22.15 6H26V9.85A1.15 1.15 0 0 0 26 12.15V17.85A1.15 1.15 0 0 0 26 20.15V25.85A1.15 1.15 0 0 0 26 28.15V32H22.15A1.15 1.15 0 0 0 19.85 32H14.15A1.15 1.15 0 0 0 11.85 32H6.15A1.15 1.15 0 0 0 3.85 32H0V28.15A1.15 1.15 0 0 0 0 25.85V20.15A1.15 1.15 0 0 0 0 17.85V12.15A1.15 1.15 0 0 0 0 9.85Z" fill="url(#stampstack-sa)"/><rect x="3" y="9" width="20" height="20" fill="#16503A"/><path d="M13 11C15.5 13 17.8 13.5 20 13.5V19C20 23.3 17.2 26 13 28C8.8 26 6 23.3 6 19V13.5C8.2 13.5 10.5 13 13 11Z" fill="#FFFBF0"/>
 </svg>
