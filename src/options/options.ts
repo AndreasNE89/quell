@@ -210,16 +210,11 @@ function renderOverview(): void {
   }
 
   if (stats) {
-    $('statTotal').textContent = stats.statsReliable
-      ? stats.blockedTotal.toLocaleString()
-      : msg('options_stat_unavailable');
+    // Only a dev build can count matches (onRuleMatchedDebug), so only a dev build shows a count.
+    $('statTotal').textContent = stats.blockedTotal.toLocaleString();
+    const totalCard = $('statTotal').parentElement;
+    if (totalCard) totalCard.hidden = !stats.statsReliable;
     $('statRegex').textContent = String(stats.regexRulesUsed);
-    const totalLabel = document.querySelector('#statTotal')?.parentElement?.querySelector('.card-label');
-    if (totalLabel) {
-      totalLabel.textContent = msg(
-        stats.statsReliable ? 'options_requests_blocked' : 'options_blocked_count_dev_only',
-      );
-    }
     renderListAge(stats.listsGeneratedAt);
   }
 

@@ -41,9 +41,6 @@
   "options_block_popups_hint": {
     "message": "Останавливает вкладки, которые открываются при клике в любом месте страницы, и невидимые слои, перехватывающие первый клик"
   },
-  "options_blocked_count_dev_only": {
-    "message": "заблокировано (только для разработки)"
-  },
   "options_buy_dark_mode_2": {
     "message": "Купить Pro-набор (US$$4.99)"
   },
@@ -687,9 +684,6 @@
   "options_stampstack_settings": {
     "message": "StampStack — Настройки"
   },
-  "options_stat_unavailable": {
-    "message": "н/д"
-  },
   "options_strict_auto": {
     "message": "Включено автоматически, до $DATE$",
     "placeholders": {
@@ -782,9 +776,6 @@
   },
   "popup_blocking_is_off_here": {
     "message": "Здесь блокировка выключена"
-  },
-  "popup_blocking_off_allowlisted": {
-    "message": "Блокировка выключена (разрешённый сайт)"
   },
   "popup_blocking_off_via": {
     "message": "Блокировка выключена (через $HOST$)",
@@ -950,7 +941,7 @@
     "message": "Для этого сайта всё включено."
   },
   "popup_filter_lists_amp_settings": {
-    "message": "Списки фильтров и настройки →"
+    "message": "Списки фильтров и настройки"
   },
   "popup_hide": {
     "message": "Скрыть"
@@ -967,9 +958,6 @@
   "popup_load_failed": {
     "message": "Не удалось связаться со StampStack. Закройте эту панель и откройте снова."
   },
-  "popup_not_available_on_this_page": {
-    "message": "Недоступно на этой странице"
-  },
   "popup_on_this_page": {
     "message": "На этой странице"
   },
@@ -981,9 +969,6 @@
   },
   "popup_pause_stampstack_everywhere": {
     "message": "Поставить StampStack на паузу везде"
-  },
-  "popup_paused_globally": {
-    "message": "На паузе везде"
   },
   "popup_paused_no_rules_active": {
     "message": "На паузе — нет активных правил"

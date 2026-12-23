@@ -237,8 +237,8 @@ test('popup: buttons, labels and <html lang> are translated (B76)', async (t) =>
   await ui.settle();
   const { page } = ui;
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'zh-CN');
-  assert.equal(await text(page, '#pickBtn'), '✛ 隐藏元素');
-  assert.equal(await text(page, '#repairOpen'), '✱ 网站出问题？');
+  assert.equal(await text(page, '#pickBtn'), '隐藏元素');
+  assert.equal(await text(page, '#repairOpen'), '网站出问题？');
   assert.equal(await page.getAttribute('#optionsBtn', 'aria-label'), '设置');
   const tip = await text(page, '#shortcutHint');
   assert.match(tip, /^提示：按 Alt\+Shift\+X/);
@@ -1013,6 +1013,6 @@ test('options: the dark theme defines its warning colour and native control sche
     const root = getComputedStyle(document.documentElement);
     return { danger: root.getPropertyValue('--danger').trim(), scheme: root.colorScheme };
   });
-  assert.equal(probe.danger, '#d9756b');
+  assert.equal(probe.danger, '#ea8a80');
   assert.match(probe.scheme, /dark/);
 });

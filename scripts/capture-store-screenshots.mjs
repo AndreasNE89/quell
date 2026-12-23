@@ -354,7 +354,7 @@ try {
   // Shot 5: the page's own "no account, no telemetry" subtitle, then the filter lists with their
   // rule counts and the list-age line (the five lists that are on by default).
   await fitHeight(620);
-  clip = await clipAround(options, { widthOf: '#lists', from: 'header.page-head', to: '.tagline' });
+  clip = await clipAround(options, { widthOf: '#lists', from: 'header.page-head', to: 'header.page-head' });
   keep('optionsHead', await options.screenshot({ clip }), clip.width, clip.height);
   clip = await clipAround(options, { widthOf: '#lists', from: 'section:has(#lists)', to: '#lists .list-item:nth-child(5)' });
   keep('lists', await options.screenshot({ clip }), clip.width, clip.height);

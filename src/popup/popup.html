@@ -25,12 +25,18 @@
         />
         <span class="name" aria-hidden="true" data-i18n="popup_stampstack">StampStack</span>
       </div>
-      <button class="icon-btn" id="optionsBtn" title="Settings" aria-label="Settings" data-i18n-attr="title:popup_settings,aria-label:popup_settings">⚙</button>
+      <button class="icon-btn" id="optionsBtn" title="Settings" aria-label="Settings" data-i18n-attr="title:popup_settings,aria-label:popup_settings">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 6h7M14 6h3M3 14h3M10 14h7" /><circle cx="12" cy="6" r="2" /><circle cx="8" cy="14" r="2" /></svg>
+      </button>
     </header>
 
     <!-- Site status and its toggle in ONE block. They were two stacked blocks saying
          overlapping things, which is what made the panel read as a list of unrelated rows. -->
     <section class="site">
+      <!-- The stamp from the icon, and the panel's one loud element. It is green while this site
+           is filtered; flip the switch and it is cancelled: grey, with postmark lines across it.
+           popup.css reads the switch itself, so the stamp can never disagree with it. -->
+      <div class="stamp">
       <div class="site-main">
         <div class="site-text">
           <div class="site-host" id="host">—</div>
@@ -45,9 +51,13 @@
           <span class="slider"></span>
         </label>
       </div>
-      <!-- role=status: a refused switch or a host StampStack cannot key is reported here, and
+        <!-- Shown instead of .stats in store builds, where onRuleMatchedDebug does not exist and
+             both counters would read "—" / "n/a". -->
+        <p class="rule-count" id="ruleCount" hidden></p>
+      </div>
+      <!-- Empty in every ordinary state: the stamp already says it. role=status: a refused switch or a host StampStack cannot key is reported here, and
            a screen-reader user who just flipped the switch needs to hear it. -->
-      <div class="site-note" id="siteToggleLabel" role="status" data-i18n="popup_block_on_this_site">Block on this site</div>
+      <div class="site-note" id="siteToggleLabel" role="status"></div>
       <!-- Settings are shared with Incognito windows, as in uBO: say so before a switch is set. -->
       <p class="site-note incognito-note" id="incognitoNote" data-i18n="popup_incognito_note" hidden>A switch you set in this Incognito window is saved and applies in normal windows too.</p>
       <!-- Strict mode (src/shared/shady.ts): said where the user looks first, with its undo next
@@ -61,11 +71,11 @@
     <div class="actions">
       <!-- The icon stays outside the translated span: data-i18n replaces the element's text. -->
       <button type="button" class="action" id="pickBtn" disabled>
-        <span class="action-icon" aria-hidden="true">✛</span>
+        <svg class="action-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4M7.5 7.5l5 5M12.5 7.5l-5 5" /></svg>
         <span data-i18n="popup_hide_an_element">Hide an element</span>
       </button>
       <button type="button" class="action" id="repairOpen" aria-expanded="false" aria-controls="repairPanel" disabled>
-        <span class="action-icon" aria-hidden="true">✱</span>
+        <svg class="action-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12.6 3.4a4 4 0 0 0-4.3 5.5l-4.7 4.7a2 2 0 0 0 2.8 2.8l4.7-4.7a4 4 0 0 0 5.5-4.3l-2.5 2.5-2.7-.7-.7-2.7z" /></svg>
         <span data-i18n="popup_site_broken">Site broken?</span>
       </button>
     </div>
@@ -108,15 +118,6 @@
       </div>
     </div>
 
-    <!-- Ads that got through: the same kind of draft as the breakage report, nothing sent. -->
-    <div class="missed-ad" id="missedAd" hidden>
-      <button type="button" class="link-btn" id="reportMissedAd" data-i18n="popup_report_missed_ad">Saw an ad? Report it</button>
-      <p class="repair-report-note" id="reportMissedAdNote" role="status" data-i18n="popup_report_missed_ad_note">
-        Copies a draft when possible and opens your email app if one is available. Includes the
-        site name, your StampStack settings and what the page guards stopped here.
-      </p>
-    </div>
-
     <p class="reload-note" id="reloadNote" role="status" hidden>
       <span data-i18n="popup_reload_the_page_to_apply_this">Reload the page to apply this.</span>
       <button type="button" id="reloadBtn" class="link-btn" data-i18n="popup_reload">Reload</button>
@@ -134,10 +135,6 @@
       </div>
     </div>
 
-    <!-- Shown instead of .stats in store builds, where onRuleMatchedDebug does not exist and
-         both counters would read "—" / "n/a". -->
-    <p class="rule-count" id="ruleCount" hidden></p>
-
     <!-- Page report: what this page reached for, and what we hid. Observations only — Chrome
          withholds per-request match data from store builds, so nothing here is inferred. -->
     <section class="report" id="report" hidden>
@@ -149,6 +146,15 @@
       <ul class="report-list" id="reportList" hidden></ul>
       <p class="report-foot" id="reportFoot" hidden></p>
     </section>
+
+    <!-- Ads that got through: the same kind of draft as the breakage report, nothing sent. -->
+    <div class="missed-ad" id="missedAd" hidden>
+      <button type="button" class="link-btn" id="reportMissedAd" data-i18n="popup_report_missed_ad">Saw an ad? Report it</button>
+      <p class="repair-report-note" id="reportMissedAdNote" role="status" data-i18n="popup_report_missed_ad_note">
+        Copies a draft when possible and opens your email app if one is available. Includes the
+        site name, your StampStack settings and what the page guards stopped here.
+      </p>
+    </div>
 
     <!-- Feature areas are collapsed by default. <details> gives keyboard operability and the
          open/close state for free; the summary carries the current state so collapsing costs
@@ -271,7 +277,7 @@
         </span>
       </label>
       <p class="pause-note" id="pauseNote" role="status" hidden></p>
-      <button class="link" id="openOptions" data-i18n="popup_filter_lists_amp_settings">Filter lists &amp; settings →</button>
+      <button class="link" id="openOptions" data-i18n="popup_filter_lists_amp_settings">Filter lists &amp; settings</button>
     </footer>
 
     <script type="module" src="popup.js"></script>

@@ -41,9 +41,6 @@
   "options_block_popups_hint": {
     "message": "阻止在頁面任意位置點擊時開啟的新分頁，以及搶走你第一次點擊的隱形圖層"
   },
-  "options_blocked_count_dev_only": {
-    "message": "攔截次數（僅開發版）"
-  },
   "options_buy_dark_mode_2": {
     "message": "購買 Pro 套裝 (US$$4.99)"
   },
@@ -687,9 +684,6 @@
   "options_stampstack_settings": {
     "message": "StampStack — 設定"
   },
-  "options_stat_unavailable": {
-    "message": "無資料"
-  },
   "options_strict_auto": {
     "message": "自動開啟，有效至 $DATE$",
     "placeholders": {
@@ -782,9 +776,6 @@
   },
   "popup_blocking_is_off_here": {
     "message": "此處已關閉攔截"
-  },
-  "popup_blocking_off_allowlisted": {
-    "message": "攔截已關閉（已加入白名單）"
   },
   "popup_blocking_off_via": {
     "message": "攔截已關閉（透過 $HOST$）",
@@ -950,7 +941,7 @@
     "message": "此網站的功能全部開啟。"
   },
   "popup_filter_lists_amp_settings": {
-    "message": "過濾規則清單與設定 →"
+    "message": "過濾規則清單與設定"
   },
   "popup_hide": {
     "message": "隱藏"
@@ -967,9 +958,6 @@
   "popup_load_failed": {
     "message": "無法連線到 StampStack。請關閉此面板後重新開啟。"
   },
-  "popup_not_available_on_this_page": {
-    "message": "此頁面無法使用"
-  },
   "popup_on_this_page": {
     "message": "本頁面"
   },
@@ -981,9 +969,6 @@
   },
   "popup_pause_stampstack_everywhere": {
     "message": "在所有網站暫停 StampStack"
-  },
-  "popup_paused_globally": {
-    "message": "已全域暫停"
   },
   "popup_paused_no_rules_active": {
     "message": "已暫停 — 沒有規則生效"

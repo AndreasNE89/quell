@@ -190,12 +190,15 @@ function statusLine(data: PopupData, site: SiteState): string {
   return msg('popup_blocking_on_this_site');
 }
 
+/**
+ * What the status line on the stamp does not already say. Empty in every ordinary state: "Paused
+ * globally" under "StampStack is paused" was the same sentence twice.
+ */
 function toggleNote(data: PopupData, site: SiteState): string {
-  if (site.page === 'none') return msg('popup_not_available_on_this_page');
+  if (site.page === 'none') return '';
   if (site.page === 'restricted') return msg('popup_restricted_page');
   if (data.coveredBy) return msg('popup_blocking_off_via', [data.coveredBy]);
-  if (data.allowlisted) return msg('popup_blocking_off_allowlisted');
-  if (data.paused) return msg('popup_paused_globally');
+  if (data.allowlisted || data.paused) return '';
   // The worker cannot hold a per-site entry for this host. Say so instead of offering a switch
   // that springs back.
   if (!site.switchable) {
@@ -203,7 +206,7 @@ function toggleNote(data: PopupData, site: SiteState): string {
       ? msg('popup_site_unsupported_ipv6')
       : msg('popup_site_unsupported_host', [data.hostname ?? '']);
   }
-  return msg('popup_block_on_this_site');
+  return '';
 }
 
 function pickReason(block: PickBlock): string {

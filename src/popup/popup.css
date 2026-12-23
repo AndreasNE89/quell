@@ -1,26 +1,59 @@
-/* Without color-scheme the UA kept drawing light scrollbars and form controls on the dark
-   theme. */
+/* The popup: one stamp and a quiet sheet of rows under it.
+
+   The stamp is the only loud element, because "is this site being filtered?" is the only question
+   everyone opens the panel to ask. Everything else is a row on the same sheet, separated by
+   hairlines rather than boxed: seven identical cards gave the answer and the footnotes the same
+   weight.
+
+   Without color-scheme the UA kept drawing light scrollbars and form controls on the dark theme. */
 :root {
   color-scheme: light dark;
-  --bg: #ffffff;
-  --fg: #1a1d1b;
-  --muted: #6b7280;
-  --line: #e5e7eb;
-  --accent: #2f6f4f;
+  --bg: #fcfdfb;
+  --fg: #15211a;
+  --muted: #5a6860;
+  --line: #dfe6e0;
+  --accent: #22694a;
   --accent-fg: #ffffff;
-  --danger: #b4443a;
-  --card: #f6f8f7;
+  --danger: #ab3a30;
+  --card: #f0f4f0;
+  /* Off, but findable: 3:1 on the sheet. The old track was the divider colour, white on white. */
+  --switch-off: #84918a;
+
+  /* The stamp, in the icon's own inks. */
+  --stamp-edge: #3f9d72;
+  --stamp-field: #1a5139;
+  --stamp-ink: #fff8e6;
+  --stamp-ink-2: #cfe3d3;
+  --stamp-gold: #f5b445;
+  --stamp-shadow: rgba(16, 48, 34, 0.24);
+  /* Cancelled: the same stamp with the ink gone out of it. */
+  --void-edge: #c3cbc5;
+  --void-field: #e6eae6;
+  --void-ink: #2c3932;
+  --void-ink-2: #55625a;
+  --void-line: rgba(44, 57, 50, 0.17);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #171a19;
-    --fg: #e8eae9;
-    --muted: #9aa2a0;
-    --line: #2c322f;
-    --accent: #4f9d76;
-    --accent-fg: #0d100f;
-    --danger: #d9756b;
-    --card: #1f2422;
+    --bg: #141917;
+    --fg: #e9eeea;
+    --muted: #9daba3;
+    --line: #29322d;
+    --accent: #6cc498;
+    --accent-fg: #0c1a13;
+    --danger: #ea8a80;
+    --card: #1e2622;
+    --switch-off: #6d7a73;
+
+    --stamp-edge: #37855f;
+    --stamp-field: #164531;
+    --stamp-gold: #cf9333;
+    --stamp-shadow: rgba(0, 0, 0, 0.45);
+    --void-edge: #3a4540;
+    --void-field: #252d29;
+    --void-ink: #d3dbd6;
+    --void-ink-2: #9daba3;
+    --void-line: rgba(211, 219, 214, 0.14);
   }
 }
 
@@ -43,11 +76,28 @@ body {
 }
 body {
   width: 344px;
-  font: 13px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  padding: 10px 16px 14px;
+  font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   background: var(--bg);
   color: var(--fg);
-  padding: 12px;
 }
+
+/* One focus ring for every control. The switches draw theirs on the slider. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Inline icons: one stroke, the text's colour. */
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- header ---------- */
 
 .head {
   display: flex;
@@ -59,8 +109,9 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-weight: 700;
-  font-size: 15px;
+  font-weight: 650;
+  font-size: 14px;
+  letter-spacing: -0.005em;
 }
 .brand-icon {
   display: block;
@@ -74,163 +125,209 @@ body {
   opacity: 0.5;
 }
 .icon-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-right: -6px;
   border: none;
+  border-radius: 8px;
   background: transparent;
   color: var(--muted);
-  font-size: 16px;
   cursor: pointer;
-  border-radius: 6px;
-  padding: 4px 6px;
 }
 .icon-btn:hover {
   background: var(--card);
   color: var(--fg);
 }
 
+/* ---------- the stamp ---------- */
+
 .site {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px;
-  margin-bottom: 10px;
+  position: relative;
+  margin-bottom: 14px;
+  /* On the wrapper: a mask clips the masked element's own shadow. */
+  filter: drop-shadow(0 2px 5px var(--stamp-shadow));
+}
+/* The perforation. Each layer is a full-size sheet with holes along one edge, and only what all
+   four keep is painted. `round` fits a whole number of holes to any height, so the stamp can grow
+   by a line without a half hole in the corner. */
+.stamp,
+.site::before {
+  --r: 3.2px;
+  --gap: 10px;
+  mask:
+    radial-gradient(circle at 50% 0, #0000 var(--r), #000 calc(var(--r) + 0.4px)) 0 0 / var(--gap) 100% round no-repeat,
+    radial-gradient(circle at 50% 100%, #0000 var(--r), #000 calc(var(--r) + 0.4px)) 0 0 / var(--gap) 100% round no-repeat,
+    radial-gradient(circle at 0 50%, #0000 var(--r), #000 calc(var(--r) + 0.4px)) 0 0 / 100% var(--gap) no-repeat round,
+    radial-gradient(circle at 100% 50%, #0000 var(--r), #000 calc(var(--r) + 0.4px)) 0 0 / 100% var(--gap) no-repeat round;
+  mask-composite: intersect;
+}
+/* The next stamp in the stack. A fixed height, so notes below the stamp do not stretch it. */
+.site::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 10px;
+  right: -5px;
+  height: 78px;
+  background: var(--stamp-gold);
+  transform: rotate(1.4deg);
+}
+.stamp {
+  position: relative;
+  padding: 8px;
+  background: var(--stamp-edge);
+}
+.stamp::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 2px;
+  background: var(--stamp-field);
+}
+/* Postmark lines, only on a cancelled stamp, and on its right side: they cancel the switch and
+   leave the words alone. */
+.stamp::after {
+  content: '';
+  position: absolute;
+  inset: 8px 8px 8px 58%;
+  border-radius: 2px;
+  background: var(--void-line);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='13'%3E%3Cpath d='M0 6.5q10-7 20 0t20 0' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E") 0 50% / 40px 13px;
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path 0.28s ease-out;
+}
+.site-main,
+.stamp .rule-count {
+  position: relative;
+  z-index: 1;
 }
 .site-main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
+  padding: 11px 13px 0;
 }
 .site-text {
   min-width: 0;
 }
-.site-note {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 11px;
-}
+/* The site's name, set the way a stamp sets its country: an engraver's roman. The hostname is
+   Latin in every locale, so the face never has to cover another script. */
 .site-host {
-  font-weight: 600;
-  font-size: 14px;
-  word-break: break-all;
+  color: var(--stamp-ink);
+  font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', Georgia, serif;
+  font-size: 20px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 .site-sub {
+  min-height: 19px;
+  margin-top: 2px;
+  color: var(--stamp-ink-2);
+  font-size: 12.5px;
+}
+.stamp .rule-count {
+  margin: 7px 13px 0;
+  padding: 6px 0 10px;
+  border-top: 1px solid color-mix(in srgb, var(--stamp-ink) 22%, transparent);
+  color: var(--stamp-ink-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.stamp:has(.rule-count[hidden]) .site-main {
+  padding-bottom: 11px;
+}
+/* A list Chrome refused to load. Ink on gold, so it cannot be read as part of the design. */
+.stamp .rule-count.warn {
+  margin: 8px 13px 11px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--stamp-gold);
+  color: #241700;
+  font-weight: 600;
+}
+
+/* Cancelled: read from the switch itself, so the two can never disagree. */
+.site:has(#siteToggle:not(:checked)) {
+  --stamp-edge: var(--void-edge);
+  --stamp-field: var(--void-field);
+  --stamp-ink: var(--void-ink);
+  --stamp-ink-2: var(--void-ink-2);
+  --stamp-gold: color-mix(in srgb, var(--void-edge) 70%, var(--bg));
+  --stamp-shadow: transparent;
+}
+.site:has(#siteToggle:not(:checked)) .stamp::after {
+  clip-path: inset(0);
+}
+.stamp,
+.stamp::before,
+.site::before {
+  transition: background-color 0.2s;
+}
+
+/* The switch on the stamp takes the stamp's inks. */
+.stamp .slider {
+  background: color-mix(in srgb, var(--stamp-ink) 55%, transparent);
+}
+.stamp .switch input:checked + .slider {
+  background: var(--stamp-ink);
+}
+.stamp .switch input:checked + .slider::before {
+  background: var(--stamp-field);
+}
+.stamp .switch input:focus-visible + .slider {
+  outline-color: var(--stamp-ink);
+}
+
+/* Notes about this site, on the sheet below the stamp. A live region that is empty in ordinary
+   states: collapsed rather than display:none, so its first sentence is still announced. */
+.site-note {
+  position: relative;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 12px;
-  margin-top: 2px;
 }
+.site-note:empty {
+  height: 0;
+  margin: 0;
+}
+/* The site toggle could not be applied. Previously this state had no appearance at all —
+   the switch just sat there looking changed. */
+.site-note.warn {
+  color: var(--danger);
+  font-weight: 600;
+}
+.incognito-note {
+  margin-top: 4px;
+}
+.strict-note {
+  position: relative;
+  margin-top: 10px;
+  padding-left: 10px;
+  border-left: 3px solid var(--stamp-gold);
+  font-size: 12px;
+}
+.strict-note-text {
+  margin: 0 0 3px;
+  line-height: 1.4;
+}
+
+/* ---------- switches ---------- */
 
 .switch-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 2px;
+  gap: 12px;
+  padding: 8px 0;
   cursor: pointer;
 }
-
-.dark-upsell {
-  padding: 4px 2px 8px;
-}
-.dark-upsell-text {
-  margin: 0 0 8px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.35;
-}
-.dark-preview-note {
-  margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.btn-buy {
-  display: block;
-  width: 100%;
-  border: none;
-  border-radius: 8px;
-  padding: 8px 10px;
-  background: var(--accent);
-  color: var(--accent-fg);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.btn-buy:hover {
-  filter: brightness(1.05);
-}
-.btn-buy:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-.btn-buy.btn-secondary {
-  margin-top: 6px;
-  background: transparent;
-  color: var(--fg);
-  border: 1px solid var(--line);
-  font-weight: 500;
-}
-.btn-buy.btn-secondary:hover {
-  filter: none;
-  border-color: var(--muted);
-}
-.btn-buy.btn-dev {
-  margin-top: 6px;
-  background: transparent;
-  color: var(--muted);
-  border: 1px solid var(--line);
-  font-weight: 500;
-}
-.btn-buy.btn-dev:hover {
-  filter: none;
-  color: var(--fg);
-  border-color: var(--muted);
-}
-.dark-hint {
-  margin: 6px 2px 0;
-  font-size: 11px;
-  line-height: 1.35;
-  color: var(--muted);
-}
-.dark-thanks {
-  margin: 6px 2px 0;
-  font-size: 11px;
-  line-height: 1.35;
-  color: var(--muted);
-}
-/* Primary per-page dark-mode toggle (Dark Reader-style quick switch). */
-.dark-site-row {
-  padding: 8px 2px 6px;
-}
-.dark-site-text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-.dark-site-host {
-  color: var(--muted);
-  font-size: 11px;
-  word-break: break-all;
-}
-.dark-reset-link {
-  display: block;
-  border: none;
-  background: transparent;
-  color: var(--accent);
-  cursor: pointer;
-  font: inherit;
-  font-size: 11px;
-  padding: 0 2px 6px;
-  text-align: left;
-}
-.dark-reset-link:hover {
-  text-decoration: underline;
-}
-
 .switch {
   position: relative;
-  width: 40px;
+  width: 38px;
   height: 22px;
   flex: none;
 }
@@ -263,9 +360,9 @@ body {
 .slider {
   position: absolute;
   inset: 0;
-  background: var(--line);
-  border-radius: 22px;
-  transition: background 0.15s;
+  background: var(--switch-off);
+  border-radius: 11px;
+  transition: background-color 0.15s;
 }
 .slider::before {
   content: '';
@@ -274,7 +371,7 @@ body {
   width: 16px;
   left: 3px;
   top: 3px;
-  background: #fff;
+  background: var(--bg);
   border-radius: 50%;
   transition: transform 0.15s;
 }
@@ -282,13 +379,13 @@ body {
   background: var(--accent);
 }
 .switch input:checked + .slider::before {
-  transform: translateX(18px);
+  background: var(--accent-fg);
+  transform: translateX(16px);
 }
 .switch input:focus-visible + .slider {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-
 /* A disabled switch looked identical to an enabled one, so a toggle that cannot move read as
    an unresponsive control rather than an unavailable one. */
 .switch input:disabled + .slider {
@@ -296,179 +393,172 @@ body {
   cursor: not-allowed;
 }
 
-.stats {
-  display: flex;
-  gap: 8px;
-  margin: 8px 0;
-}
-.stats[hidden],
-.rule-count[hidden],
-.reload-note[hidden] {
-  display: none;
-}
+/* ---------- actions ---------- */
 
-.rule-count {
-  margin: 8px 0;
-  padding: 10px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-.report {
-  margin: 8px 0 0;
-  padding: 10px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-.report[hidden] {
-  display: none;
-}
-.report-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+/* Side by side and equal, because neither is the obvious default — which one you want depends on
+   why you opened the panel. */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
-.report-title {
-  font-size: 11px;
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
+  line-height: 1.25;
+  cursor: pointer;
 }
-.report-summary {
-  margin: 6px 0 0;
-  font-size: 12px;
-  line-height: 1.45;
+.action:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
 }
-.report-list {
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-  max-height: 168px;
-  overflow-y: auto;
+.action.active {
+  background: color-mix(in srgb, var(--accent) 20%, var(--card));
 }
-.report-list[hidden] {
-  display: none;
+.action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
-.report-item {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 3px 0;
-  font-size: 12px;
-  border-top: 1px solid var(--line);
-}
-.report-item:first-child {
-  border-top: 0;
-}
-.report-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.report-state {
+.action-icon {
   flex: none;
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
-.report-item.blocked .report-state {
   color: var(--accent);
 }
-/* Rules for some of its paths only: neither "blocked" nor "not in our lists". */
-.report-item.partial .report-state {
-  color: var(--fg);
-}
-.report-foot {
-  margin: 8px 0 0;
-  font-size: 11px;
-  color: var(--muted);
-}
-.report-foot[hidden] {
-  display: none;
-}
 
-.repair {
+.pick-hint {
   margin: 8px 0 0;
-}
-.repair[hidden] {
-  display: none;
-}
-
-.repair-panel {
-  margin-top: 8px;
-  padding: 10px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-.repair-panel[hidden] {
-  display: none;
-}
-.repair-lead {
-  margin: 0 0 8px;
   font-size: 12px;
   color: var(--muted);
 }
+.shortcut-hint {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  letter-spacing: -0.008em;
+}
+.shortcut-hint kbd {
+  padding: 0 5px 1px;
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: 11px;
+}
+
+/* A failed or refused action. Notes that only describe the current state stay muted. */
+.pick-hint.warn,
+.repair-hint.warn,
+.group-foot.warn,
+.dark-hint.warn,
+.pause-note.warn {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* ---------- buttons and links ---------- */
+
+.btn-buy,
 .repair-step {
   display: block;
   width: 100%;
-  padding: 8px 10px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
   background: var(--accent);
   /* Not #fff: on the dark theme's lighter accent that measured 3.27:1. */
   color: var(--accent-fg);
-  border: 0;
-  border-radius: 8px;
   font: inherit;
   font-weight: 600;
-  font-size: 12px;
   cursor: pointer;
 }
-.repair-step:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.btn-buy:hover,
+.repair-step:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--fg));
+}
+.btn-buy:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-buy.btn-secondary,
+.btn-buy.btn-dev {
+  margin-top: 6px;
+  background: var(--card);
+  color: var(--fg);
+}
+.btn-buy.btn-secondary:hover,
+.btn-buy.btn-dev:hover {
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+}
+.btn-buy.btn-dev {
+  color: var(--muted);
+}
+.link-btn {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.link-btn:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---------- repair ---------- */
+
+.repair-panel {
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--card);
+}
+.repair-lead {
+  margin: 0 0 8px;
 }
 .repair-hint {
   margin: 6px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
-/* Two classes: .link-btn comes later with `font: inherit`, which reset this to 13px and made
-   Undo the loudest line in the panel. */
 .repair-reset.link-btn {
   display: block;
   margin-top: 8px;
-  padding: 0;
-  font-size: 11px;
+  font-size: 12px;
 }
-.repair-reset[hidden] {
-  display: none;
-}
-
 /* Last thing in the panel, and separated: it is what you do when the ladder above did not
    work, not another rung on it. */
 .repair-report {
-  margin-top: 10px;
+  margin-top: 12px;
   padding-top: 8px;
   border-top: 1px solid var(--line);
 }
-.repair-report .link-btn {
+.repair-report .link-btn,
+.strict-note .link-btn,
+.strict-on .link-btn,
+.missed-ad .link-btn {
   display: block;
-  padding: 0;
-  font-size: 11px;
+  font-size: 12px;
+}
+.strict-on {
+  margin-top: 10px;
 }
 .repair-report-note {
-  margin: 4px 0 0;
-  font-size: 10px;
+  margin: 2px 0 0;
+  font-size: 11px;
   line-height: 1.4;
   color: var(--muted);
 }
@@ -488,151 +578,109 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin: 8px 0 0;
-  padding: 8px 10px;
-  border: 1px solid var(--accent);
-  border-radius: 10px;
-  font-size: 12px;
+  margin: 10px 0 0;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg));
 }
-.link-btn {
-  background: none;
-  border: 0;
-  padding: 2px 4px;
-  color: var(--accent);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: underline;
-}
-.link-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.stat {
-  flex: 1;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 10px;
-  text-align: center;
+
+/* ---------- counters (dev builds only) ---------- */
+
+.stats {
+  display: flex;
+  gap: 24px;
+  margin: 14px 0 0;
 }
 .stat-num {
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 .stat-label {
   color: var(--muted);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.foot {
-  margin-top: 6px;
-  text-align: center;
-}
-.link {
-  border: none;
-  background: transparent;
-  color: var(--accent);
-  cursor: pointer;
   font-size: 12px;
-  padding: 4px;
-}
-.link:hover {
-  text-decoration: underline;
 }
 
-body.paused .site,
-body.allowlisted .site {
-  opacity: 0.6;
-}
+/* ---------- on this page ---------- */
 
-.pick-hint {
-  margin: 6px 0 0;
-  font-size: 11px;
-  color: var(--muted);
+.report {
+  margin-top: 14px;
 }
-.pick-hint[hidden] {
-  display: none;
-}
-
-/* A failed or refused action. Notes that only describe the current state stay muted. */
-.pick-hint.warn,
-.repair-hint.warn,
-.group-foot.warn,
-.dark-hint.warn,
-.pause-note.warn {
-  color: var(--danger);
-  font-weight: 600;
-}
-.pause-note {
-  margin: 0 2px 6px;
-  font-size: 11px;
-  color: var(--muted);
-}
-
-/* Primary actions, side by side. Equal weight because neither is the obvious default —
-   which one you want depends on why you opened the panel. */
-.actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.action {
+.report-head {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 9px 8px;
-  background: var(--card);
-  color: inherit;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  font: inherit;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.report-title {
+  font-weight: 650;
+}
+.report-head .link-btn {
   font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
 }
-.action:hover:not(:disabled) {
-  border-color: var(--accent);
+.report-summary {
+  margin: 1px 0 0;
 }
-.action.active {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+.report-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 168px;
+  overflow-y: auto;
 }
-.action:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.report-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
 }
-.action:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.report-item:first-child {
+  border-top: 0;
 }
-.action-icon {
+.report-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.report-state {
+  flex: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+.report-item.blocked .report-state {
   color: var(--accent);
-  font-size: 13px;
+  font-weight: 600;
 }
-
-/* Collapsible feature groups. <details> carries keyboard operability and state for free; the
-   summary shows the current state so collapsing costs no information. */
-.group {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--card);
+/* Rules for some of its paths only: neither "blocked" nor "not in our lists". */
+.report-item.partial .report-state {
+  color: var(--fg);
+}
+.report-foot {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.missed-ad {
   margin-top: 8px;
 }
-.group[open] {
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+
+/* ---------- feature rows ---------- */
+
+/* <details> carries keyboard operability and state for free; the summary shows the current state
+   so collapsing costs no information. */
+.group {
+  border-top: 1px solid var(--line);
+}
+.group:not(.group ~ .group) {
+  margin-top: 14px;
 }
 .group-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  padding: 10px 12px;
+  min-height: 40px;
   cursor: pointer;
   list-style: none;
 }
@@ -640,135 +688,106 @@ body.allowlisted .site {
   display: none;
 }
 .group-head:focus-visible {
-  outline: 2px solid var(--accent);
   outline-offset: -2px;
-  border-radius: 10px;
+  border-radius: 6px;
 }
 .group-title {
-  font-size: 12px;
   font-weight: 600;
 }
 .group-state {
+  margin-left: auto;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
+  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .group-head::after {
-  content: '⌄';
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1;
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: -4px 3px 0 4px;
+  border: solid var(--muted);
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
   transition: transform 0.15s;
 }
 .group[open] .group-head::after {
-  transform: rotate(180deg);
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+.group-head:hover::after {
+  border-color: var(--fg);
 }
 .group-body {
-  padding: 0 12px 10px;
+  padding: 0 0 12px;
 }
 .group-body .switch-row {
-  border-top: 1px solid var(--line);
-  padding: 9px 0;
+  padding: 6px 0;
 }
-.group-body .switch-row:first-child {
-  border-top: 0;
-}
-.group-foot {
-  margin: 8px 0 0;
+.group-foot,
+.dark-hint,
+.dark-thanks {
+  margin: 6px 0 0;
   color: var(--muted);
-  font-size: 11px;
-}
-
-.foot {
-  margin-top: 10px;
-  padding-top: 4px;
-  border-top: 1px solid var(--line);
-}
-.pause-row {
-  color: var(--muted);
-  padding: 8px 2px;
-}
-
-.shortcut-hint {
-  margin: -2px 0 10px;
-  color: var(--muted);
-  font-size: 11px;
-}
-.shortcut-hint kbd {
-  padding: 0 4px;
-  border: 1px solid var(--line);
-  border-bottom-width: 2px;
-  border-radius: 4px;
-  font: inherit;
-  font-size: 10px;
-}
-
-.rule-count.warn {
-  border-color: var(--danger);
-  color: var(--fg);
-}
-/* The site toggle could not be applied. Previously this state had no appearance at all —
-   the switch just sat there looking changed. */
-.site-note.warn {
-  color: var(--danger);
-  font-weight: 600;
-}
-/* Sits under the switch's own note, so it does not repeat the divider. */
-.incognito-note {
-  margin-top: 4px;
-  padding-top: 0;
-  border-top: 0;
-}
-
-/* Strict mode on this site: part of the site block, like the other notes in it. */
-.strict-note {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-  font-size: 11px;
-}
-.strict-note[hidden],
-.strict-on[hidden],
-.missed-ad[hidden] {
-  display: none;
-}
-.strict-note-text {
-  margin: 0 0 4px;
-  color: var(--fg);
+  font-size: 12px;
   line-height: 1.4;
 }
-.strict-note .link-btn,
-.strict-on .link-btn,
-.missed-ad .link-btn {
-  display: block;
-  padding: 0;
-  font-size: 11px;
-}
-.strict-on {
-  margin-top: 10px;
-}
-.missed-ad {
-  margin: 8px 2px 0;
+.group-foot a {
+  color: var(--accent);
 }
 
-/* Once-only rating card. A card on the panel's own tokens, so it follows the dark theme. */
+.dark-upsell-text {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.dark-preview-note {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.dark-site-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.dark-site-host {
+  color: var(--muted);
+  font-size: 12px;
+  word-break: break-all;
+}
+.dark-reset-link {
+  display: block;
+  padding: 0 0 6px;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+}
+.dark-reset-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- once-only rating card ---------- */
+
 .rate-card {
   position: relative;
-  margin-top: 10px;
-  padding: 10px 12px;
-  background: var(--card);
-  border: 1px solid var(--line);
+  margin: 4px 0 12px;
+  padding: 12px;
   border-radius: 8px;
+  background: var(--card);
 }
 .rate-title {
   margin: 0 22px 2px 0;
-  font-weight: 600;
+  font-weight: 650;
 }
 .rate-body {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.35;
 }
 .rate-actions {
   display: flex;
@@ -778,13 +797,14 @@ body.allowlisted .site {
   flex: 1;
   width: auto;
   margin-top: 0;
-  padding: 6px 8px;
-  font-size: 12px;
+}
+.rate-actions .btn-secondary {
+  background: var(--bg);
 }
 .rate-close {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 6px;
+  right: 6px;
   width: 24px;
   height: 24px;
   border: none;
@@ -798,8 +818,52 @@ body.allowlisted .site {
 .rate-close:hover {
   color: var(--fg);
 }
-.rate-close:focus-visible,
-.rate-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+
+/* ---------- footer ---------- */
+
+.foot {
+  border-top: 1px solid var(--line);
+}
+.pause-row {
+  min-height: 42px;
+}
+.pause-note {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.link {
+  display: block;
+  width: 100%;
+  min-height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.link:hover {
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+/* Forced colours drop every background the stamp is made of: give it an outline instead. */
+@media (forced-colors: active) {
+  .stamp {
+    border: 1px solid CanvasText;
+    mask: none;
+  }
+  .site::before,
+  .stamp::before,
+  .stamp::after {
+    display: none;
+  }
 }

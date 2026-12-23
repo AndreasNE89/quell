@@ -41,9 +41,6 @@
   "options_block_popups_hint": {
     "message": "ページのどこかをクリックすると開くタブや、最初のクリックを奪う透明なレイヤーを止めます"
   },
-  "options_blocked_count_dev_only": {
-    "message": "ブロック数（開発用）"
-  },
   "options_buy_dark_mode_2": {
     "message": "Pro バンドルを購入 (US$$4.99)"
   },
@@ -687,9 +684,6 @@
   "options_stampstack_settings": {
     "message": "StampStack — 設定"
   },
-  "options_stat_unavailable": {
-    "message": "—"
-  },
   "options_strict_auto": {
     "message": "自動でオン（$DATE$ まで）",
     "placeholders": {
@@ -782,9 +776,6 @@
   },
   "popup_blocking_is_off_here": {
     "message": "ここではブロックがオフです"
-  },
-  "popup_blocking_off_allowlisted": {
-    "message": "ブロックはオフ（許可リスト）"
   },
   "popup_blocking_off_via": {
     "message": "ブロックはオフ（$HOST$ 経由）",
@@ -950,7 +941,7 @@
     "message": "このサイトではすべてオンです。"
   },
   "popup_filter_lists_amp_settings": {
-    "message": "フィルターリストと設定 →"
+    "message": "フィルターリストと設定"
   },
   "popup_hide": {
     "message": "非表示"
@@ -967,9 +958,6 @@
   "popup_load_failed": {
     "message": "StampStack に接続できませんでした。このパネルを閉じてもう一度開いてください。"
   },
-  "popup_not_available_on_this_page": {
-    "message": "このページでは利用できません"
-  },
   "popup_on_this_page": {
     "message": "このページ"
   },
@@ -981,9 +969,6 @@
   },
   "popup_pause_stampstack_everywhere": {
     "message": "StampStack をすべてのサイトで一時停止"
-  },
-  "popup_paused_globally": {
-    "message": "すべてのサイトで一時停止中"
   },
   "popup_paused_no_rules_active": {
     "message": "一時停止中 — 有効なルールはありません"

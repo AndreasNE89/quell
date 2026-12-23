@@ -7,19 +7,48 @@
     <title data-i18n="options_stampstack_settings">StampStack — Settings</title>
   </head>
   <body>
+    <div class="page">
+      <!-- The section headings again, as a way to reach them: the page is several screens long. -->
+      <nav class="toc" aria-labelledby="pageTitle">
+        <a href="#youtube" data-i18n="popup_youtube">YouTube</a>
+        <a href="#dark" data-i18n="popup_dark_mode">Dark mode</a>
+        <a href="#filters" data-i18n="options_filter_lists">Filter lists</a>
+        <a href="#sites" data-i18n="options_site_rules">Site rules</a>
+        <a href="#shady" data-i18n="options_shady_sites">Strict mode and learned domains</a>
+        <a href="#mine" data-i18n="options_my_filters">My filters</a>
+        <a href="#backup" data-i18n="options_backup">Backup</a>
+      </nav>
     <main class="wrap">
+      <!-- The popup's stamp, cancelled the same way while everything is paused (options.ts greys
+           the mark; options.css reads that). -->
       <header class="page-head">
+        <div class="stamp">
         <!-- Same mark as the toolbar, greyed by options.ts while paused everywhere. The image
              carries the heading's accessible name (and the paused state); the visible word is
-             hidden from AT so the heading is not read as "StampStack StampStack". The 32px file,
-             not the 48: the 48 keeps the store icon's transparent padding, so at 24px its stamp
-             shrank to ~18px and the three cancel bars blurred into one grey block. The 32 is the
-             full-bleed small master and keeps the bars apart at 1x and 2x. -->
-        <h1>
-          <img class="brand-icon" id="brandIcon" src="icons/icon-32.png" width="24" height="24" alt="StampStack" />
+             hidden from AT so the heading is not read as "StampStack StampStack". The 128 keeps
+             the store icon's transparent padding, which options.css crops. -->
+        <h1 id="pageTitle">
+          <img class="brand-icon" id="brandIcon" src="icons/icon-128.png" width="64" height="64" alt="StampStack" />
           <span aria-hidden="true">StampStack</span>
         </h1>
         <p class="tagline" data-i18n="options_subtitle">Ad and tracker blocker · no account, no telemetry</p>
+        <div class="cards">
+          <!-- Dev builds only: a store build cannot count matches, and used to say so with a
+               card that read "n/a, blocked count (dev only)". -->
+          <div class="card" hidden>
+            <div class="card-num" id="statTotal">0</div>
+            <div class="card-label" data-i18n="options_requests_blocked">requests blocked</div>
+          </div>
+          <div class="card">
+            <div class="card-num" id="statRules">0</div>
+            <div class="card-label" data-i18n="options_network_rules_active">network rules active</div>
+          </div>
+          <div class="card">
+            <div class="card-num" id="statRegex">0</div>
+            <div class="card-label" data-i18n="options_regex_rules_1000">regex rules / 1000</div>
+          </div>
+        </div>
+        </div>
       </header>
 
       <!-- Nothing else on the page said "paused": the list rows read as refused by Chrome and
@@ -28,22 +57,7 @@
         StampStack is paused everywhere, so nothing is blocked. Turn it back on from the toolbar button.
       </p>
 
-      <section class="cards">
-        <div class="card">
-          <div class="card-num" id="statTotal">0</div>
-          <div class="card-label" data-i18n="options_requests_blocked">requests blocked</div>
-        </div>
-        <div class="card">
-          <div class="card-num" id="statRules">0</div>
-          <div class="card-label" data-i18n="options_network_rules_active">network rules active</div>
-        </div>
-        <div class="card">
-          <div class="card-num" id="statRegex">0</div>
-          <div class="card-label" data-i18n="options_regex_rules_1000">regex rules / 1000</div>
-        </div>
-      </section>
-
-      <section>
+      <section id="youtube">
         <h2 data-i18n="popup_youtube">YouTube</h2>
         <p class="hint" data-i18n="options_youtube_intro">Extra controls for YouTube. Promoted-video hiding removes paid feed tiles and scrubs player ad payloads. Shorts blocking hides Shorts shelves and leaves /shorts/ pages. SponsorBlock skips mid-video sponsor segments using the community database at sponsor.ajay.app.</p>
         <div class="lists">
@@ -93,7 +107,7 @@
         <p class="hint" id="sponsorCategoriesNote"></p>
       </section>
 
-      <section>
+      <section id="dark">
         <h2 id="darkSectionTitle" data-i18n="options_dark_mode_free">Smart dark mode</h2>
         <p class="hint" id="darkSectionDesc" data-i18n="options_dark_free_desc">
           Darkens ordinary web pages with a smart, matte dark theme — unlocked free for everyone.
@@ -166,7 +180,7 @@
         </div>
       </section>
 
-      <section>
+      <section id="filters">
         <h2 data-i18n="options_filter_lists">Filter lists</h2>
         <p class="hint" data-i18n="options_toggle_lists_on_or_off_this_enables">
           Toggle lists on or off. This enables or disables each list’s network rules,
@@ -240,7 +254,7 @@
         <div id="lists" class="lists" data-i18n="options_loading">Loading…</div>
       </section>
 
-      <section>
+      <section id="sites">
         <h2 data-i18n="options_site_rules">Site rules</h2>
         <p class="hint" data-i18n="options_every_site_where_you_changed_something_in">
           Every site where you changed something, in one place. Repair steps keep ad blocking
@@ -269,7 +283,7 @@
         <p class="filter-error" id="siteRuleError" role="alert"></p>
       </section>
 
-      <section>
+      <section id="shady">
         <h2 data-i18n="options_shady_sites">Strict mode and learned domains</h2>
         <p class="hint" data-i18n="options_shady_sites_intro">
           What the pop-up guards decided on their own. Both stay on this device and are left out
@@ -285,7 +299,7 @@
         </div>
       </section>
 
-      <section>
+      <section id="mine">
         <h2 data-i18n="options_my_filters">My filters</h2>
         <p class="hint" data-i18n="options_custom_filters_intro">Your own element-hiding rules, one per line. The popup's element picker writes here. Format: example.com##.selector — one hostname, then ##, then a CSS selector.</p>
         <textarea
@@ -303,7 +317,7 @@
         <div id="customErrors" class="filter-errors"></div>
       </section>
 
-      <section>
+      <section id="backup">
         <h2 data-i18n="options_backup">Backup</h2>
         <p class="hint" data-i18n="options_export_your_lists_site_rules_and_preferences">
           Export your lists, site rules and preferences as a file, or restore them on another
@@ -328,6 +342,7 @@
         <span class="siblings" id="siblings"></span>
       </footer>
     </main>
+    </div>
     <script type="module" src="options.js"></script>
   </body>
 </html>

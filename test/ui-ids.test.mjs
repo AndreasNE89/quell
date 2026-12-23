@@ -30,6 +30,16 @@ function definedIds(html) {
   return ids;
 }
 
+/** ids the markup points at itself: in-page links and aria references. */
+function linkedIds(html) {
+  const ids = new Set();
+  for (const m of html.matchAll(/\bhref="#([^"]+)"/g)) ids.add(m[1]);
+  for (const m of html.matchAll(/\baria-(?:labelledby|describedby|controls)="([^"]+)"/g)) {
+    for (const id of m[1].split(/\s+/)) ids.add(id);
+  }
+  return ids;
+}
+
 for (const page of ['popup', 'options']) {
   test(`${page}: every id the script reads exists in the markup`, () => {
     const ts = readFileSync(join(ROOT, 'src', page, `${page}.ts`), 'utf8');
@@ -51,12 +61,20 @@ for (const page of ['popup', 'options']) {
     assert.deepEqual(targets.filter((id) => !have.has(id)), []);
   });
 
+  test(`${page}: every id the markup links to exists in it`, () => {
+    const html = readFileSync(join(ROOT, 'src', page, `${page}.html`), 'utf8');
+    const have = definedIds(html);
+    assert.deepEqual([...linkedIds(html)].filter((id) => !have.has(id)).sort(), []);
+  });
+
   test(`${page}: markup has no ids the script never reads`, () => {
     // Not a correctness bug, but a dangling id is almost always a half-finished rename or a
     // control that lost its handler — both worth seeing.
     const ts = readFileSync(join(ROOT, 'src', page, `${page}.ts`), 'utf8');
     const html = readFileSync(join(ROOT, 'src', page, `${page}.html`), 'utf8');
-    const wanted = requestedIds(ts);
+    // The markup itself reads an id too: the settings page's contents list links to its
+    // sections, and a label is named by aria-labelledby.
+    const wanted = new Set([...requestedIds(ts), ...linkedIds(html)]);
     const unused = [...definedIds(html)].filter((id) => !wanted.has(id)).sort();
     assert.deepEqual(unused, [], `${page}.html defines ids nothing reads`);
   });

@@ -1,29 +1,60 @@
-/* color-scheme: without it the UA drew light form controls and scrollbars on the dark theme.
-   --danger and --accent-fg mirror the popup; --danger was undefined here, so warnings fell back
-   to the light theme's red at 3.3:1 on the dark background. */
+/* The settings page: the popup's stamp as its letterhead, then plain grouped lists.
+
+   Tokens are the popup's (src/popup/popup.css). They live in both files because each page ships
+   its own sheet; change them together.
+
+   color-scheme: without it the UA drew light form controls and scrollbars on the dark theme. */
 :root {
   color-scheme: light dark;
-  --bg: #ffffff;
-  --fg: #1a1d1b;
-  --muted: #6b7280;
-  --line: #e5e7eb;
-  --accent: #2f6f4f;
+  --bg: #fcfdfb;
+  --fg: #15211a;
+  --muted: #5a6860;
+  --line: #dfe6e0;
+  --accent: #22694a;
   --accent-fg: #ffffff;
-  --danger: #b4443a;
-  --card: #f6f8f7;
+  --danger: #ab3a30;
+  --card: #f0f4f0;
+  /* Off, but findable: 3:1 on the sheet. The old track was the divider colour, white on white. */
+  --switch-off: #84918a;
+
+  /* The stamp, in the icon's own inks. */
+  --stamp-edge: #3f9d72;
+  --stamp-field: #1a5139;
+  --stamp-ink: #fff8e6;
+  --stamp-ink-2: #cfe3d3;
+  --stamp-gold: #f5b445;
+  --stamp-shadow: rgba(16, 48, 34, 0.24);
+  /* Cancelled: the same stamp with the ink gone out of it. */
+  --void-edge: #c3cbc5;
+  --void-field: #e6eae6;
+  --void-ink: #2c3932;
+  --void-ink-2: #55625a;
+  --void-line: rgba(44, 57, 50, 0.17);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #131615;
-    --fg: #e8eae9;
-    --muted: #9aa2a0;
-    --line: #2c322f;
-    --accent: #4f9d76;
-    --accent-fg: #0d100f;
-    --danger: #d9756b;
-    --card: #1c211f;
+    --bg: #141917;
+    --fg: #e9eeea;
+    --muted: #9daba3;
+    --line: #29322d;
+    --accent: #6cc498;
+    --accent-fg: #0c1a13;
+    --danger: #ea8a80;
+    --card: #1e2622;
+    --switch-off: #6d7a73;
+
+    --stamp-edge: #37855f;
+    --stamp-field: #164531;
+    --stamp-gold: #cf9333;
+    --stamp-shadow: rgba(0, 0, 0, 0.45);
+    --void-edge: #3a4540;
+    --void-field: #252d29;
+    --void-ink: #d3dbd6;
+    --void-ink-2: #9daba3;
+    --void-line: rgba(211, 219, 214, 0.14);
   }
 }
+
 * {
   box-sizing: border-box;
 }
@@ -37,104 +68,248 @@
   display: none !important;
 }
 
+html {
+  scroll-behavior: smooth;
+}
 body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 14px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- layout ---------- */
+
 .wrap {
   max-width: 720px;
   margin: 0 auto;
-  padding: 32px 20px 48px;
+  padding: 32px 20px 56px;
+}
+.toc {
+  display: none;
+}
+@media (min-width: 960px) {
+  .page {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 720px);
+    justify-content: center;
+    gap: 40px;
+  }
+  .page .wrap {
+    width: 100%;
+    margin: 0;
+    padding: 40px 0 64px;
+  }
+  .toc {
+    position: sticky;
+    top: 40px;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    margin-top: 46px;
+  }
+}
+.toc a {
+  padding: 6px 10px;
+  border-radius: 7px;
+  color: var(--muted);
+  line-height: 1.35;
+  text-decoration: none;
+}
+.toc a:hover {
+  background: var(--card);
+  color: var(--fg);
+}
+section {
+  margin-top: 48px;
+  scroll-margin-top: 24px;
+}
+
+/* ---------- letterhead ---------- */
+
+.page-head {
+  position: relative;
+  filter: drop-shadow(0 2px 6px var(--stamp-shadow));
+}
+/* The perforation: see popup.css. */
+.stamp,
+.page-head::before {
+  --r: 4.4px;
+  --gap: 14px;
+  mask:
+    radial-gradient(circle at 50% 0, #0000 var(--r), #000 calc(var(--r) + 0.4px)) 0 0 / var(--gap) 100% round no-repeat,
+    radial-gradient(circle at 50% 100%, #0000 var(--r), #000 calc(var(--r) + 0.4px)) 0 0 / var(--gap) 100% round no-repeat,
+    radial-gradient(circle at 0 50%, #0000 var(--r), #000 calc(var(--r) + 0.4px)) 0 0 / 100% var(--gap) no-repeat round,
+    radial-gradient(circle at 100% 50%, #0000 var(--r), #000 calc(var(--r) + 0.4px)) 0 0 / 100% var(--gap) no-repeat round;
+  mask-composite: intersect;
+}
+.page-head::before {
+  content: '';
+  position: absolute;
+  inset: -3px -7px 3px 12px;
+  background: var(--stamp-gold);
+  transform: rotate(0.7deg);
+}
+.stamp {
+  position: relative;
+  padding: 34px 36px 30px;
+  background: var(--stamp-edge);
+}
+.stamp::before {
+  content: '';
+  position: absolute;
+  inset: 11px;
+  border-radius: 2px;
+  background: var(--stamp-field);
+}
+.stamp > * {
+  position: relative;
 }
 .page-head h1 {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 26px;
+  gap: 12px;
   margin: 0;
+  color: var(--stamp-ink);
+  font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', Georgia, serif;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.15;
 }
+/* The 128 px file carries the store's 16 px margin, so the art is 48 px here. */
 .brand-icon {
   display: block;
   flex: none;
-  width: 24px;
-  height: 24px;
+  order: 1;
+  width: 64px;
+  height: 64px;
+  margin: -8px -8px -8px auto;
 }
+.tagline {
+  margin: 4px 0 0;
+  color: var(--stamp-ink-2);
+}
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--stamp-ink) 22%, transparent);
+  color: var(--stamp-ink-2);
+  font-size: 13px;
+}
+.card {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.card-num {
+  color: var(--stamp-ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Paused everywhere: options.ts greys the mark, and the stamp follows it. */
 .brand-icon.off {
   filter: grayscale(1);
   opacity: 0.5;
 }
-.tagline {
-  color: var(--muted);
-  margin: 4px 0 24px;
+.page-head:has(.brand-icon.off) {
+  --stamp-edge: var(--void-edge);
+  --stamp-field: var(--void-field);
+  --stamp-ink: var(--void-ink);
+  --stamp-ink-2: var(--void-ink-2);
+  --stamp-gold: color-mix(in srgb, var(--void-edge) 70%, var(--bg));
+  --stamp-shadow: transparent;
+}
+.stamp::after {
+  content: '';
+  position: absolute;
+  inset: 11px 11px 11px 62%;
+  background: var(--void-line);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='17'%3E%3Cpath d='M0 8.5q13-9 26 0t26 0' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3C/svg%3E") 0 50% / 52px 17px;
+  clip-path: inset(0 0 0 100%);
+}
+.page-head:has(.brand-icon.off) .stamp::after {
+  clip-path: inset(0);
 }
 .paused-banner {
-  margin: -8px 0 20px;
+  margin: 20px 0 0;
   padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--muted);
+  border-radius: 8px;
+  background: var(--card);
+  font-weight: 600;
+}
+
+/* ---------- headings and text ---------- */
+
+h2 {
+  margin: 0 0 6px;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.subhead {
+  margin: 28px 0 4px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.subhead + .lists {
+  margin-top: 10px;
+}
+.hint {
+  max-width: 76ch;
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.hint:empty {
+  margin: 0;
+}
+.lists + .hint:not(:empty) {
+  margin-top: 10px;
+}
+code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--card);
+  font-size: 12px;
+}
+
+/* ---------- grouped lists ---------- */
+
+/* One sheet per group with hairlines between the rows. Eighteen separate cards made every
+   setting look like its own section. */
+.lists {
   border-radius: 10px;
   background: var(--card);
 }
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 28px;
-}
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 16px;
-  text-align: center;
-}
-.card-num {
-  font-size: 28px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.card-label {
-  color: var(--muted);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-top: 2px;
-}
-
-h2 {
-  font-size: 16px;
-  margin: 0 0 6px;
-}
-.hint {
+.lists:not(:has(> .list-item)) {
+  background: none;
   color: var(--muted);
   font-size: 13px;
-  margin: 0 0 14px;
 }
-code {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  padding: 1px 5px;
-  font-size: 12px;
-}
-
-.lists {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.lists + .lists,
+.hint + #lists {
+  margin-top: 14px;
 }
 .list-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 12px 14px;
+  gap: 20px;
+  min-height: 52px;
+  margin: 0 16px;
+  padding: 11px 0;
+}
+.list-item + .list-item {
+  border-top: 1px solid var(--line);
 }
 .list-info {
   min-width: 0;
@@ -145,87 +320,85 @@ code {
   overflow-wrap: anywhere;
 }
 .list-meta {
-  color: var(--muted);
-  font-size: 12px;
   margin-top: 1px;
+  color: var(--muted);
+  font-size: 13px;
 }
 /* A toggle in flight. Not `disabled`: that drops keyboard focus to <body>. */
 .list-item[aria-busy='true'] .slider {
   opacity: 0.7;
 }
 .badge {
-  display: inline-block;
-  font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 1px 6px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
+  margin-left: 8px;
   color: var(--muted);
-  margin-left: 6px;
-  vertical-align: 1px;
+  font-size: 13px;
+  font-weight: 400;
 }
+.badge::first-letter {
+  text-transform: uppercase;
+}
+
+/* ---------- switches ---------- */
 
 .switch {
   position: relative;
-  width: 42px;
-  height: 24px;
   flex: none;
+  width: 38px;
+  height: 22px;
 }
 .switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   opacity: 0;
-  width: 0;
-  height: 0;
+  cursor: pointer;
 }
 .slider {
   position: absolute;
   inset: 0;
-  background: var(--line);
-  border-radius: 24px;
-  transition: background 0.15s;
-  cursor: pointer;
+  border-radius: 11px;
+  background: var(--switch-off);
+  transition: background-color 0.15s;
 }
 .slider::before {
   content: '';
   position: absolute;
-  height: 18px;
-  width: 18px;
-  left: 3px;
   top: 3px;
-  background: #fff;
+  left: 3px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
+  background: var(--bg);
   transition: transform 0.15s;
 }
 .switch input:checked + .slider {
   background: var(--accent);
 }
 .switch input:checked + .slider::before {
-  transform: translateX(18px);
+  background: var(--accent-fg);
+  transform: translateX(16px);
 }
 .switch input:focus-visible + .slider {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 /* A disabled switch must not look identical to an enabled one. */
-.switch input:disabled + .slider {
-  opacity: 0.45;
+.switch input:disabled {
   cursor: not-allowed;
 }
+.switch input:disabled + .slider {
+  opacity: 0.45;
+}
 
-.subhead {
-  font-size: 14px;
-  margin: 18px 0 4px;
-}
-.dark-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 12px 0 4px;
-}
+/* ---------- buttons, fields ---------- */
+
 .btn {
-  border: none;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 0;
   border-radius: 8px;
-  padding: 8px 12px;
   background: var(--accent);
   color: var(--accent-fg);
   font: inherit;
@@ -233,119 +406,152 @@ code {
   cursor: pointer;
 }
 .btn:hover {
-  filter: brightness(1.05);
+  background: color-mix(in srgb, var(--accent) 88%, var(--fg));
 }
 .btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 .btn-secondary {
-  background: transparent;
+  background: var(--card);
   color: var(--fg);
-  border: 1px solid var(--line);
 }
+.btn-secondary:hover {
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+}
+.dark-actions,
 .backup-row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   margin: 12px 0 0;
 }
-.pryglass-callout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 14px;
-  margin: 10px 0 12px;
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
-  border-radius: 10px;
-  background: var(--card);
-  font-size: 13px;
+.dark-actions {
+  margin-bottom: 4px;
 }
-.pryglass-callout a {
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
+.backup-row .hint {
+  margin: 0;
 }
-.pryglass-callout a:hover {
-  text-decoration: underline;
-}
-.dark-schedule-list {
-  margin-top: 12px;
-}
-.schedule-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 10px 12px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-}
-.schedule-row label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.schedule-row input[type='time'] {
-  font: inherit;
-  color: var(--fg);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 4px 8px;
-}
-
 .override-form {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 10px;
   align-items: center;
+  margin-top: 10px;
 }
 .override-form input,
-.override-form select {
-  font: inherit;
-  color: var(--fg);
-  background: var(--bg);
-  border: 1px solid var(--line);
+.override-form select,
+.schedule-row input[type='time'],
+.filter-editor {
+  border: 1px solid var(--switch-off);
   border-radius: 8px;
-  padding: 8px 10px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.override-form input,
+.override-form select,
+.schedule-row input[type='time'] {
+  min-height: 36px;
+  padding: 6px 10px;
+  font: inherit;
 }
 .override-form input {
   flex: 1;
   min-width: 160px;
 }
 .override-clear {
-  border: none;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
+  flex: none;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   text-decoration: underline;
-  padding: 0;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
+.override-clear:hover {
+  text-decoration-color: currentColor;
+}
+.filter-editor {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  font: 13px/1.55 ui-monospace, 'Cascadia Mono', Consolas, SFMono-Regular, Menlo, monospace;
+  resize: vertical;
+}
+.filter-errors {
+  margin-top: 8px;
+}
+.filter-error {
+  margin: 0;
+  padding: 4px 0;
+  color: var(--danger);
+  font-size: 13px;
+}
+.filter-error:empty {
+  display: none;
+}
+
+/* ---------- dark mode ---------- */
+
+.pryglass-callout {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pryglass-callout a {
+  color: var(--accent);
+  font-weight: 600;
+}
+.dark-schedule-list {
+  margin-top: 14px;
+}
+.schedule-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.schedule-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- list age, warnings ---------- */
+
+.list-warn {
+  color: var(--danger);
+  font-weight: 600;
+}
+/* Sits directly above the list toggles and qualifies all of them, so it reads tighter to
+   the block it describes than the paragraph of hint text above it. */
+.list-age {
+  margin-top: -8px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- footer ---------- */
 
 .page-foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 20px;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--muted);
-  font-size: 12px;
+  gap: 8px 20px;
+  margin-top: 56px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
-  margin-top: 32px;
-  padding-top: 14px;
+  color: var(--muted);
+  font-size: 13px;
 }
 .page-foot a {
   color: var(--accent);
-  text-decoration: none;
-}
-.page-foot a:hover {
-  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .page-foot .siblings {
   flex-basis: 100%;
@@ -354,40 +560,24 @@ code {
   display: none;
 }
 
-.filter-editor {
-  width: 100%;
-  margin: 12px 0 0;
-  padding: 10px;
-  background: var(--card);
-  color: var(--fg);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
-  resize: vertical;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
 }
-.filter-editor:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-.filter-errors {
-  margin-top: 8px;
-}
-.filter-error {
-  padding: 4px 0;
-  color: var(--danger);
-  font-size: 12px;
-}
-.filter-error:empty {
-  display: none;
-}
-
-.list-warn {
-  color: var(--danger);
-}
-/* Sits directly above the list toggles and qualifies all of them, so it reads tighter to
-   the block it describes than the paragraph of hint text above it. */
-.list-age {
-  margin-top: -8px;
-  margin-bottom: 12px;
-  font-variant-numeric: tabular-nums;
+@media (forced-colors: active) {
+  .stamp {
+    border: 1px solid CanvasText;
+    mask: none;
+  }
+  .page-head::before,
+  .stamp::before,
+  .stamp::after {
+    display: none;
+  }
 }

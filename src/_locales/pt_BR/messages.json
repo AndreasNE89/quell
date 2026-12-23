@@ -41,9 +41,6 @@
   "options_block_popups_hint": {
     "message": "Impede abas que abrem quando você clica em qualquer lugar da página e camadas invisíveis que roubam seu primeiro clique"
   },
-  "options_blocked_count_dev_only": {
-    "message": "bloqueados (só desenvolvimento)"
-  },
   "options_buy_dark_mode_2": {
     "message": "Comprar pacote Pro (US$$4.99)"
   },
@@ -687,9 +684,6 @@
   "options_stampstack_settings": {
     "message": "StampStack — Configurações"
   },
-  "options_stat_unavailable": {
-    "message": "n/d"
-  },
   "options_strict_auto": {
     "message": "Ligado automaticamente, até $DATE$",
     "placeholders": {
@@ -782,9 +776,6 @@
   },
   "popup_blocking_is_off_here": {
     "message": "O bloqueio está desligado aqui"
-  },
-  "popup_blocking_off_allowlisted": {
-    "message": "Bloqueio desligado (site permitido)"
   },
   "popup_blocking_off_via": {
     "message": "Bloqueio desligado (via $HOST$)",
@@ -950,7 +941,7 @@
     "message": "Tudo está ligado para este site."
   },
   "popup_filter_lists_amp_settings": {
-    "message": "Listas de filtros e configurações →"
+    "message": "Listas de filtros e configurações"
   },
   "popup_hide": {
     "message": "Ocultar"
@@ -967,9 +958,6 @@
   "popup_load_failed": {
     "message": "Não foi possível acessar o StampStack. Feche este painel e abra de novo."
   },
-  "popup_not_available_on_this_page": {
-    "message": "Indisponível nesta página"
-  },
   "popup_on_this_page": {
     "message": "Nesta página"
   },
@@ -981,9 +969,6 @@
   },
   "popup_pause_stampstack_everywhere": {
     "message": "Pausar o StampStack em todos os sites"
-  },
-  "popup_paused_globally": {
-    "message": "Pausado em todos os sites"
   },
   "popup_paused_no_rules_active": {
     "message": "Pausado — nenhuma regra ativa"
