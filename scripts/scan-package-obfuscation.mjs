@@ -10,14 +10,14 @@
  *   node scripts/scan-package-obfuscation.mjs --dir dist
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, dirname, relative, basename } from 'node:path';
+import { join, dirname, relative, basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 
 const dirFlag = process.argv.indexOf('--dir');
-const DIST = join(ROOT, dirFlag >= 0 ? process.argv[dirFlag + 1] || 'dist' : 'dist');
+const DIST = resolve(ROOT, dirFlag >= 0 ? process.argv[dirFlag + 1] || 'dist' : 'dist');
 
 const ATOB_LIKE = /\b(?:window\.)?atob\s*\(|\bbtoa\s*\(/;
 const LONG_BASE64 = /[A-Za-z0-9+/]{80,}={0,2}/;

@@ -23,6 +23,7 @@ import { siteRuleCovers, siteRuleKeyFromInput, siteRuleScope } from '../shared/s
 import { listAge, localizedListDate } from '../shared/list-age.js';
 import { applyI18n, msg, uiLanguage } from '../shared/i18n.js';
 import { feedbackUrl } from '../shared/feedback-links.js';
+import { isFirefox } from '../shared/platform.js';
 import { LICENSE_STORAGE_KEY, STORAGE_KEY } from '../shared/constants.js';
 import { DEFAULT_DARK_MODE_SCHEDULE, licenseChangeIsVisible } from '../shared/dark-mode.js';
 import { PRYGLASS_APP_STORE_URL, STAMPSTACK_MONETIZATION_MODE } from '../shared/monetization.js';
@@ -826,19 +827,20 @@ async function loadVersion(): Promise<void> {
   $<HTMLAnchorElement>('sendFeedback').href = feedbackUrl(
     man.version,
     chrome.i18n?.getUILanguage?.() ?? 'en',
+    isFirefox(),
   );
   renderSiblings();
 }
 
 /**
- * Cross-promotion: one line in the footer naming the developer's other Chrome extensions, each a
+ * Cross-promotion: one line in the footer naming the developer's other extensions, each a
  * plain link to its store page with a one-line description as the tooltip. Options only — never
  * the popup, never a notification.
  */
 function renderSiblings(): void {
   const box = document.getElementById('siblings');
   if (!box) return;
-  const links = siblingLinks(false);
+  const links = siblingLinks(isFirefox());
   const nodes: Array<Node | string> = [`${msg('options_more_from_maker')} `];
   links.forEach((s, i) => {
     if (i > 0) nodes.push(' · ');

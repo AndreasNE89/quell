@@ -10,7 +10,12 @@
 // Fail closed: if the define is missing, treat as production (never Dev unlock).
 
 declare const __STAMPSTACK_DEV__: boolean;
+declare const __STAMPSTACK_FIREFOX__: boolean;
 
-/** True for local/unpacked dev builds; false for `--store` Chrome Web Store builds. */
+/** True for local/unpacked dev builds; false for `--store` store builds. */
 export const DEV_BUILD: boolean =
   typeof __STAMPSTACK_DEV__ === 'boolean' ? __STAMPSTACK_DEV__ : false;
+
+/** True for `--target=firefox` builds; false for Chromium builds and unbundled tests. */
+export const FIREFOX_BUILD: boolean =
+  typeof __STAMPSTACK_FIREFOX__ === 'boolean' ? __STAMPSTACK_FIREFOX__ : false;

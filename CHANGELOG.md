@@ -2,6 +2,19 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
+## 2.8.1
+
+Adds first-class Firefox Manifest V3 support (Firefox 140+).
+
+- **Full default filter coverage inside Firefox's 30,000-rule static limit.** Pure-domain and
+  initiator-scoped rules are coalesced per list (`scripts/lib/firefox-rulesets.mjs`) so all seven
+  default lists — including EasyList, EasyPrivacy, uBlock Origin filters, and URLhaus — load
+  together on Firefox with headroom for optional lists.
+- **Firefox-native privacy and store integration.** Omitted unused ExtensionPay code and synced
+  storage on Firefox, omitted version/language metadata from Firefox feedback and uninstall URLs,
+  updated sibling and review links for addons.mozilla.org, and added Firefox browser detection in
+  breakage reports and restricted-host checks.
+
 ## 2.8.0
 
 A new look and a new icon. Blocking, filter lists and permissions work as before.

@@ -1,9 +1,13 @@
-// Bundle StampStack into a loadable unpacked extension in dist/.
+// Bundle StampStack into a loadable unpacked extension in dist/ (Chrome/Edge) or
+// dist-firefox/ (Firefox).
 //
 // Flags:
-//   --watch   rebuild on change: JS through esbuild, and the manifest, rulesets, CSS and other
-//             static files whenever compile-filters finishes or a static source changes
-//   --store   Chrome Web Store build (minified, no feedback permission)
+//   --watch            rebuild on change: JS through esbuild, and the manifest, rulesets, CSS
+//                      and other static files whenever compile-filters finishes or a static
+//                      source changes
+//   --store            store build (Chrome: minified; Firefox: syntax-only minify for AMO review)
+//   --target=firefox   Firefox MV3 build into dist-firefox/ (coalesced DNR rulesets)
+//   --dev-feedback     dev-only declarativeNetRequestFeedback + webNavigation permissions
 //
 // Assumes `npm run compile-filters` has produced src/generated/.
 
@@ -20,40 +24,40 @@ import {
   watchFile,
 } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { joinScriptletBundle } from './lib/scriptlet-shards.mjs';
 import { cosmeticDataFiles } from './lib/cosmetic-files.mjs';
 import { chromeRejectsText } from './lib/text-encoding.mjs';
 import { rulesetProblems } from './lib/package-checks.mjs';
 import { readExtPayIds, storeExtPayLocalStub } from './lib/store-gates.mjs';
+import { FIREFOX_DNR, optimizeRulesetForFirefox } from './lib/firefox-rulesets.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-// STAMPSTACK_BUILD_ROOT points the build at another tree; test/build-script.test.mjs builds a
-// small fixture that way instead of the real sources.
-const ROOT = process.env.STAMPSTACK_BUILD_ROOT
-  ? resolve(process.env.STAMPSTACK_BUILD_ROOT)
-  : join(__dirname, '..');
-const SRC = join(ROOT, 'src');
-const GEN = join(SRC, 'generated');
-const DIST = join(ROOT, 'dist');
+export const TARGETS = ['chrome', 'firefox'];
+export const GECKO_ID = 'stampstack@andreasne89.github.io';
+export const GECKO_STRICT_MIN_VERSION = '140.0';
+export const FIREFOX_DATA_COLLECTION = Object.freeze({
+  required: Object.freeze(['none']),
+});
 
-const watch = process.argv.includes('--watch');
-const store = process.argv.includes('--store');
+function defaultRoot() {
+  // STAMPSTACK_BUILD_ROOT points the build at another tree; test/build-script.test.mjs builds a
+  // small fixture that way instead of the real sources.
+  return process.env.STAMPSTACK_BUILD_ROOT
+    ? resolve(process.env.STAMPSTACK_BUILD_ROOT)
+    : join(__dirname, '..');
+}
 
-const COMMON = {
-  bundle: true,
-  target: 'chrome120',
-  platform: 'browser',
-  logLevel: 'info',
-  // The bundled packages' notices and licence texts ship as files instead (docs/licenses/ →
-  // dist/licenses/, linked from attributions.html); their sources carry no legal comments.
-  legalComments: 'none',
-  minify: store,
-  sourcemap: false,
-  // Compile-time dev flag (src/shared/build-flags.ts). Store builds → false, so the
-  // dev-unlock / test-license paths can never fire in a packaged extension.
-  define: { __STAMPSTACK_DEV__: store ? 'false' : 'true' },
-};
+function assertTarget(target) {
+  if (!TARGETS.includes(target)) {
+    throw new BuildError(`Unknown build target ${JSON.stringify(target)}`);
+  }
+  return target;
+}
+
+export function defaultOut(target = 'chrome', root = defaultRoot()) {
+  return join(root, assertTarget(target) === 'firefox' ? 'dist-firefox' : 'dist');
+}
 
 /** Entry points: [srcFile, outFile, format]. */
 const ENTRIES = [
@@ -79,17 +83,146 @@ const ENTRIES = [
 /** A build that must stop. Thrown rather than exiting so watch mode can report it and go on. */
 class BuildError extends Error {}
 
-function assertGenerated() {
-  if (!existsSync(join(GEN, 'meta.json'))) {
+function isFunnelModeSource(root) {
+  const p = join(root, 'src', 'shared', 'monetization.ts');
+  if (!existsSync(p)) return false;
+  const text = readFileSync(p, 'utf8');
+  return /STAMPSTACK_MONETIZATION_MODE\s*(?::[^=]+)?=\s*['"]funnel['"]/.test(text);
+}
+
+function hasFirefoxLocaleName(root) {
+  const p = join(root, 'src', '_locales', 'en', 'messages.json');
+  if (!existsSync(p)) return false;
+  try {
+    const parsed = JSON.parse(readFileSync(p, 'utf8'));
+    return typeof parsed?.extNameFirefox?.message === 'string' && parsed.extNameFirefox.message.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Transform a Chrome MV3 manifest into a Firefox MV3 manifest.
+ * Pure transformation so tests can assert every Firefox manifest invariant directly.
+ */
+export function firefoxManifest(
+  chromeManifest,
+  { omitExtPay = false, useFirefoxName = true } = {},
+) {
+  const manifest = structuredClone(chromeManifest);
+  if (useFirefoxName && manifest.name === '__MSG_extName__') {
+    manifest.name = '__MSG_extNameFirefox__';
+  }
+  delete manifest.minimum_chrome_version;
+  const worker = manifest.background?.service_worker;
+  if (typeof worker === 'string') {
+    manifest.background = {
+      scripts: [worker],
+      ...(manifest.background?.type ? { type: manifest.background.type } : {}),
+    };
+  }
+  if (Array.isArray(manifest.web_accessible_resources)) {
+    manifest.web_accessible_resources = manifest.web_accessible_resources.map((entry) => {
+      const next = { ...entry };
+      delete next.use_dynamic_url;
+      return next;
+    });
+  }
+  if (omitExtPay && Array.isArray(manifest.content_scripts)) {
+    manifest.content_scripts = manifest.content_scripts.filter(
+      (cs) => !cs.js?.includes('extpay-bridge.js'),
+    );
+  }
+  manifest.browser_specific_settings = {
+    gecko: {
+      id: GECKO_ID,
+      strict_min_version: GECKO_STRICT_MIN_VERSION,
+      data_collection_permissions: {
+        required: [...FIREFOX_DATA_COLLECTION.required],
+      },
+    },
+  };
+  return manifest;
+}
+
+/** esbuild plugin: stub out `extpay` in Firefox funnel builds (dark mode is free, zero legacy buyers). */
+function firefoxExtPayStub() {
+  return {
+    name: 'firefox-extpay-stub',
+    setup(b) {
+      b.onResolve({ filter: /^extpay$/ }, (args) => ({
+        path: args.path,
+        namespace: 'firefox-extpay-stub',
+      }));
+      b.onLoad({ filter: /.*/, namespace: 'firefox-extpay-stub' }, () => ({
+        contents:
+          'export default function ExtPay() {\n' +
+          '  return {\n' +
+          '    startBackground() {},\n' +
+          '    onPaid: { addListener() {} },\n' +
+          '    getUser: async () => ({ paid: false }),\n' +
+          '    openPaymentPage: async () => {},\n' +
+          '    openLoginPage: async () => {},\n' +
+          '  };\n' +
+          '}\n',
+        loader: 'js',
+      }));
+    },
+  };
+}
+
+/** esbuild plugin: serve Firefox-coalesced rule counts when background.js imports generated/meta.json. */
+function firefoxMetaPlugin(meta) {
+  return {
+    name: 'firefox-meta-json',
+    setup(b) {
+      b.onResolve({ filter: /(?:^|[\\/])generated[\\/]meta\.json$/ }, (args) => ({
+        path: args.path,
+        namespace: 'firefox-meta-json',
+      }));
+      b.onLoad({ filter: /.*/, namespace: 'firefox-meta-json' }, () => ({
+        contents: JSON.stringify(meta),
+        loader: 'json',
+      }));
+    },
+  };
+}
+
+function commonOptions({ store, target, logLevel = 'info' }) {
+  const firefox = target === 'firefox';
+  const minification = firefox
+    ? { minifySyntax: store, minifyWhitespace: false, minifyIdentifiers: false }
+    : { minify: store };
+  return {
+    bundle: true,
+    target: firefox ? 'firefox140' : 'chrome120',
+    platform: 'browser',
+    logLevel,
+    // The bundled packages' notices and licence texts ship as files instead (docs/licenses/ →
+    // dist/licenses/, linked from attributions.html); their sources carry no legal comments.
+    legalComments: 'none',
+    ...minification,
+    sourcemap: false,
+    // Compile-time flags (src/shared/build-flags.ts). Store builds → DEV=false, so the
+    // dev-unlock / test-license paths can never fire in a packaged extension.
+    define: {
+      __STAMPSTACK_DEV__: store ? 'false' : 'true',
+      __STAMPSTACK_FIREFOX__: firefox ? 'true' : 'false',
+    },
+  };
+}
+
+function assertGenerated(genDir) {
+  if (!existsSync(join(genDir, 'meta.json'))) {
     console.error('Missing src/generated/. Run `npm run compile-filters` first.');
     process.exit(1);
   }
 }
 
 /** Ensure gitignored local ExtPay override exists so imports resolve. */
-function ensureExtPayLocalConfig() {
-  const local = join(SRC, 'shared', 'extpay-config.local.ts');
-  const example = join(SRC, 'shared', 'extpay-config.local.example.ts');
+function ensureExtPayLocalConfig(srcDir) {
+  const local = join(srcDir, 'shared', 'extpay-config.local.ts');
+  const example = join(srcDir, 'shared', 'extpay-config.local.example.ts');
   if (!existsSync(local)) {
     if (!existsSync(example)) {
       console.error('Missing extpay-config.local.example.ts');
@@ -106,8 +239,8 @@ function ensureExtPayLocalConfig() {
  * Override with ALLOW_UNCONFIGURED_EXTPAY=1 for local testing only; scripts/package.mjs refuses
  * to run with it set.
  */
-async function assertExtPayConfiguredForStore() {
-  const { tracked, override } = await readExtPayIds(ROOT);
+async function assertExtPayConfiguredForStore(root) {
+  const { tracked, override } = await readExtPayIds(root);
   if (override && override !== tracked) {
     console.log(
       `[--store] Ignoring local ExtensionPay override "${override}" — store builds use ` +
@@ -126,20 +259,63 @@ async function assertExtPayConfiguredForStore() {
   }
 }
 
-function buildManifest() {
-  const manifest = JSON.parse(readFileSync(join(SRC, 'manifest.json'), 'utf8'));
-  const meta = JSON.parse(readFileSync(join(GEN, 'meta.json'), 'utf8'));
-  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+/**
+ * Prepare Firefox-coalesced rulesets and matching metadata without mutating src/generated/.
+ */
+function prepareFirefoxRulesets(genDir) {
+  const rawMeta = JSON.parse(readFileSync(join(genDir, 'meta.json'), 'utf8'));
+  const files = new Map();
+  const nextLists = [];
+  let defaultRulesTotal = 0;
+
+  for (const list of rawMeta.lists) {
+    const rawRules = JSON.parse(readFileSync(join(genDir, list.rulesetFile), 'utf8'));
+    const opt = optimizeRulesetForFirefox(rawRules, { listId: list.id });
+    if (opt.bytes > FIREFOX_DNR.MAX_JSON_BYTES) {
+      throw new BuildError(
+        `Firefox ruleset ${list.id} is ${(opt.bytes / 1024 / 1024).toFixed(2)} MiB (limit ${(FIREFOX_DNR.MAX_JSON_BYTES / 1024 / 1024).toFixed(2)} MiB).`,
+      );
+    }
+    const fileName = list.rulesetFile.replace(/^rulesets\//, '');
+    files.set(fileName, opt.json);
+    const nextList = { ...list, ruleCount: opt.rules.length };
+    nextLists.push(nextList);
+    if (list.enabledByDefault) defaultRulesTotal += opt.rules.length;
+  }
+
+  if (defaultRulesTotal > FIREFOX_DNR.GUARANTEED_MINIMUM_STATIC_RULES) {
+    throw new BuildError(
+      `Firefox default static rules total ${defaultRulesTotal}, exceeding GUARANTEED_MINIMUM_STATIC_RULES (${FIREFOX_DNR.GUARANTEED_MINIMUM_STATIC_RULES}).`,
+    );
+  }
+  const enabledDefault = nextLists.filter((l) => l.enabledByDefault).length;
+  if (enabledDefault > FIREFOX_DNR.MAX_NUMBER_OF_ENABLED_STATIC_RULESETS) {
+    throw new BuildError(
+      `${enabledDefault} rulesets enabled by default; Firefox allows at most ${FIREFOX_DNR.MAX_NUMBER_OF_ENABLED_STATIC_RULESETS}.`,
+    );
+  }
+
+  return {
+    meta: { ...rawMeta, lists: nextLists },
+    files,
+    defaultRulesTotal,
+  };
+}
+
+function buildManifest({ root, srcDir, genDir, distDir, store, target, devFeedback, omitExtPay, metaOverride }) {
+  const base = JSON.parse(readFileSync(join(srcDir, 'manifest.json'), 'utf8'));
+  const meta = metaOverride ?? JSON.parse(readFileSync(join(genDir, 'meta.json'), 'utf8'));
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 
   // Keep extension version aligned with package.json.
-  if (pkg.version) manifest.version = pkg.version;
+  if (pkg.version) base.version = pkg.version;
 
   // Dev-only: optional feedback for badge counts when loading unpacked with --dev-feedback.
   // webNavigation only resets the badge counter, which is itself dev-only — so it ships
-  // only alongside the feedback permission, never in a store build.
-  if (process.argv.includes('--dev-feedback')) {
+  // only alongside the feedback permission, never in a store build or Firefox build.
+  if (devFeedback && target !== 'firefox') {
     for (const perm of ['declarativeNetRequestFeedback', 'webNavigation']) {
-      if (!manifest.permissions.includes(perm)) manifest.permissions.push(perm);
+      if (!base.permissions.includes(perm)) base.permissions.push(perm);
     }
   }
 
@@ -147,18 +323,26 @@ function buildManifest() {
     throw new BuildError('No compiled filter lists in meta.json — refusing to build an empty blocker.');
   }
 
-  manifest.declarative_net_request.rule_resources = meta.lists.map((l) => ({
+  base.declarative_net_request.rule_resources = meta.lists.map((l) => ({
     id: l.id,
     enabled: l.enabledByDefault,
     path: `generated/${l.rulesetFile}`,
   }));
   // Chrome refuses the whole extension over these, so fail here rather than at load time.
-  const problems = rulesetProblems(manifest.declarative_net_request.rule_resources);
+  const problems = rulesetProblems(base.declarative_net_request.rule_resources);
   if (problems.length) {
     throw new BuildError(`The manifest's rulesets break Chrome's limits:\n  ${problems.join('\n  ')}`);
   }
 
-  writeFileSync(join(DIST, 'manifest.json'), JSON.stringify(manifest, null, store ? 0 : 2));
+  const manifest =
+    target === 'firefox'
+      ? firefoxManifest(base, { omitExtPay, useFirefoxName: hasFirefoxLocaleName(root) })
+      : base;
+
+  writeFileSync(
+    join(distDir, 'manifest.json'),
+    JSON.stringify(manifest, null, store && target !== 'firefox' ? 0 : 2) + (target === 'firefox' ? '\n' : ''),
+  );
 }
 
 /**
@@ -192,59 +376,65 @@ function copyTree(srcDir, destDir) {
   }
 }
 
-function copyStatic() {
+function copyStatic({ root, srcDir, genDir, distDir, rulesetOverrides = null }) {
   for (const [dir, files] of [
     ['popup', ['popup.html', 'popup.css']],
     ['options', ['options.html', 'options.css']],
   ]) {
-    for (const f of files) copyText(join(SRC, dir, f), join(DIST, f));
+    for (const f of files) copyText(join(srcDir, dir, f), join(distDir, f));
   }
-  copyText(join(SRC, 'content', 'dark-mode.css'), join(DIST, 'dark-mode.css'));
-  cpSync(join(SRC, 'icons'), join(DIST, 'icons'), { recursive: true });
+  copyText(join(srcDir, 'content', 'dark-mode.css'), join(distDir, 'dark-mode.css'));
+  cpSync(join(srcDir, 'icons'), join(distDir, 'icons'), { recursive: true });
 
   // _locales must sit at the package root for chrome.i18n to find it. Chrome picks the
   // browser's UI language and falls back to default_locale, so nothing detects anything.
   // Normalized like every other text file: a raw copy kept the checkout's CRLF, so the same
   // commit zipped differently on Windows and on the Linux runner.
-  const localesSrc = join(SRC, '_locales');
-  if (existsSync(localesSrc)) copyTree(localesSrc, join(DIST, '_locales'));
-  copyTree(join(SRC, 'redirects'), join(DIST, 'redirects'));
+  const localesSrc = join(srcDir, '_locales');
+  if (existsSync(localesSrc)) copyTree(localesSrc, join(distDir, '_locales'));
+  copyTree(join(srcDir, 'redirects'), join(distDir, 'redirects'));
 
   // In-extension privacy page (also publish docs/privacy-policy.html on the web).
-  const privacySrc = join(ROOT, 'docs', 'privacy-policy.html');
-  if (existsSync(privacySrc)) copyText(privacySrc, join(DIST, 'privacy.html'));
+  const privacySrc = join(root, 'docs', 'privacy-policy.html');
+  if (existsSync(privacySrc)) copyText(privacySrc, join(distDir, 'privacy.html'));
 
   // Filter-list attribution must ship with the package: the compiled rulesets are derived
   // from EasyList / uBO data under GPLv3 / CC BY-SA.
-  const attribSrc = join(ROOT, 'docs', 'attributions.html');
-  if (existsSync(attribSrc)) copyText(attribSrc, join(DIST, 'attributions.html'));
+  const attribSrc = join(root, 'docs', 'attributions.html');
+  if (existsSync(attribSrc)) copyText(attribSrc, join(distDir, 'attributions.html'));
   // The notices and licence texts the page links to: GPLv3 / LGPLv3 for the lists and ExtPay,
   // MPL-2.0 for webextension-polyfill. Those licences require the text to travel with a copy.
-  const licensesSrc = join(ROOT, 'docs', 'licenses');
-  if (existsSync(licensesSrc)) copyTree(licensesSrc, join(DIST, 'licenses'));
+  const licensesSrc = join(root, 'docs', 'licenses');
+  if (existsSync(licensesSrc)) copyTree(licensesSrc, join(distDir, 'licenses'));
 
-  mkdirSync(join(DIST, 'generated', 'rulesets'), { recursive: true });
-  mkdirSync(join(DIST, 'generated', 'generic-cosmetic'), { recursive: true });
-  for (const f of readdirSync(join(GEN, 'rulesets'))) {
-    copyText(join(GEN, 'rulesets', f), join(DIST, 'generated', 'rulesets', f));
+  mkdirSync(join(distDir, 'generated', 'rulesets'), { recursive: true });
+  mkdirSync(join(distDir, 'generated', 'generic-cosmetic'), { recursive: true });
+  if (rulesetOverrides) {
+    for (const [name, content] of rulesetOverrides.entries()) {
+      writeFileSync(join(distDir, 'generated', 'rulesets', name), content);
+    }
+  } else {
+    for (const f of readdirSync(join(genDir, 'rulesets'))) {
+      copyText(join(genDir, 'rulesets', f), join(distDir, 'generated', 'rulesets', f));
+    }
   }
-  const genericDir = join(GEN, 'generic-cosmetic');
+  const genericDir = join(genDir, 'generic-cosmetic');
   if (existsSync(genericDir)) {
     for (const f of readdirSync(genericDir)) {
-      copyText(join(genericDir, f), join(DIST, 'generated', 'generic-cosmetic', f));
+      copyText(join(genericDir, f), join(distDir, 'generated', 'generic-cosmetic', f));
     }
   }
   // Per-host list scriptlet data, registered as MAIN-world content scripts by the SW.
-  const shardDir = join(GEN, 'scriptlets');
-  if (!existsSync(join(GEN, 'scriptlet-shards.json')) || !existsSync(shardDir)) {
+  const shardDir = join(genDir, 'scriptlets');
+  if (!existsSync(join(genDir, 'scriptlet-shards.json')) || !existsSync(shardDir)) {
     throw new BuildError('Missing src/generated/scriptlets/. Run `npm run compile-filters` first.');
   }
-  copyTree(shardDir, join(DIST, 'generated', 'scriptlets'));
+  copyTree(shardDir, join(distDir, 'generated', 'scriptlets'));
   // Cosmetic rules as the files the worker fetches (core + one per list, REVIEW_2026-09-24 B35).
   // Without them a fresh install registers no generic sheet and hides nothing site-specific.
-  const cosmetic = JSON.parse(readFileSync(join(GEN, 'cosmetic.json'), 'utf8'));
+  const cosmetic = JSON.parse(readFileSync(join(genDir, 'cosmetic.json'), 'utf8'));
   for (const f of cosmeticDataFiles(cosmetic)) {
-    const out = join(DIST, f.path);
+    const out = join(distDir, f.path);
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, f.content);
   }
@@ -261,24 +451,24 @@ function copyStatic() {
  * minified for the store. `lenient` skips a bundle whose runtime is not built yet: in watch mode
  * each runtime entry rewrites the bundles once its own file is out.
  */
-function writeScriptletBundles({ lenient = false } = {}) {
-  const index = JSON.parse(readFileSync(join(GEN, 'scriptlet-shards.json'), 'utf8'));
+function writeScriptletBundles({ srcDir, genDir, distDir, lenient = false }) {
+  const index = JSON.parse(readFileSync(join(genDir, 'scriptlet-shards.json'), 'utf8'));
   for (const bundle of Object.values(index.bundles ?? {})) {
-    const paths = bundle.parts.map((p) => (p.startsWith('generated/') ? join(SRC, p) : join(DIST, p)));
+    const paths = bundle.parts.map((p) => (p.startsWith('generated/') ? join(srcDir, p) : join(distDir, p)));
     if (lenient && !paths.every((p) => existsSync(p))) continue;
     const texts = paths.map((p) => readFileSync(p, 'utf8').split('\r\n').join('\n'));
-    const out = join(DIST, bundle.file);
+    const out = join(distDir, bundle.file);
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, joinScriptletBundle(texts));
   }
 }
 
 /**
- * Every script and stylesheet in dist/ must be text Chrome loads. A noncharacter such as U+FFFF,
- * which esbuild copies from a regex literal as is, made executeScript refuse picker.js ("It isn't
- * UTF-8 encoded"); in a manifest content script it stops the extension from loading.
+ * Every script and stylesheet in dist/ must be text Chrome/Firefox loads. A noncharacter such as
+ * U+FFFF, which esbuild copies from a regex literal as is, made executeScript refuse picker.js
+ * ("It isn't UTF-8 encoded"); in a manifest content script it stops the extension from loading.
  */
-function assertChromeLoadsText(dir = DIST) {
+function assertBrowserLoadsText(dir) {
   const bad = [];
   const walk = (d) => {
     for (const name of readdirSync(d)) {
@@ -286,43 +476,28 @@ function assertChromeLoadsText(dir = DIST) {
       if (statSync(p).isDirectory()) walk(p);
       else if (/\.(js|css|html|json)$/.test(name)) {
         const why = chromeRejectsText(readFileSync(p));
-        if (why) bad.push(`${p.slice(DIST.length + 1)}: ${why}`);
+        if (why) bad.push(`${p.slice(dir.length + 1)}: ${why}`);
       }
     }
   };
   walk(dir);
   if (bad.length) {
-    console.error(`Chrome would refuse to load these files:\n  ${bad.join('\n  ')}`);
+    console.error(`Browser would refuse to load these files:\n  ${bad.join('\n  ')}`);
     process.exit(1);
   }
 }
 
-/** Watch mode: a rebuilt runtime must reach the bundles that carry it. */
-const scriptletBundlesOnRebuild = {
-  name: 'scriptlet-bundles',
-  setup(b) {
-    b.onEnd((result) => {
-      if (result.errors.length) return;
-      try {
-        writeScriptletBundles({ lenient: true });
-      } catch (e) {
-        console.error('[scriptlet-bundles]', e);
-      }
-    });
-  },
-};
-
 /** Every file copyStatic reads, other than src/generated/ (watched through meta.json). */
-function staticSources() {
+function staticSources(root, srcDir) {
   const files = [
-    join(SRC, 'manifest.json'),
-    join(SRC, 'popup', 'popup.html'),
-    join(SRC, 'popup', 'popup.css'),
-    join(SRC, 'options', 'options.html'),
-    join(SRC, 'options', 'options.css'),
-    join(SRC, 'content', 'dark-mode.css'),
-    join(ROOT, 'docs', 'privacy-policy.html'),
-    join(ROOT, 'docs', 'attributions.html'),
+    join(srcDir, 'manifest.json'),
+    join(srcDir, 'popup', 'popup.html'),
+    join(srcDir, 'popup', 'popup.css'),
+    join(srcDir, 'options', 'options.html'),
+    join(srcDir, 'options', 'options.css'),
+    join(srcDir, 'content', 'dark-mode.css'),
+    join(root, 'docs', 'privacy-policy.html'),
+    join(root, 'docs', 'attributions.html'),
   ];
   const walk = (dir) => {
     if (!existsSync(dir)) return;
@@ -332,38 +507,200 @@ function staticSources() {
       else files.push(p);
     }
   };
-  for (const dir of [join(SRC, '_locales'), join(SRC, 'redirects'), join(SRC, 'icons'), join(ROOT, 'docs', 'licenses')]) {
+  for (const dir of [join(srcDir, '_locales'), join(srcDir, 'redirects'), join(srcDir, 'icons'), join(root, 'docs', 'licenses')]) {
     walk(dir);
   }
   return files;
 }
 
-/**
- * Watch mode for everything esbuild does not bundle.
- *
- * esbuild rebuilds background.js when compile-filters rewrites src/generated/*.json, because the
- * worker imports them. The manifest's rule_resources, the ruleset files and the generic CSS used
- * to stay as they were at startup, so the worker enabled rulesets the manifest never declared
- * and registered CSS files that did not exist. compile-filters writes meta.json last, so a change
- * to it means the generated tree is complete. fs.watchFile polls, which also sees a file that is
- * replaced rather than edited. A file added while watching needs a restart.
- */
-function watchStatic() {
+export async function buildExtension({
+  store = false,
+  target = 'chrome',
+  out,
+  devFeedback = false,
+  root = defaultRoot(),
+  logLevel = 'info',
+} = {}) {
+  assertTarget(target);
+  const srcDir = join(root, 'src');
+  const genDir = join(srcDir, 'generated');
+  const distDir = out ?? defaultOut(target, root);
+  const firefox = target === 'firefox';
+  const omitExtPay = firefox && isFunnelModeSource(root);
+
+  assertGenerated(genDir);
+  ensureExtPayLocalConfig(srcDir);
+  if (store && !omitExtPay) await assertExtPayConfiguredForStore(root);
+
+  const ffData = firefox ? prepareFirefoxRulesets(genDir) : null;
+
+  rmSync(distDir, { recursive: true, force: true });
+  mkdirSync(distDir, { recursive: true });
+
+  const common = commonOptions({ store, target, logLevel });
+  const entries = omitExtPay ? ENTRIES.filter(([, outFile]) => outFile !== 'extpay-bridge.js') : ENTRIES;
+  const configs = entries.map(([src, outFile, format]) => ({
+    ...common,
+    entryPoints: [join(srcDir, src)],
+    outfile: join(distDir, outFile),
+    format,
+    write: false,
+    plugins: [
+      // A developer's local ExtensionPay slug must not reach a store bundle even as dead code.
+      ...(store ? [storeExtPayLocalStub()] : []),
+      ...(omitExtPay ? [firefoxExtPayStub()] : []),
+      ...(ffData ? [firefoxMetaPlugin(ffData.meta)] : []),
+    ],
+  }));
+
+  const results = await Promise.all(configs.map((c) => build(c)));
+  for (const res of results) {
+    for (const f of res.outputFiles ?? []) {
+      mkdirSync(dirname(f.path), { recursive: true });
+      writeFileSync(f.path, f.contents);
+    }
+  }
+  buildManifest({
+    root,
+    srcDir,
+    genDir,
+    distDir,
+    store,
+    target,
+    devFeedback,
+    omitExtPay,
+    metaOverride: ffData?.meta ?? null,
+  });
+  copyStatic({
+    root,
+    srcDir,
+    genDir,
+    distDir,
+    rulesetOverrides: ffData?.files ?? null,
+  });
+  writeScriptletBundles({ srcDir, genDir, distDir });
+  assertBrowserLoadsText(distDir);
+  return { distDir, target, defaultRulesTotal: ffData?.defaultRulesTotal ?? null };
+}
+
+async function runCli() {
+  const root = defaultRoot();
+  const srcDir = join(root, 'src');
+  const genDir = join(srcDir, 'generated');
+  const watch = process.argv.includes('--watch');
+  const store = process.argv.includes('--store');
+  const devFeedback = process.argv.includes('--dev-feedback');
+  const target =
+    process.argv.find((a) => a.startsWith('--target='))?.slice('--target='.length) ?? 'chrome';
+  const outArg = process.argv.find((a) => a.startsWith('--out='))?.slice('--out='.length);
+  const distDir = outArg ? resolve(outArg) : defaultOut(target, root);
+
+  assertTarget(target);
+  const firefox = target === 'firefox';
+  const omitExtPay = firefox && isFunnelModeSource(root);
+
+  if (!watch) {
+    const res = await buildExtension({ store, target, out: distDir, devFeedback, root });
+    const mode = store ? 'store' : 'dev';
+    if (firefox) {
+      console.log(
+        `\nBuilt unpacked Firefox extension → ${distDir}  [${mode}]  (default DNR rules: ${res.defaultRulesTotal})`,
+      );
+    } else {
+      console.log(
+        `\nBuilt unpacked extension → dist/  [${mode}]  (chrome://extensions → Load unpacked)`,
+      );
+    }
+    return;
+  }
+
+  assertGenerated(genDir);
+  ensureExtPayLocalConfig(srcDir);
+  if (store && !omitExtPay) await assertExtPayConfiguredForStore(root);
+  const ffData = firefox ? prepareFirefoxRulesets(genDir) : null;
+  rmSync(distDir, { recursive: true, force: true });
+  mkdirSync(distDir, { recursive: true });
+
+  const scriptletBundlesOnRebuild = {
+    name: 'scriptlet-bundles',
+    setup(b) {
+      b.onEnd((result) => {
+        if (result.errors.length) return;
+        try {
+          writeScriptletBundles({ srcDir, genDir, distDir, lenient: true });
+        } catch (e) {
+          console.error('[scriptlet-bundles]', e);
+        }
+      });
+    },
+  };
+
+  const common = commonOptions({ store, target });
+  const entries = omitExtPay ? ENTRIES.filter(([, outFile]) => outFile !== 'extpay-bridge.js') : ENTRIES;
+  const configs = entries.map(([src, outFile, format]) => ({
+    ...common,
+    entryPoints: [join(srcDir, src)],
+    outfile: join(distDir, outFile),
+    format,
+    plugins: [
+      ...(store ? [storeExtPayLocalStub()] : []),
+      ...(omitExtPay ? [firefoxExtPayStub()] : []),
+      ...(ffData ? [firefoxMetaPlugin(ffData.meta)] : []),
+      ...(src === 'content/scriptlets-runtime.ts' ? [scriptletBundlesOnRebuild] : []),
+    ],
+  }));
+
+  const ctxs = await Promise.all(configs.map((c) => context(c)));
+  await Promise.all(ctxs.map((c) => c.watch()));
+  buildManifest({
+    root,
+    srcDir,
+    genDir,
+    distDir,
+    store,
+    target,
+    devFeedback,
+    omitExtPay,
+    metaOverride: ffData?.meta ?? null,
+  });
+  copyStatic({
+    root,
+    srcDir,
+    genDir,
+    distDir,
+    rulesetOverrides: ffData?.files ?? null,
+  });
+
   let timer = null;
   let retried = false;
   const refresh = (delay = 300) => {
     clearTimeout(timer);
     timer = setTimeout(() => {
       try {
-        // Drop the old generated tree: a list removed from the registry must not linger.
-        rmSync(join(DIST, 'generated'), { recursive: true, force: true });
-        buildManifest();
-        copyStatic();
-        writeScriptletBundles({ lenient: true });
+        const nextFf = firefox ? prepareFirefoxRulesets(genDir) : null;
+        rmSync(join(distDir, 'generated'), { recursive: true, force: true });
+        buildManifest({
+          root,
+          srcDir,
+          genDir,
+          distDir,
+          store,
+          target,
+          devFeedback,
+          omitExtPay,
+          metaOverride: nextFf?.meta ?? null,
+        });
+        copyStatic({
+          root,
+          srcDir,
+          genDir,
+          distDir,
+          rulesetOverrides: nextFf?.files ?? null,
+        });
+        writeScriptletBundles({ srcDir, genDir, distDir, lenient: true });
         retried = false;
         console.log('[static] manifest, rulesets, CSS and static files refreshed');
       } catch (e) {
-        // Caught mid-write by compile-filters: one more look once it has finished.
         if (e instanceof SyntaxError && !retried) {
           retried = true;
           refresh(1500);
@@ -373,55 +710,19 @@ function watchStatic() {
       }
     }, delay);
   };
-  for (const file of [join(GEN, 'meta.json'), ...staticSources()]) {
+  for (const file of [join(genDir, 'meta.json'), ...staticSources(root, srcDir)]) {
     watchFile(file, { interval: 400 }, (cur, prev) => {
       if (cur.mtimeMs !== prev.mtimeMs || cur.size !== prev.size) refresh();
     });
   }
+  console.log(
+    `watching (${target}) for changes… (run \`npm run compile-filters\` after a list change; the manifest and rulesets follow)`,
+  );
 }
 
-async function run() {
-  assertGenerated();
-  ensureExtPayLocalConfig();
-  if (store) await assertExtPayConfiguredForStore();
-  rmSync(DIST, { recursive: true, force: true });
-  mkdirSync(DIST, { recursive: true });
-
-  const configs = ENTRIES.map(([src, out, format]) => ({
-    ...COMMON,
-    entryPoints: [join(SRC, src)],
-    outfile: join(DIST, out),
-    format,
-    plugins: [
-      // A developer's local ExtensionPay slug must not reach a store bundle even as dead code.
-      ...(store ? [storeExtPayLocalStub()] : []),
-      ...(watch && src === 'content/scriptlets-runtime.ts' ? [scriptletBundlesOnRebuild] : []),
-    ],
-  }));
-
-  if (watch) {
-    const ctxs = await Promise.all(configs.map((c) => context(c)));
-    await Promise.all(ctxs.map((c) => c.watch()));
-    buildManifest();
-    copyStatic();
-    watchStatic();
-    console.log(
-      'watching for changes… (run `npm run compile-filters` after a list change; the manifest and rulesets follow)',
-    );
-  } else {
-    await Promise.all(configs.map((c) => build(c)));
-    buildManifest();
-    copyStatic();
-    writeScriptletBundles();
-    assertChromeLoadsText();
-    const mode = store ? 'store' : 'dev';
-    console.log(
-      `\nBuilt unpacked extension → dist/  [${mode}]  (chrome://extensions → Load unpacked)`,
-    );
-  }
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  runCli().catch((e) => {
+    console.error(e instanceof BuildError ? e.message : e);
+    process.exit(1);
+  });
 }
-
-run().catch((e) => {
-  console.error(e instanceof BuildError ? e.message : e);
-  process.exit(1);
-});

@@ -6,6 +6,7 @@
 
 export const FEEDBACK_BASE = 'https://ext-feedback.andreas-nelvik-engebretsen.workers.dev';
 export const FEEDBACK_EXT_ID = 'stampstack';
+export const AMO_SLUG = 'stampstack';
 
 /** Primary subtag of a BCP 47 / Chrome locale tag ("zh-TW" → "zh", "pt_BR" → "pt"). */
 export function langCode(tag: string | null | undefined): string {
@@ -13,20 +14,23 @@ export function langCode(tag: string | null | undefined): string {
   return /^[a-z]{2,3}$/.test(primary) ? primary : 'en';
 }
 
-function withParams(path: string, version: string, lang: string): string {
-  const q = new URLSearchParams({ ext: FEEDBACK_EXT_ID, v: version, lang: langCode(lang) });
+function withParams(path: string, version: string, lang: string, firefox = false): string {
+  // Firefox data_collection_permissions declares no technical metadata on uninstall/feedback.
+  const q = firefox
+    ? new URLSearchParams({ ext: FEEDBACK_EXT_ID })
+    : new URLSearchParams({ ext: FEEDBACK_EXT_ID, v: version, lang: langCode(lang) });
   return `${FEEDBACK_BASE}${path}?${q.toString()}`;
 }
 
-export function uninstallUrl(version: string, lang: string): string {
-  return withParams('/bye', version, lang);
+export function uninstallUrl(version: string, lang: string, firefox = false): string {
+  return withParams('/bye', version, lang, firefox);
 }
 
-export function feedbackUrl(version: string, lang: string): string {
-  return withParams('/feedback', version, lang);
+export function feedbackUrl(version: string, lang: string, firefox = false): string {
+  return withParams('/feedback', version, lang, firefox);
 }
 
-/** StampStack ships for Chromium only (Chrome Web Store); there is no Firefox or Edge build. */
-export function storeReviewUrl(extensionId: string): string {
+export function storeReviewUrl(extensionId: string, firefox = false): string {
+  if (firefox) return `https://addons.mozilla.org/firefox/addon/${AMO_SLUG}/reviews/`;
   return `https://chromewebstore.google.com/detail/${encodeURIComponent(extensionId)}/reviews`;
 }

@@ -165,12 +165,16 @@ export function isHttpOrHttpsUrl(url: string | undefined | null): boolean {
 }
 
 /**
- * Hosts where Chromium blocks extension CSS/script injection (hardcoded in the browser).
- * Includes Chrome Web Store + developer dashboard (chrome.google.com).
+ * Hosts where browsers block extension CSS/script injection (hardcoded in the browser).
+ * Includes Chrome Web Store, Edge Add-ons, and Mozilla Add-ons / Firefox Accounts.
  */
 const RESTRICTED_INJECTION_HOSTS = new Set([
   'chrome.google.com',
   'chromewebstore.google.com',
+  'microsoftedge.microsoft.com',
+  'addons.mozilla.org',
+  'accounts.firefox.com',
+  'support.mozilla.org',
 ]);
 
 export function isExtensionRestrictedHostname(hostname: string | null | undefined): boolean {

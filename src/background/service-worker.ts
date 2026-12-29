@@ -228,13 +228,21 @@ import {
   type RateCardRecord,
 } from '../shared/rate-card.js';
 import { feedbackUrl, storeReviewUrl, uninstallUrl } from '../shared/feedback-links.js';
+import { isFirefox } from '../shared/platform.js';
+
+declare const __STAMPSTACK_FIREFOX__: boolean;
 
 // Only the host index: the rules themselves ship as MAIN-world files (scriptlet-shards.ts).
 const SHARDS = scriptletShardJson as ShardIndex;
 const META = metaJson as GeneratedMeta;
 const TRACKERS = trackerJson as TrackerIndex;
 
-const STATS_RELIABLE = !!chrome.declarativeNetRequest.onRuleMatchedDebug;
+// Direct compile-time define check so esbuild dead-code-eliminates Chrome-only onRuleMatchedDebug
+// from Firefox store bundles (eliminating AMO addons-linter UNSUPPORTED_API warnings).
+const STATS_RELIABLE =
+  typeof __STAMPSTACK_FIREFOX__ === 'boolean' && __STAMPSTACK_FIREFOX__
+    ? false
+    : !!chrome.declarativeNetRequest.onRuleMatchedDebug;
 
 // Settings and the license live in storage.local, which Chrome opens to content scripts by
 // default: a page that compromised its renderer could rewrite them directly, past every check
@@ -315,7 +323,8 @@ chrome.runtime.onSuspend?.addListener(() => void rateWins.flush().catch(() => un
 function feedbackLinks(): { uninstall: string; feedback: string } {
   const version = chrome.runtime.getManifest().version;
   const lang = chrome.i18n?.getUILanguage?.() ?? 'en';
-  return { uninstall: uninstallUrl(version, lang), feedback: feedbackUrl(version, lang) };
+  const ff = isFirefox();
+  return { uninstall: uninstallUrl(version, lang, ff), feedback: feedbackUrl(version, lang, ff) };
 }
 
 /** Set on every install, update and browser start, as Chrome documents; a no-op elsewhere. */
@@ -333,7 +342,7 @@ async function handleRateCardGet(): Promise<RateCardData> {
   const got = await chrome.storage.local.get(RATE_CARD_KEY);
   return {
     show: isRateCardEligible(got[RATE_CARD_KEY], Date.now(), RATE_WIN_THRESHOLD),
-    reviewUrl: storeReviewUrl(chrome.runtime.id),
+    reviewUrl: storeReviewUrl(chrome.runtime.id, isFirefox()),
     feedbackUrl: feedbackLinks().feedback,
   };
 }
@@ -1585,29 +1594,31 @@ function hostOf(url: string | undefined | null): string {
 // Blocked-request counting + badge (fires only for unpacked/dev builds)
 // ---------------------------------------------------------------------------
 
-const debug = chrome.declarativeNetRequest.onRuleMatchedDebug;
-if (debug) {
-  const DYNAMIC = chrome.declarativeNetRequest.DYNAMIC_RULESET_ID;
-  const SESSION = chrome.declarativeNetRequest.SESSION_RULESET_ID;
-  debug.addListener((info) => {
-    const tabId = info.request.tabId;
-    if (tabId < 0) return;
-    if (info.rule.rulesetId === DYNAMIC || info.rule.rulesetId === SESSION) return;
-    const next = (tabBlocked.get(tabId) ?? 0) + 1;
-    tabBlocked.set(tabId, next);
-    void chrome.action.setBadgeText({ tabId, text: next > 999 ? '999+' : String(next) });
-    void bumpTotal();
-    noteRateWin();
-  });
+if (!(typeof __STAMPSTACK_FIREFOX__ === 'boolean' && __STAMPSTACK_FIREFOX__)) {
+  const debug = chrome.declarativeNetRequest.onRuleMatchedDebug;
+  if (debug) {
+    const DYNAMIC = chrome.declarativeNetRequest.DYNAMIC_RULESET_ID;
+    const SESSION = chrome.declarativeNetRequest.SESSION_RULESET_ID;
+    debug.addListener((info) => {
+      const tabId = info.request.tabId;
+      if (tabId < 0) return;
+      if (info.rule.rulesetId === DYNAMIC || info.rule.rulesetId === SESSION) return;
+      const next = (tabBlocked.get(tabId) ?? 0) + 1;
+      tabBlocked.set(tabId, next);
+      void chrome.action.setBadgeText({ tabId, text: next > 999 ? '999+' : String(next) });
+      void bumpTotal();
+      noteRateWin();
+    });
 
-  // Reset the per-tab badge counter on top-frame navigation. Only meaningful alongside
-  // onRuleMatchedDebug (dev/--dev-feedback builds), so it lives here — the `webNavigation`
-  // permission is added only for those builds (scripts/build.mjs) and never ships to store.
-  chrome.webNavigation?.onBeforeNavigate.addListener((d) => {
-    if (d.frameId !== 0) return;
-    tabBlocked.set(d.tabId, 0);
-    void chrome.action.setBadgeText({ tabId: d.tabId, text: '' });
-  });
+    // Reset the per-tab badge counter on top-frame navigation. Only meaningful alongside
+    // onRuleMatchedDebug (dev/--dev-feedback builds), so it lives here — the `webNavigation`
+    // permission is added only for those builds (scripts/build.mjs) and never ships to store.
+    chrome.webNavigation?.onBeforeNavigate.addListener((d) => {
+      if (d.frameId !== 0) return;
+      tabBlocked.set(d.tabId, 0);
+      void chrome.action.setBadgeText({ tabId: d.tabId, text: '' });
+    });
+  }
 }
 
 let pendingTotal = 0;
@@ -2028,9 +2039,17 @@ const documentSheets: Record<SheetOrigin, Map<string, string>> = {
 };
 const DOCUMENT_SHEET_MEMORY = 200;
 
+/** Stable key for a frame's inserted stylesheets; falls back to tabId:frameId on Firefox 140–152. */
+function documentSheetKey(sender: chrome.runtime.MessageSender): string | null {
+  if (sender.documentId) return sender.documentId;
+  if (sender.tab?.id != null && sender.frameId != null) return `${sender.tab.id}:${sender.frameId}`;
+  return null;
+}
+
 /** The generic revert files already inserted into the sender's document, or null. */
 function revertsIn(sender: chrome.runtime.MessageSender): string[] | null {
-  const now = sender.documentId ? documentSheets.AUTHOR.get(sender.documentId) : undefined;
+  const key = documentSheetKey(sender);
+  const now = key ? documentSheets.AUTHOR.get(key) : undefined;
   const reverts = (now ?? '').split('\n').filter((f) => f.endsWith('.revert.css'));
   return reverts.length ? reverts : null;
 }
@@ -2061,11 +2080,13 @@ async function syncDocumentSheet(
   mayHold = false,
 ): Promise<void> {
   const tabId = sender.tab?.id;
-  const documentId = sender.documentId;
-  if (tabId == null || !documentId) return;
+  const sheetKey = documentSheetKey(sender);
+  if (tabId == null || !sheetKey) return;
   const sheets = documentSheets[origin];
-  const target: chrome.scripting.InjectionTarget = { tabId, documentIds: [documentId] };
-  const before = sheets.get(documentId);
+  const target: chrome.scripting.InjectionTarget = sender.documentId
+    ? { tabId, documentIds: [sender.documentId] }
+    : { tabId, frameIds: [sender.frameId ?? 0] };
+  const before = sheets.get(sheetKey);
   const next = files?.length ? files.join('\n') : undefined;
   // Forgotten, but the document may still hold what an earlier worker inserted: a user sheet
   // that now has to go (a new `#@#`, a switched-off page) would stay, and a copy inserted next
@@ -2075,13 +2096,13 @@ async function syncDocumentSheet(
   if (before === next && !unknown) return;
   try {
     if (before) {
-      sheets.delete(documentId);
+      sheets.delete(sheetKey);
       await chrome.scripting.removeCSS({ target, files: before.split('\n'), origin });
     } else if (unknown) {
       await chrome.scripting.removeCSS({ target, files: await insertableSheets(origin), origin });
     }
     if (next) {
-      sheets.set(documentId, next);
+      sheets.set(sheetKey, next);
       if (sheets.size > DOCUMENT_SHEET_MEMORY) {
         sheets.delete(sheets.keys().next().value as string);
       }
@@ -2089,7 +2110,7 @@ async function syncDocumentSheet(
     }
   } catch {
     // Usually the document is already gone. The registered sheet still hides as before.
-    sheets.delete(documentId);
+    sheets.delete(sheetKey);
   }
 }
 

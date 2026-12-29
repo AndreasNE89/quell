@@ -230,15 +230,22 @@ export function buildBreakageReport(facts: BreakageFacts): BreakageReport {
   };
 }
 
-/** Parse a Chrome-ish user agent into something short. Never throws. */
+/** Parse a browser user agent into something short. Never throws. */
 export function browserLabel(userAgent: string | undefined | null): string {
   if (!userAgent) return 'unknown';
   // Order matters: Edge and Opera both also claim "Chrome/".
   const m =
     /\bEdg(?:e|A|iOS)?\/(\d+)/.exec(userAgent) ??
     /\bOPR\/(\d+)/.exec(userAgent) ??
+    /\bFirefox\/(\d+)/.exec(userAgent) ??
     /\bChrome\/(\d+)/.exec(userAgent);
   if (!m) return 'unknown';
-  const name = m[0].startsWith('Edg') ? 'Edge' : m[0].startsWith('OPR') ? 'Opera' : 'Chrome';
+  const name = m[0].startsWith('Edg')
+    ? 'Edge'
+    : m[0].startsWith('OPR')
+      ? 'Opera'
+      : m[0].startsWith('Firefox')
+        ? 'Firefox'
+        : 'Chrome';
   return `${name} ${m[1]}`;
 }

@@ -8,6 +8,9 @@
   "extName": {
     "message": "StampStack — Bloqueur de pubs, pop-ups et traqueurs, saut des sponsors"
   },
+  "extNameFirefox": {
+    "message": "StampStack — Bloqueur de pubs et traqueurs"
+  },
   "options_add": {
     "message": "Ajouter"
   },

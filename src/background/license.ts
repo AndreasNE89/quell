@@ -6,7 +6,14 @@ import type { LicenseData, LicenseState } from '../shared/types.js';
 import { DARK_MODE_PRICE_LABEL, LICENSE_FUTURE_SKEW_MS, LICENSE_STORAGE_KEY } from '../shared/constants.js';
 import { EXTPAY_EXTENSION_ID, isExtPayConfigured } from '../shared/extpay-config.js';
 import { isLicenseEffectivelyPaid, isDevUnlockLicense } from '../shared/dark-mode.js';
-import { DEV_BUILD } from '../shared/build-flags.js';
+import { DEV_BUILD, FIREFOX_BUILD } from '../shared/build-flags.js';
+import { isFunnelMode } from '../shared/monetization.js';
+
+/** Firefox starts in funnel mode (free dark mode, zero legacy buyers), so ExtPay is unused. */
+function isExtPayActive(): boolean {
+  if (FIREFOX_BUILD && isFunnelMode()) return false;
+  return isExtPayConfigured();
+}
 
 export type LicensePaidListener = (license: LicenseState) => void | Promise<void>;
 
@@ -145,6 +152,13 @@ export function isTrustedExtPaySender(sender: chrome.runtime.MessageSender | und
   const url = sender.url;
   if (!url) return true;
   if (url.startsWith('https://extensionpay.com/')) return true;
+  const baseUrl =
+    typeof chrome !== 'undefined' && typeof chrome.runtime?.getURL === 'function'
+      ? chrome.runtime.getURL('')
+      : extId
+        ? `chrome-extension://${extId}/`
+        : '';
+  if (baseUrl && url.startsWith(baseUrl)) return true;
   if (extId && url.startsWith(`chrome-extension://${extId}/`)) return true;
   return false;
 }
@@ -164,7 +178,7 @@ async function pollCheckoutUntilPaid(): Promise<boolean> {
 /** Call once from the service worker. Registers ExtPay background + onPaid when configured. */
 export function initLicense(onPaidUnlocked: LicensePaidListener): void {
   paidListener = onPaidUnlocked;
-  if (!isExtPayConfigured() || backgroundStarted) return;
+  if (!isExtPayActive() || backgroundStarted) return;
   try {
     const extpay = getExtPay();
     const onMsg = chrome?.runtime?.onMessage;
@@ -243,7 +257,7 @@ export function toLicenseData(license: LicenseState, nowMs: number = Date.now())
     verifiedAt: license.verifiedAt,
     email: license.email,
     provider: license.provider,
-    configured: isExtPayConfigured(),
+    configured: isExtPayActive(),
     unpacked: isUnpackedInstall(),
     priceLabel: DARK_MODE_PRICE_LABEL,
   };
@@ -304,7 +318,7 @@ async function refreshLicenseLocked(): Promise<{ license: LicenseState; reached:
     return { license: cached, reached: true };
   }
 
-  if (!isExtPayConfigured()) {
+  if (!isExtPayActive()) {
     // Still re-evaluate grace expiry for cached / dev unlocks.
     if (cached.paid && !isLicenseEffectivelyPaid(cached)) {
       const expired = { ...cached, paid: false };
@@ -379,7 +393,7 @@ function isNetworkFailure(e: unknown): boolean {
 }
 
 export async function openCheckout(): Promise<PurchaseResult> {
-  if (!isExtPayConfigured()) {
+  if (!isExtPayActive()) {
     return { ok: false, code: 'unconfigured', error: extPayMisconfiguredError('checkout') };
   }
   try {
@@ -398,7 +412,7 @@ export async function openCheckout(): Promise<PurchaseResult> {
 }
 
 export async function openRestore(): Promise<PurchaseResult> {
-  if (!isExtPayConfigured()) {
+  if (!isExtPayActive()) {
     return { ok: false, code: 'unconfigured', error: extPayMisconfiguredError('restore') };
   }
   try {

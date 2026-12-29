@@ -12,7 +12,7 @@ export interface SiblingExtension {
 }
 
 export const SIBLINGS: readonly SiblingExtension[] = [
-  { name: 'TagSentry', chromeId: 'okhpllfgdakpjmdmgeejdeljdhfgdknp', key: 'options_sibling_tagsentry', amoSlug: null },
+  { name: 'TagSentry', chromeId: 'okhpllfgdakpjmdmgeejdeljdhfgdknp', key: 'options_sibling_tagsentry', amoSlug: 'tagsentry' },
   { name: 'Clipwell', chromeId: 'cjbmpaclmclcofabjbolkbdgphjhndfc', key: 'options_sibling_clipwell', amoSlug: 'clipwell' },
   { name: 'Brolly', chromeId: 'naanpnmchlfaineojmdeeaellpmjdhom', key: 'options_sibling_brolly', amoSlug: 'brolly' },
   { name: 'Tamis', chromeId: 'gbealimmmdpllngehcjmgaifdmodijhm', key: 'options_sibling_tamis', amoSlug: 'x-country-block' },
