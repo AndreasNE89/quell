@@ -123,6 +123,14 @@ test('Firefox runtime helpers omit feedback metadata, link to AMO, and recognize
   const amoSiblings = siblings.siblingLinks(true);
   assert.deepEqual(amoSiblings.map((s) => s.name), ['TagSentry', 'Clipwell', 'Brolly', 'Tamis']);
   assert.ok(amoSiblings.every((s) => s.url.startsWith('https://addons.mozilla.org/firefox/addon/')));
+  assert.equal(
+    siblings.siblingLink('Clipwell', true)?.url,
+    'https://addons.mozilla.org/firefox/addon/clipwell/',
+  );
+  assert.equal(
+    siblings.siblingLink('TagSentry', true)?.url,
+    'https://addons.mozilla.org/firefox/addon/tagsentry/',
+  );
 
   assert.equal(
     breakage.browserLabel('Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0'),

@@ -65,6 +65,12 @@
   "options_clear": {
     "message": "Leeren"
   },
+  "options_clipwell_callout": {
+    "message": "Videos und Audio von Webseiten lokal speichern oder schneiden?"
+  },
+  "options_clipwell_link": {
+    "message": "Clipwell testen →"
+  },
   "options_custom_changed_elsewhere": {
     "message": "Deine Filter wurden anderswo geändert, zum Beispiel mit der Elementauswahl. Beim Speichern bleibt beides erhalten."
   },
@@ -713,6 +719,12 @@
   },
   "options_subtitle": {
     "message": "Werbe- und Trackerblocker · kein Konto, keine Telemetrie"
+  },
+  "options_tagsentry_callout": {
+    "message": "GA4-, GTM- oder Consent-Mode-Tags auf Websites prüfen?"
+  },
+  "options_tagsentry_link": {
+    "message": "TagSentry testen →"
   },
   "options_toggle_lists_on_or_off_this_enables": {
     "message": "Listen ein- oder ausschalten. Damit werden Netzwerkregeln, Elementausblendung und Skript-Patches jeder Liste gemeinsam aktiviert oder deaktiviert. Die Listeninhalte werden mit der Erweiterung ausgeliefert; Updates kommen mit neuen StampStack-Versionen."

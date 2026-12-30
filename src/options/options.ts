@@ -26,8 +26,8 @@ import { feedbackUrl } from '../shared/feedback-links.js';
 import { isFirefox } from '../shared/platform.js';
 import { LICENSE_STORAGE_KEY, STORAGE_KEY } from '../shared/constants.js';
 import { DEFAULT_DARK_MODE_SCHEDULE, licenseChangeIsVisible } from '../shared/dark-mode.js';
-import { PRYGLASS_APP_STORE_URL, STAMPSTACK_MONETIZATION_MODE } from '../shared/monetization.js';
-import { siblingLinks } from '../shared/siblings.js';
+import { isFunnelMode, PRYGLASS_APP_STORE_URL, STAMPSTACK_MONETIZATION_MODE } from '../shared/monetization.js';
+import { siblingLink, siblingLinks } from '../shared/siblings.js';
 import { listRowState } from './list-state.js';
 import { filterTextToSave } from './filter-merge.js';
 
@@ -838,21 +838,42 @@ async function loadVersion(): Promise<void> {
  * the popup, never a notification.
  */
 function renderSiblings(): void {
+  const firefox = isFirefox();
   const box = document.getElementById('siblings');
-  if (!box) return;
-  const links = siblingLinks(isFirefox());
-  const nodes: Array<Node | string> = [`${msg('options_more_from_maker')} `];
-  links.forEach((s, i) => {
-    if (i > 0) nodes.push(' · ');
-    const a = document.createElement('a');
-    a.href = s.url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.title = msg(s.key);
-    a.textContent = s.name;
-    nodes.push(a);
-  });
-  box.replaceChildren(...nodes);
+  if (box) {
+    const links = siblingLinks(firefox);
+    const nodes: Array<Node | string> = [`${msg('options_more_from_maker')} `];
+    links.forEach((s, i) => {
+      if (i > 0) nodes.push(' · ');
+      const a = document.createElement('a');
+      a.href = s.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.title = msg(s.key);
+      a.textContent = s.name;
+      nodes.push(a);
+    });
+    box.replaceChildren(...nodes);
+  }
+
+  const funnel = isFunnelMode();
+  const clipwell = funnel ? siblingLink('Clipwell', firefox) : null;
+  const clipwellHint = document.getElementById('youtubeClipwellHint');
+  const clipwellLink = document.getElementById('youtubeClipwellLink') as HTMLAnchorElement | null;
+  if (clipwellHint) clipwellHint.hidden = !clipwell;
+  if (clipwellLink && clipwell) {
+    clipwellLink.href = clipwell.url;
+    clipwellLink.title = msg(clipwell.key);
+  }
+
+  const tagsentry = funnel ? siblingLink('TagSentry', firefox) : null;
+  const tagsentryHint = document.getElementById('sitesTagSentryHint');
+  const tagsentryLink = document.getElementById('sitesTagSentryLink') as HTMLAnchorElement | null;
+  if (tagsentryHint) tagsentryHint.hidden = !tagsentry;
+  if (tagsentryLink && tagsentry) {
+    tagsentryLink.href = tagsentry.url;
+    tagsentryLink.title = msg(tagsentry.key);
+  }
 }
 
 $<HTMLInputElement>('darkModeEnabled').addEventListener('change', async () => {

@@ -65,6 +65,12 @@
   "options_clear": {
     "message": "クリア"
   },
+  "options_clipwell_callout": {
+    "message": "ウェブ動画や音声をローカルで保存・トリミングしますか？"
+  },
+  "options_clipwell_link": {
+    "message": "Clipwell を試す →"
+  },
   "options_custom_changed_elsewhere": {
     "message": "フィルターが別の場所（要素ピッカーなど）で変更されました。保存すると両方が残ります。"
   },
@@ -713,6 +719,12 @@
   },
   "options_subtitle": {
     "message": "広告・トラッカーブロッカー · アカウント不要、テレメトリなし"
+  },
+  "options_tagsentry_callout": {
+    "message": "サイトの GA4・GTM・Consent Mode タグを確認しますか？"
+  },
+  "options_tagsentry_link": {
+    "message": "TagSentry を試す →"
   },
   "options_toggle_lists_on_or_off_this_enables": {
     "message": "リストのオン／オフを切り替えます。各リストのネットワークルール、要素の非表示、スクリプトパッチをまとめて有効／無効にします。リストの内容は拡張機能に同梱され、StampStack の新しいバージョンで更新されます。"

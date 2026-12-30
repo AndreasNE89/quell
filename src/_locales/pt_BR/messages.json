@@ -65,6 +65,12 @@
   "options_clear": {
     "message": "Limpar"
   },
+  "options_clipwell_callout": {
+    "message": "Quer salvar ou recortar vídeos e áudio da web localmente?"
+  },
+  "options_clipwell_link": {
+    "message": "Experimente o Clipwell →"
+  },
   "options_custom_changed_elsewhere": {
     "message": "Seus filtros foram alterados em outro lugar, por exemplo pelo seletor de elementos. Salvar mantém os dois."
   },
@@ -713,6 +719,12 @@
   },
   "options_subtitle": {
     "message": "Bloqueador de anúncios e rastreadores · sem conta, sem telemetria"
+  },
+  "options_tagsentry_callout": {
+    "message": "Verificando tags de GA4, GTM ou Consent Mode nos seus sites?"
+  },
+  "options_tagsentry_link": {
+    "message": "Experimente o TagSentry →"
   },
   "options_toggle_lists_on_or_off_this_enables": {
     "message": "Ligue ou desligue listas. Isso ativa ou desativa juntos as regras de rede, a ocultação de elementos e os patches de script de cada lista. O conteúdo das listas vem com a extensão; as atualizações chegam com novas versões do StampStack."

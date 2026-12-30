@@ -2,6 +2,14 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
+## 2.8.2
+
+Settings polish. Blocking, filter lists, dark mode, and permissions are unchanged (everything remains free).
+
+- **Quiet contextual links in Settings.** Adds one-line links to Clipwell (in the YouTube section)
+  and TagSentry (in the Site rules section) across all nine locales, pointing to Chrome Web Store
+  on Chromium and addons.mozilla.org on Firefox. The popup is unchanged.
+
 ## 2.8.1
 
 Adds first-class Firefox Manifest V3 support (Firefox 140+).

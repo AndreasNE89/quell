@@ -4,8 +4,10 @@
  * Brolly growth module (`Extensions/shared-growth/siblings.ts`).
  */
 
+export type SiblingName = 'TagSentry' | 'Clipwell' | 'Brolly' | 'Tamis';
+
 export interface SiblingExtension {
-  name: string;
+  name: SiblingName;
   chromeId: string;
   key: string;
   amoSlug: string | null;
@@ -19,7 +21,7 @@ export const SIBLINGS: readonly SiblingExtension[] = [
 ];
 
 export interface SiblingLink {
-  name: string;
+  name: SiblingName;
   key: string;
   url: string;
 }
@@ -27,10 +29,20 @@ export interface SiblingLink {
 const CHROME_STORE = 'https://chromewebstore.google.com/detail/';
 const AMO_STORE = 'https://addons.mozilla.org/firefox/addon/';
 
+function toLink(s: SiblingExtension, firefox: boolean): SiblingLink | null {
+  if (firefox && !s.amoSlug) return null;
+  const url = firefox ? `${AMO_STORE}${s.amoSlug}/` : `${CHROME_STORE}${s.chromeId}`;
+  return { name: s.name, key: s.key, url };
+}
+
 export function siblingLinks(firefox = false): SiblingLink[] {
   return SIBLINGS.flatMap((s) => {
-    if (firefox && !s.amoSlug) return [];
-    const url = firefox ? `${AMO_STORE}${s.amoSlug}/` : `${CHROME_STORE}${s.chromeId}`;
-    return [{ name: s.name, key: s.key, url }];
+    const link = toLink(s, firefox);
+    return link ? [link] : [];
   });
+}
+
+export function siblingLink(name: SiblingName, firefox = false): SiblingLink | null {
+  const entry = SIBLINGS.find((s) => s.name === name);
+  return entry ? toLink(entry, firefox) : null;
 }

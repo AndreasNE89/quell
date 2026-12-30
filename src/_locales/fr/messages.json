@@ -65,6 +65,12 @@
   "options_clear": {
     "message": "Effacer"
   },
+  "options_clipwell_callout": {
+    "message": "Besoin d’enregistrer ou de découper des vidéos et de l’audio en local ?"
+  },
+  "options_clipwell_link": {
+    "message": "Essayer Clipwell →"
+  },
   "options_custom_changed_elsewhere": {
     "message": "Vos filtres ont été modifiés ailleurs, par exemple avec le sélecteur d’éléments. L’enregistrement conserve les deux."
   },
@@ -713,6 +719,12 @@
   },
   "options_subtitle": {
     "message": "Bloqueur de pubs et de traqueurs · sans compte, sans télémétrie"
+  },
+  "options_tagsentry_callout": {
+    "message": "Vous vérifiez des balises GA4, GTM ou Consent Mode sur vos sites ?"
+  },
+  "options_tagsentry_link": {
+    "message": "Essayer TagSentry →"
   },
   "options_toggle_lists_on_or_off_this_enables": {
     "message": "Activez ou désactivez des listes. Cela active ou désactive ensemble les règles réseau, le masquage d’éléments et les correctifs de scripts de chaque liste. Le contenu des listes est livré avec l’extension ; les mises à jour arrivent avec les nouvelles versions de StampStack."

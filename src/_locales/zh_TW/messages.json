@@ -65,6 +65,12 @@
   "options_clear": {
     "message": "清除"
   },
+  "options_clipwell_callout": {
+    "message": "想在本機儲存或剪輯網頁中的影片和音訊？"
+  },
+  "options_clipwell_link": {
+    "message": "試用 Clipwell →"
+  },
   "options_custom_changed_elsewhere": {
     "message": "你的過濾規則已在其他地方被修改（例如透過元素挑選器）。儲存時會同時保留兩邊的變更。"
   },
@@ -713,6 +719,12 @@
   },
   "options_subtitle": {
     "message": "廣告與追蹤器攔截器 · 免帳號，無遙測"
+  },
+  "options_tagsentry_callout": {
+    "message": "需要檢查網站上的 GA4、GTM 或 Consent Mode 標籤？"
+  },
+  "options_tagsentry_link": {
+    "message": "試用 TagSentry →"
   },
   "options_toggle_lists_on_or_off_this_enables": {
     "message": "開啟或關閉清單。這會一併啟用或停用該清單的網路規則、元素隱藏與腳本修補。清單內容隨擴充功能一起提供；更新會隨新版 StampStack 送達。"

@@ -65,6 +65,12 @@
   "options_clear": {
     "message": "Clear"
   },
+  "options_clipwell_callout": {
+    "message": "Want to save or trim web videos and audio locally?"
+  },
+  "options_clipwell_link": {
+    "message": "Try Clipwell →"
+  },
   "options_custom_changed_elsewhere": {
     "message": "Your filters were changed elsewhere, for example by the element picker. Saving keeps both."
   },
@@ -713,6 +719,12 @@
   },
   "options_subtitle": {
     "message": "Ad and tracker blocker · no account, no telemetry"
+  },
+  "options_tagsentry_callout": {
+    "message": "Checking GA4, GTM, or Consent Mode tags on sites?"
+  },
+  "options_tagsentry_link": {
+    "message": "Try TagSentry →"
   },
   "options_toggle_lists_on_or_off_this_enables": {
     "message": "Toggle lists on or off. This enables or disables each list’s network rules, element hiding, and script patches together. List contents ship with the extension; updates arrive with new StampStack versions."

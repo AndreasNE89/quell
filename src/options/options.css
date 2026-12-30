@@ -507,6 +507,14 @@ code {
   color: var(--accent);
   font-weight: 600;
 }
+.sibling-hint {
+  margin: 14px 0 0;
+}
+.sibling-hint a {
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
 .dark-schedule-list {
   margin-top: 14px;
 }

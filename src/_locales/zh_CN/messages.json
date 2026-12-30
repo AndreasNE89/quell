@@ -65,6 +65,12 @@
   "options_clear": {
     "message": "清除"
   },
+  "options_clipwell_callout": {
+    "message": "想在本地保存或剪辑网页中的视频和音频？"
+  },
+  "options_clipwell_link": {
+    "message": "试用 Clipwell →"
+  },
   "options_custom_changed_elsewhere": {
     "message": "你的过滤规则已在别处被修改（例如通过元素选择器）。保存时会同时保留两边的更改。"
   },
@@ -713,6 +719,12 @@
   },
   "options_subtitle": {
     "message": "广告与跟踪器拦截器 · 无需账号，无遥测"
+  },
+  "options_tagsentry_callout": {
+    "message": "需要检查网站上的 GA4、GTM 或 Consent Mode 标签？"
+  },
+  "options_tagsentry_link": {
+    "message": "试用 TagSentry →"
   },
   "options_toggle_lists_on_or_off_this_enables": {
     "message": "开启或关闭列表。这会同时启用或禁用该列表的网络规则、元素隐藏和脚本补丁。列表内容随扩展一起发布；更新会随 StampStack 新版本到来。"

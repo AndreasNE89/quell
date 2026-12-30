@@ -48,10 +48,12 @@ function keysUsed() {
     // prefix, and every catalog key under it is reachable.
     for (const m of ts.matchAll(/`((?:popup|options)_[a-z0-9_]*)\$\{/g)) prefixes.push(m[1]);
   }
-  // The manifest pulls its store-facing strings from the catalog as __MSG_key__ (the
-  // description doubles as the Web Store summary). No UI file names those keys, so without
-  // this they would be reported as orphans.
-  for (const m of readFileSync('src/manifest.json', 'utf8').matchAll(/__MSG_(\w+)__/g)) used.add(m[1]);
+  // The manifest (and the Firefox manifest transform in scripts/build.mjs) pulls its
+  // store-facing strings from the catalog as __MSG_key__ (the description doubles as the Web
+  // Store summary). No UI file names those keys, so without this they would be reported as orphans.
+  for (const f of ['src/manifest.json', 'scripts/build.mjs']) {
+    for (const m of readFileSync(f, 'utf8').matchAll(/__MSG_(\w+)__/g)) used.add(m[1]);
+  }
   // The shared helper reads a key of its own (`ui_lang`), by a direct msg('key') call.
   for (const m of readFileSync('src/shared/i18n.ts', 'utf8').matchAll(/\bmsg\(\s*'([a-z0-9_]+)'/g)) used.add(m[1]);
   return { used, prefixes };

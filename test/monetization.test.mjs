@@ -97,6 +97,22 @@ test('SW persists darkmode:setSchedule and includes schedule & siblings metadata
     siblings.siblingLinks(false).map((s) => s.name),
     ['TagSentry', 'Clipwell', 'Brolly', 'Tamis'],
   );
+  assert.equal(
+    siblings.siblingLink('Clipwell', false)?.url,
+    'https://chromewebstore.google.com/detail/cjbmpaclmclcofabjbolkbdgphjhndfc',
+  );
+  assert.equal(
+    siblings.siblingLink('Clipwell', true)?.url,
+    'https://addons.mozilla.org/firefox/addon/clipwell/',
+  );
+  assert.equal(
+    siblings.siblingLink('TagSentry', false)?.url,
+    'https://chromewebstore.google.com/detail/okhpllfgdakpjmdmgeejdeljdhfgdknp',
+  );
+  assert.equal(
+    siblings.siblingLink('TagSentry', true)?.url,
+    'https://addons.mozilla.org/firefox/addon/tagsentry/',
+  );
 
   const sw = await bootServiceWorker({ host: 'news.example', settings: { darkModeEnabled: true } });
   await sw.settle();
@@ -124,4 +140,10 @@ test('SW persists darkmode:setSchedule and includes schedule & siblings metadata
   const popupHtml = readFileSync(join(process.cwd(), 'src/popup/popup.html'), 'utf8');
   assert.ok(optionsHtml.includes('id="pryglassCallout"'));
   assert.ok(popupHtml.includes('id="darkPryglassLink"'));
+  assert.ok(optionsHtml.includes('id="youtubeClipwellHint"'));
+  assert.ok(optionsHtml.includes('id="youtubeClipwellLink"'));
+  assert.ok(optionsHtml.includes('id="sitesTagSentryHint"'));
+  assert.ok(optionsHtml.includes('id="sitesTagSentryLink"'));
+  assert.equal(popupHtml.includes('youtubeClipwell'), false);
+  assert.equal(popupHtml.includes('sitesTagSentry'), false);
 });

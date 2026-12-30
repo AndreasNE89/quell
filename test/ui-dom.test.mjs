@@ -54,7 +54,7 @@ const catalog = (locale) =>
   JSON.parse(readFileSync(join(ROOT, 'src', '_locales', locale, 'messages.json'), 'utf8'));
 
 /** Runs in the page before its scripts: chrome.* as the extension pages see it. */
-function chromeStub({ catalog, ui, commands, tabUrl }) {
+function chromeStub({ catalog, ui, commands, tabUrl, extBaseUrl = 'chrome-extension://test/' }) {
   const listeners = [];
   window.__sent = [];
   window.__fireStorage = (changes = { 'stampstack.settings': { newValue: {} } }) => {
@@ -80,6 +80,7 @@ function chromeStub({ catalog, ui, commands, tabUrl }) {
       },
       openOptionsPage: () => {},
       getManifest: () => ({ version: '9.9.9' }),
+      getURL: (p = '') => `${extBaseUrl}${p}`,
     },
     storage: { onChanged: { addListener: (fn) => listeners.push(fn) } },
     tabs: {
@@ -96,7 +97,7 @@ function chromeStub({ catalog, ui, commands, tabUrl }) {
  * the message (may be async) — the stand-in worker. Unlisted types answer null, as the real
  * worker does when a handler throws.
  */
-async function open(t, name, replies, { locale = 'en', ui, commands, tabUrl = 'https://news.example/' } = {}) {
+async function open(t, name, replies, { locale = 'en', ui, commands, tabUrl = 'https://news.example/', extBaseUrl } = {}) {
   if (!browser) {
     t.skip(`Chromium unavailable: ${launchError?.message ?? 'unknown'}`);
     return null;
@@ -118,6 +119,7 @@ async function open(t, name, replies, { locale = 'en', ui, commands, tabUrl = 'h
     ui: ui ?? locale.replace('_', '-'),
     commands: commands ?? [{ name: 'pick-element', shortcut: 'Alt+Shift+X', description: '' }],
     tabUrl,
+    extBaseUrl,
   });
   await page.route(`${ORIGIN}/**`, (route) => {
     const path = new URL(route.request().url()).pathname.slice(1);
@@ -1015,4 +1017,34 @@ test('options: the dark theme defines its warning colour and native control sche
   });
   assert.equal(probe.danger, '#ea8a80');
   assert.match(probe.scheme, /dark/);
+});
+
+test('options: contextual Clipwell and TagSentry hints use CWS on Chromium and AMO on Firefox', async (t) => {
+  const chromeUi = await open(t, 'options', optionsReplies());
+  if (!chromeUi) return;
+  await chromeUi.settle();
+  assert.equal(await chromeUi.page.locator('#youtubeClipwellHint').isVisible(), true);
+  assert.equal(await chromeUi.page.locator('#sitesTagSentryHint').isVisible(), true);
+  assert.equal(
+    await chromeUi.page.getAttribute('#youtubeClipwellLink', 'href'),
+    'https://chromewebstore.google.com/detail/cjbmpaclmclcofabjbolkbdgphjhndfc',
+  );
+  assert.equal(
+    await chromeUi.page.getAttribute('#sitesTagSentryLink', 'href'),
+    'https://chromewebstore.google.com/detail/okhpllfgdakpjmdmgeejdeljdhfgdknp',
+  );
+
+  const ffUi = await open(t, 'options', optionsReplies(), { extBaseUrl: 'moz-extension://test/' });
+  if (!ffUi) return;
+  await ffUi.settle();
+  assert.equal(await ffUi.page.locator('#youtubeClipwellHint').isVisible(), true);
+  assert.equal(await ffUi.page.locator('#sitesTagSentryHint').isVisible(), true);
+  assert.equal(
+    await ffUi.page.getAttribute('#youtubeClipwellLink', 'href'),
+    'https://addons.mozilla.org/firefox/addon/clipwell/',
+  );
+  assert.equal(
+    await ffUi.page.getAttribute('#sitesTagSentryLink', 'href'),
+    'https://addons.mozilla.org/firefox/addon/tagsentry/',
+  );
 });
