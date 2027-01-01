@@ -359,12 +359,18 @@ async function loadYoutubeOptions(): Promise<void> {
   const sponsored = $<HTMLInputElement>('ytSponsored');
   const shorts = $<HTMLInputElement>('ytShorts');
   const sponsorBlock = $<HTMLInputElement>('ytSponsorBlock');
+  const hideEndCards = $<HTMLInputElement>('ytHideEndCards');
+  const hideFeedClutter = $<HTMLInputElement>('ytHideFeedClutter');
   sponsored.checked = data.youtubeBlockSponsored;
   shorts.checked = data.youtubeBlockShorts;
   sponsorBlock.checked = data.youtubeSponsorBlock;
+  hideEndCards.checked = !!data.ytCalm?.hideEndCards;
+  hideFeedClutter.checked = !!data.ytCalm?.hideFeedClutter;
   sponsored.disabled = data.paused;
   shorts.disabled = data.paused;
   sponsorBlock.disabled = data.paused;
+  hideEndCards.disabled = data.paused;
+  hideFeedClutter.disabled = data.paused;
   const overlay = $<HTMLInputElement>('overlayGuard');
   overlay.checked = data.blockOverlayAds !== false;
   overlay.disabled = data.paused;
@@ -388,6 +394,18 @@ async function saveYoutubeOptions(changed: HTMLInputElement): Promise<void> {
     youtubeBlockSponsored: $<HTMLInputElement>('ytSponsored').checked,
     youtubeBlockShorts: $<HTMLInputElement>('ytShorts').checked,
     youtubeSponsorBlock: $<HTMLInputElement>('ytSponsorBlock').checked,
+  });
+  setStatus($('youtubeStatus'), data ? '' : msg('options_setting_not_saved'), !data);
+  if (!data) changed.checked = !changed.checked;
+}
+
+async function saveYtCalm(changed: HTMLInputElement): Promise<void> {
+  const data = await request<PopupData>({
+    type: 'options:setYtCalm',
+    ytCalm: {
+      hideEndCards: $<HTMLInputElement>('ytHideEndCards').checked,
+      hideFeedClutter: $<HTMLInputElement>('ytHideFeedClutter').checked,
+    },
   });
   setStatus($('youtubeStatus'), data ? '' : msg('options_setting_not_saved'), !data);
   if (!data) changed.checked = !changed.checked;
@@ -551,6 +569,13 @@ for (const id of ['ytSponsored', 'ytShorts', 'ytSponsorBlock']) {
   const input = $<HTMLInputElement>(id);
   input.addEventListener('change', () => {
     void saveYoutubeOptions(input);
+  });
+}
+
+for (const id of ['ytHideEndCards', 'ytHideFeedClutter']) {
+  const input = $<HTMLInputElement>(id);
+  input.addEventListener('change', () => {
+    void saveYtCalm(input);
   });
 }
 

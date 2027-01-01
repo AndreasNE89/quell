@@ -2,6 +2,20 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
+## 2.9.0
+
+Free YouTube Calm-Mode toggles and a refreshed studio icon. Blocking, filter lists, dark mode,
+and permissions are unchanged (everything remains free).
+
+- **Hide YouTube end-screen cards (opt-in).** Turn on in Settings under YouTube to hide end-screen
+  video popups and info cards without touching player controls or captions.
+- **Hide YouTube home feed and sidebar recommendations (opt-in).** Turn on in Settings under
+  YouTube to clear the home recommendation grid and watch-page sidebar while keeping search,
+  subscriptions, channels, and comments intact. Both toggles apply live with no reload and zero
+  extra network rules.
+- **Refreshed studio icon and store art.** Updated toolbar icons, store promo tiles, and
+  screenshots while keeping Block Shorts and the popup unchanged.
+
 ## 2.8.2
 
 Settings polish. Blocking, filter lists, dark mode, and permissions are unchanged (everything remains free).

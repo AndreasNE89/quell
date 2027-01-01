@@ -738,6 +738,18 @@
   "options_youtube_intro": {
     "message": "YouTube 用の追加設定です。プロモーション動画の非表示は、有料のフィードタイルを取り除き、プレーヤーの広告データを削除します。ショートのブロックはショートの棚を非表示にし、/shorts/ ページから移動します。SponsorBlock は sponsor.ajay.app のコミュニティデータベースを使って、動画途中のスポンサー区間をスキップします。"
   },
+  "options_yt_hide_end_cards": {
+    "message": "YouTube の終了画面カードを非表示"
+  },
+  "options_yt_hide_end_cards_hint": {
+    "message": "再生コントロールや字幕はそのままに、動画終了時のカードや情報ポップアップを非表示にします"
+  },
+  "options_yt_hide_feed_clutter": {
+    "message": "YouTube のホーム画面と関連動画サイドバーを非表示"
+  },
+  "options_yt_hide_feed_clutter_hint": {
+    "message": "検索・登録チャンネル・チャンネルページは残したまま、ホームのおすすめ一覧と再生画面のサイドバーを隠します"
+  },
   "picker_click_to_close": {
     "message": "クリックするか Esc キーで閉じます。"
   },

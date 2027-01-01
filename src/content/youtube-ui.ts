@@ -1,12 +1,34 @@
 // YouTube-only UI features (ISOLATED world): sponsored/promoted hide + Shorts block.
 // Driven by settings toggles from the popup/options page.
 
-import type { Settings, YoutubeOptionsData } from '../shared/types.js';
+import type { Settings, YoutubeCalmSettings, YoutubeOptionsData } from '../shared/types.js';
+import { STORAGE_KEY } from '../shared/constants.js';
 import { enabledSponsorCategories } from '../shared/sponsorblock.js';
 import { isSiteAllowlisted } from '../shared/site-rules.js';
 import { resolveSiteFix, fixDisablesCosmetics, fixDisablesScriptlets } from '../shared/site-fix.js';
 
 const STYLE_ID = 'quell-youtube-features';
+const CALM_STYLE_ID = 'stampstack-yt-calm';
+
+const CALM_CSS = [
+  'html[data-ss-hide-end-cards="1"] .ytp-ce-element,',
+  'html[data-ss-hide-end-cards="1"] .ytp-endscreen-content,',
+  'html[data-ss-hide-end-cards="1"] .ytp-cards-teaser,',
+  'html[data-ss-hide-end-cards="1"] .ytp-iv-video-content {',
+  '  display: none !important;',
+  '}',
+  'html[data-ss-hide-feed-clutter="1"] #related,',
+  'html[data-ss-hide-feed-clutter="1"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer {',
+  '  display: none !important;',
+  '}',
+].join('\n');
+
+function normalizeCalm(raw: Partial<YoutubeCalmSettings> | undefined): YoutubeCalmSettings {
+  return {
+    hideEndCards: raw?.hideEndCards === true,
+    hideFeedClutter: raw?.hideFeedClutter === true,
+  };
+}
 
 const SPONSORED_SELECTORS = [
   'ytd-ad-slot-renderer',
@@ -115,6 +137,7 @@ export function youtubeOptsFromSettings(
     youtubeBlockSponsored: settings.youtubeBlockSponsored !== false,
     youtubeBlockShorts: !!settings.youtubeBlockShorts,
     youtubeSponsorBlock: settings.youtubeSponsorBlock !== false,
+    ytCalm: normalizeCalm(settings.ytCalm),
     sponsorBlockCategories: enabledSponsorCategories(settings.sponsorBlockCategories),
   };
 }
@@ -156,6 +179,69 @@ function applyStyle(css: string): void {
     (document.head || document.documentElement).appendChild(el);
   }
   el.textContent = css;
+}
+
+function clearYtCalm(): void {
+  const root = document.documentElement;
+  if (root) {
+    delete root.dataset.ssHideEndCards;
+    delete root.dataset.ssHideFeedClutter;
+  }
+  document.getElementById(CALM_STYLE_ID)?.remove();
+}
+
+function applyYtCalm(opts: YoutubeOptionsData): void {
+  if (!isYoutubeHost(location.hostname) || opts.paused || opts.allowlisted || opts.cosmeticsOff) {
+    clearYtCalm();
+    return;
+  }
+  const calm = normalizeCalm(opts.ytCalm);
+  const root = document.documentElement;
+  if (root) {
+    if (calm.hideEndCards) root.dataset.ssHideEndCards = '1';
+    else delete root.dataset.ssHideEndCards;
+    if (calm.hideFeedClutter) root.dataset.ssHideFeedClutter = '1';
+    else delete root.dataset.ssHideFeedClutter;
+  }
+  if (!calm.hideEndCards && !calm.hideFeedClutter) {
+    document.getElementById(CALM_STYLE_ID)?.remove();
+    return;
+  }
+  let el = document.getElementById(CALM_STYLE_ID) as HTMLStyleElement | null;
+  if (el && el.textContent === CALM_CSS) return;
+  if (!el) {
+    el = document.createElement('style');
+    el.id = CALM_STYLE_ID;
+    el.setAttribute('data-stampstack', 'yt-calm');
+    (document.head || document.documentElement).appendChild(el);
+  }
+  el.textContent = CALM_CSS;
+}
+
+/**
+ * Listen for `chrome.storage.onChanged` updates on YouTube so Calm-Mode toggles apply
+ * immediately without reloading. Returns a teardown function.
+ */
+export function watchYoutubeCalmStorage(host: string = location.hostname): () => void {
+  if (!isYoutubeHost(host)) return () => {};
+  try {
+    const onChanged = (changes: Record<string, chrome.storage.StorageChange>, area: string): void => {
+      if (area !== 'local' || !changes[STORAGE_KEY]) return;
+      const next = changes[STORAGE_KEY].newValue as Partial<Settings> | undefined;
+      if (!next || typeof next !== 'object') return;
+      applyYtCalm(youtubeOptsFromSettings(next, host));
+    };
+    chrome.storage.onChanged.addListener(onChanged);
+    return () => {
+      try {
+        chrome.storage.onChanged.removeListener(onChanged);
+      } catch {
+        /* context torn down */
+      }
+    };
+  } catch {
+    return () => {};
+  }
 }
 
 function isShortsPath(pathname: string = location.pathname): boolean {
@@ -245,11 +331,13 @@ function hookShortsClicks(getOpts: () => YoutubeOptionsData | null): void {
 export function applyYoutubeFeatures(opts: YoutubeOptionsData): void {
   if (!isYoutubeHost(location.hostname) || opts.paused || opts.allowlisted) {
     applyStyle('');
+    clearYtCalm();
     leavingShorts = false;
     return;
   }
 
   applyStyle(opts.cosmeticsOff ? '' : buildCss(opts));
+  applyYtCalm(opts);
 
   if (redirectsShorts(opts)) {
     leaveShortsPage();
@@ -286,5 +374,6 @@ export function watchYoutubeSpa(getOpts: () => YoutubeOptionsData | null): void 
 export function stopYoutubeFeatures(): void {
   for (const undo of teardown.splice(0)) undo();
   applyStyle('');
+  clearYtCalm();
   leavingShorts = false;
 }

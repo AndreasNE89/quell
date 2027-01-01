@@ -738,6 +738,18 @@
   "options_youtube_intro": {
     "message": "Controles extras para o YouTube. Ocultar vídeos promovidos remove blocos pagos do feed e limpa os dados de anúncio do player. Bloquear Shorts oculta as prateleiras de Shorts e sai das páginas /shorts/. O SponsorBlock pula segmentos patrocinados no meio do vídeo com o banco de dados da comunidade em sponsor.ajay.app."
   },
+  "options_yt_hide_end_cards": {
+    "message": "Ocultar telas finais e cards do YouTube"
+  },
+  "options_yt_hide_end_cards_hint": {
+    "message": "Oculta os pop-ups de tela final e cards informativos sem afetar os controles do player ou legendas"
+  },
+  "options_yt_hide_feed_clutter": {
+    "message": "Ocultar feed inicial e barra lateral de recomendações do YouTube"
+  },
+  "options_yt_hide_feed_clutter_hint": {
+    "message": "Oculta a grade inicial e as recomendações laterais mantendo pesquisa, inscrições e canais"
+  },
   "picker_click_to_close": {
     "message": "Clique ou pressione Esc para fechar."
   },

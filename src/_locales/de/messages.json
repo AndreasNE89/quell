@@ -738,6 +738,18 @@
   "options_youtube_intro": {
     "message": "Zusätzliche Optionen für YouTube. Das Ausblenden beworbener Videos entfernt bezahlte Feed-Kacheln und Werbedaten im Player. Das Blockieren von Shorts blendet Shorts-Regale aus und verlässt /shorts/-Seiten. SponsorBlock überspringt Sponsor-Abschnitte mitten im Video mithilfe der Community-Datenbank auf sponsor.ajay.app."
   },
+  "options_yt_hide_end_cards": {
+    "message": "YouTube-Abspannkarten ausblenden"
+  },
+  "options_yt_hide_end_cards_hint": {
+    "message": "Blendet Abspann-Pop-ups und Infokarten aus, ohne Player-Steuerung oder Untertitel zu verändern"
+  },
+  "options_yt_hide_feed_clutter": {
+    "message": "YouTube-Startseiten-Feed und Seitenleisten-Empfehlungen ausblenden"
+  },
+  "options_yt_hide_feed_clutter_hint": {
+    "message": "Blendet Startseiten-Empfehlungen und die Seitenleiste neben Videos aus; Suche, Abos und Kanäle bleiben erhalten"
+  },
   "picker_click_to_close": {
     "message": "Klicken oder Esc drücken zum Schließen."
   },

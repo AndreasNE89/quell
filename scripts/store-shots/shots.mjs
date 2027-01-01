@@ -192,7 +192,7 @@ export const SHOTS = [
       const headH = ui.optionsHead.h + 44;
       const h = headH + 22 + ui.lists.h + 48;
       const left = Math.round((810 - w) / 2);
-      const top = Math.round((800 - h) / 2);
+      const top = Math.max(24, Math.round((800 - h) / 2));
       return (
         at(ui.optionsHead, { left, top, pad: [22, 26], cut: 'bottom' }) +
         at(ui.lists, { left, top: top + headH + 22, pad: [24, 26], cut: 'both' })
@@ -206,7 +206,7 @@ export function frameHtml(shot, ui) {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8" /><link rel="stylesheet" href="/frame.css" /></head>
 <body>
-  <div class="lockup"><img src="/brand/stampstack-icon.svg" alt="" />StampStack</div>
+  <div class="lockup"><img src="/icons/icon-128.png" alt="" />StampStack</div>
   <div class="copy"><h1>${shot.headline.join('<br />')}</h1><div class="perf"></div><p>${shot.subline}</p></div>
   <div class="stage">${shot.stage(ui)}</div>
 </body></html>`;

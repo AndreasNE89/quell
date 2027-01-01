@@ -738,6 +738,18 @@
   "options_youtube_intro": {
     "message": "Extra controls for YouTube. Promoted-video hiding removes paid feed tiles and scrubs player ad payloads. Shorts blocking hides Shorts shelves and leaves /shorts/ pages. SponsorBlock skips mid-video sponsor segments using the community database at sponsor.ajay.app."
   },
+  "options_yt_hide_end_cards": {
+    "message": "Hide YouTube end-screen cards"
+  },
+  "options_yt_hide_end_cards_hint": {
+    "message": "Hides end-screen video popups and info cards without touching player controls or captions"
+  },
+  "options_yt_hide_feed_clutter": {
+    "message": "Hide YouTube home feed and sidebar recommendations"
+  },
+  "options_yt_hide_feed_clutter_hint": {
+    "message": "Hides the home recommendation grid and watch-page sidebar while keeping search, subscriptions, and channels"
+  },
   "picker_click_to_close": {
     "message": "Click or press Esc to close."
   },

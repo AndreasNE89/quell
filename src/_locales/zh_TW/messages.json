@@ -738,6 +738,18 @@
   "options_youtube_intro": {
     "message": "YouTube 的額外控制項。隱藏推廣影片會移除付費的動態方塊，並清除播放器的廣告資料。攔截 Shorts 會隱藏 Shorts 區塊並離開 /shorts/ 頁面。SponsorBlock 會使用 sponsor.ajay.app 的社群資料庫略過影片中的贊助片段。"
   },
+  "options_yt_hide_end_cards": {
+    "message": "隱藏 YouTube 片尾推薦卡片"
+  },
+  "options_yt_hide_end_cards_hint": {
+    "message": "隱藏影片結尾的推薦彈窗與資訊卡片，不影響播放器控制列與字幕"
+  },
+  "options_yt_hide_feed_clutter": {
+    "message": "隱藏 YouTube 首頁推薦動態與側邊欄推薦"
+  },
+  "options_yt_hide_feed_clutter_hint": {
+    "message": "隱藏首頁推薦格線與播放頁側邊欄，保留搜尋列、訂閱內容與頻道頁面"
+  },
   "picker_click_to_close": {
     "message": "點擊或按 Esc 關閉。"
   },

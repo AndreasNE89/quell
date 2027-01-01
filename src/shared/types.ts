@@ -33,6 +33,12 @@ export interface DarkModeSchedule {
   end: string;
 }
 
+/** Opt-in YouTube Calm-Mode toggles (pure CSS, both off by default). */
+export interface YoutubeCalmSettings {
+  hideEndCards: boolean;
+  hideFeedClutter: boolean;
+}
+
 /** Per-site dark mode override; absent key = follow global. */
 export type DarkModeSiteOverride = 'on' | 'off';
 
@@ -52,6 +58,8 @@ export interface Settings {
   youtubeBlockShorts: boolean;
   /** Skip mid-video sponsor/intro/etc. segments via the SponsorBlock API. */
   youtubeSponsorBlock: boolean;
+  /** Opt-in YouTube Calm-Mode toggles (end-screen cards, feed/sidebar clutter). */
+  ytCalm: YoutubeCalmSettings;
   /** Global paid dark-mode preference (gated by license). */
   darkModeEnabled: boolean;
   /** Optional schedule window for automatic dark mode. */
@@ -356,6 +364,7 @@ export type Message =
       youtubeBlockShorts: boolean;
       youtubeSponsorBlock: boolean;
     }
+  | { type: 'options:setYtCalm'; ytCalm: YoutubeCalmSettings }
   | { type: 'youtube:getOptions'; hostname: string; topHost?: string | null }
   /** Options: the pop-up ad overlay guard switch. Answered with PopupData. */
   | { type: 'options:setOverlayGuard'; enabled: boolean }
@@ -512,6 +521,7 @@ export interface PopupData {
   youtubeBlockSponsored: boolean;
   youtubeBlockShorts: boolean;
   youtubeSponsorBlock: boolean;
+  ytCalm?: YoutubeCalmSettings;
   blockOverlayAds: boolean;
   blockPopups: boolean;
   blockNotificationPrompts: boolean;
@@ -569,6 +579,7 @@ export interface YoutubeOptionsData {
   youtubeBlockSponsored: boolean;
   youtubeBlockShorts: boolean;
   youtubeSponsorBlock: boolean;
+  ytCalm?: YoutubeCalmSettings;
   /** Enabled skip categories — content uses this as a refetch cache key. */
   sponsorBlockCategories: string[];
 }

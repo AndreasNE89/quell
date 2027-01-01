@@ -17,6 +17,7 @@ import { ProceduralRunner, type ProceduralRuleInput } from './procedural-runner.
 import {
   applyYoutubeFeatures,
   watchYoutubeSpa,
+  watchYoutubeCalmStorage,
   isYoutubeHost,
   stopYoutubeFeatures,
 } from './youtube-ui.js';
@@ -116,7 +117,7 @@ function bootstrapYoutube(host: string): void {
   watchYoutubeSpa(() => youtubeOpts);
   // Segments come from the worker (requestSegmentsFromWorker), which tells no answer from none.
   startSponsorBlock({ getOpts: () => youtubeOpts });
-  teardowns.push(stopYoutubeFeatures, stopSponsorBlock);
+  teardowns.push(stopYoutubeFeatures, stopSponsorBlock, watchYoutubeCalmStorage(host));
   onYoutubeStorageChanged(host);
   void refreshYoutubeOpts(host);
 }

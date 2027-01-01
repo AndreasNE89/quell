@@ -738,6 +738,18 @@
   "options_youtube_intro": {
     "message": "YouTube 的额外控制。隐藏推广视频会移除信息流中的付费卡片并清除播放器广告数据。拦截 Shorts 会隐藏 Shorts 版块并离开 /shorts/ 页面。SponsorBlock 使用 sponsor.ajay.app 的社区数据库跳过视频中的赞助片段。"
   },
+  "options_yt_hide_end_cards": {
+    "message": "隐藏 YouTube 片尾推荐卡片"
+  },
+  "options_yt_hide_end_cards_hint": {
+    "message": "隐藏视频结尾的推荐弹窗与信息卡片，不影响播放器控制栏和字幕"
+  },
+  "options_yt_hide_feed_clutter": {
+    "message": "隐藏 YouTube 首页推荐流与侧边栏推荐"
+  },
+  "options_yt_hide_feed_clutter_hint": {
+    "message": "隐藏首页推荐网格和播放页右侧推荐栏，保留搜索栏、订阅和频道页面"
+  },
   "picker_click_to_close": {
     "message": "点击或按 Esc 关闭。"
   },

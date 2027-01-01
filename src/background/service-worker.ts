@@ -24,6 +24,7 @@ import type {
   Settings,
   CosmeticData,
   GeneratedMeta,
+  YoutubeCalmSettings,
   YoutubeOptionsData,
   SponsorBlockSegmentsData,
   DarkModeData,
@@ -69,6 +70,7 @@ import {
   loadSettings,
   saveSettings,
   isListEnabled,
+  normalizeYtCalm,
   buildSettingsExportDocument,
   applyImportedSettings,
 } from './settings.js';
@@ -1755,6 +1757,9 @@ async function handleMessage(
         msg.youtubeSponsorBlock,
       );
 
+    case 'options:setYtCalm':
+      return handleSetYtCalm(msg.ytCalm);
+
     case 'youtube:getOptions':
       return handleYoutubeGetOptions(policyHost(msg.hostname, sender, msg.topHost));
 
@@ -2272,6 +2277,7 @@ async function handlePopupGet(): Promise<PopupData> {
     youtubeBlockSponsored: settings.youtubeBlockSponsored !== false,
     youtubeBlockShorts: !!settings.youtubeBlockShorts,
     youtubeSponsorBlock: settings.youtubeSponsorBlock !== false,
+    ytCalm: normalizeYtCalm(settings.ytCalm),
     blockOverlayAds: settings.blockOverlayAds !== false,
     blockPopups: settings.blockPopups !== false,
     blockNotificationPrompts: settings.blockNotificationPrompts !== false,
@@ -2384,6 +2390,7 @@ async function handleYoutubeGetOptions(hostname: string): Promise<YoutubeOptions
     youtubeBlockSponsored: settings.youtubeBlockSponsored !== false,
     youtubeBlockShorts: !!settings.youtubeBlockShorts,
     youtubeSponsorBlock: settings.youtubeSponsorBlock !== false,
+    ytCalm: normalizeYtCalm(settings.ytCalm),
     sponsorBlockCategories: enabledSponsorCategories(settings.sponsorBlockCategories),
   };
 }
@@ -2401,6 +2408,15 @@ async function handleSetYoutubeOptions(
   // Sync must ride settingsChain — overlapping applyAll/sync* with a stale snapshot
   // can undo a newer allowlist/pause/list change (last writer wins on DNR/scripts).
   await withSettings((s) => syncRegisteredScripts(s));
+  void refreshYoutubeInOpenTabs();
+  return handlePopupGet();
+}
+
+async function handleSetYtCalm(ytCalm: YoutubeCalmSettings): Promise<PopupData> {
+  const clean = normalizeYtCalm(ytCalm);
+  await mutateSettings((s) => {
+    s.ytCalm = clean;
+  });
   void refreshYoutubeInOpenTabs();
   return handlePopupGet();
 }

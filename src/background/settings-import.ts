@@ -143,6 +143,20 @@ export function sanitizeImportedSettings(raw: unknown): SanitizedImport {
     } else ignored.push('darkModeSchedule');
   }
 
+  if (has('ytCalm')) {
+    const v = raw.ytCalm;
+    if (
+      isPlainObject(v) &&
+      typeof v.hideEndCards === 'boolean' &&
+      typeof v.hideFeedClutter === 'boolean'
+    ) {
+      out.ytCalm = {
+        hideEndCards: v.hideEndCards,
+        hideFeedClutter: v.hideFeedClutter,
+      };
+    } else ignored.push('ytCalm');
+  }
+
   if (has('sponsorBlockCategories')) {
     const v = raw.sponsorBlockCategories;
     if (isPlainObject(v)) {

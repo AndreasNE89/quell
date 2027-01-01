@@ -1,10 +1,24 @@
 // Load/save of persisted settings with sane defaults.
 // Migrates pre-rebrand keys → `stampstack.settings`.
 
-import type { Settings } from '../shared/types.js';
+import type { Settings, YoutubeCalmSettings } from '../shared/types.js';
 import { LEGACY_STORAGE_KEYS, STORAGE_KEY } from '../shared/constants.js';
 import { DEFAULT_DARK_MODE_SCHEDULE, normalizeDarkModeSchedule } from '../shared/dark-mode.js';
 import { capFilterText } from './settings-import.js';
+
+export const DEFAULT_YT_CALM: YoutubeCalmSettings = {
+  hideEndCards: false,
+  hideFeedClutter: false,
+};
+
+export function normalizeYtCalm(raw: unknown): YoutubeCalmSettings {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ...DEFAULT_YT_CALM };
+  const row = raw as Partial<YoutubeCalmSettings>;
+  return {
+    hideEndCards: row.hideEndCards === true,
+    hideFeedClutter: row.hideFeedClutter === true,
+  };
+}
 
 export function defaultSettings(): Settings {
   return {
@@ -15,6 +29,7 @@ export function defaultSettings(): Settings {
     youtubeBlockSponsored: true,
     youtubeBlockShorts: false,
     youtubeSponsorBlock: true,
+    ytCalm: { ...DEFAULT_YT_CALM },
     darkModeEnabled: false,
     darkModeSchedule: { ...DEFAULT_DARK_MODE_SCHEDULE },
     darkModeSiteOverrides: {},
@@ -63,6 +78,7 @@ export const PORTABLE_SETTING_KEYS = [
   'youtubeBlockSponsored',
   'youtubeBlockShorts',
   'youtubeSponsorBlock',
+  'ytCalm',
   'darkModeEnabled',
   'darkModeSchedule',
   'darkModeSiteOverrides',
@@ -88,6 +104,7 @@ export function portableSettings(s: Settings): PortableSettings {
     youtubeBlockSponsored: s.youtubeBlockSponsored,
     youtubeBlockShorts: s.youtubeBlockShorts,
     youtubeSponsorBlock: s.youtubeSponsorBlock,
+    ytCalm: normalizeYtCalm(s.ytCalm),
     darkModeEnabled: s.darkModeEnabled,
     darkModeSchedule: normalizeDarkModeSchedule(s.darkModeSchedule),
     darkModeSiteOverrides: { ...s.darkModeSiteOverrides },
@@ -143,6 +160,7 @@ export function mergeSettings(partial: Partial<Settings>): Settings {
   const next: Settings = {
     ...base,
     enabledLists: { ...base.enabledLists },
+    ytCalm: { ...base.ytCalm },
     darkModeSchedule: { ...base.darkModeSchedule! },
     darkModeSiteOverrides: { ...base.darkModeSiteOverrides },
     darkModeAutoOff: { ...base.darkModeAutoOff },
@@ -164,6 +182,9 @@ export function mergeSettings(partial: Partial<Settings>): Settings {
   }
   if (typeof partial.youtubeSponsorBlock === 'boolean') {
     next.youtubeSponsorBlock = partial.youtubeSponsorBlock;
+  }
+  if (partial.ytCalm !== undefined) {
+    next.ytCalm = normalizeYtCalm(partial.ytCalm);
   }
   if (typeof partial.blockOverlayAds === 'boolean') next.blockOverlayAds = partial.blockOverlayAds;
   if (typeof partial.blockPopups === 'boolean') next.blockPopups = partial.blockPopups;

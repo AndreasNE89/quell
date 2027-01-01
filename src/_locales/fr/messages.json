@@ -738,6 +738,18 @@
   "options_youtube_intro": {
     "message": "Réglages supplémentaires pour YouTube. Masquer les vidéos sponsorisées retire les vignettes payantes du fil et nettoie les données publicitaires du lecteur. Bloquer les Shorts masque les rayons Shorts et quitte les pages /shorts/. SponsorBlock saute les segments sponsorisés en milieu de vidéo grâce à la base communautaire de sponsor.ajay.app."
   },
+  "options_yt_hide_end_cards": {
+    "message": "Masquer les écrans de fin et fiches YouTube"
+  },
+  "options_yt_hide_end_cards_hint": {
+    "message": "Masque les fiches et vignettes de fin sans toucher aux commandes du lecteur ni aux sous-titres"
+  },
+  "options_yt_hide_feed_clutter": {
+    "message": "Masquer le flux d’accueil et les recommandations latérales YouTube"
+  },
+  "options_yt_hide_feed_clutter_hint": {
+    "message": "Masque la grille d’accueil et la colonne de suggestions tout en gardant la recherche, les abonnements et les chaînes"
+  },
   "picker_click_to_close": {
     "message": "Cliquez ou appuyez sur Échap pour fermer."
   },

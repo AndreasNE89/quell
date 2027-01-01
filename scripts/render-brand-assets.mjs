@@ -18,6 +18,30 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BRAND = join(ROOT, 'store', 'brand');
 const PAPER = '#f4ecd8';
 
+/** Resolve the studio PNG icon for store promo art (optional high-res override, else packaged 128px PNG). */
+function resolveStoreIconPng() {
+  const candidates = [
+    process.env.STAMPSTACK_BRAND_MASTER,
+    join(ROOT, 'src', 'icons', 'icon-128.png'),
+  ].filter(Boolean);
+  for (const p of candidates) {
+    if (existsSync(p)) return p;
+  }
+  throw new Error('Could not locate StampStack studio PNG icon for store promo rendering.');
+}
+
+/** Replace the legacy inline 96x96 vector icon inside store promo/marquee SVGs with the studio PNG icon. */
+function embedStudioIcon(svg, iconDataUri, label) {
+  const re = /<svg\s+x="([^"]+)"\s+y="([^"]+)"\s+width="([^"]+)"\s+height="([^"]+)"\s+viewBox="0 0 96 96"[^>]*>[\s\S]*?<\/svg>/;
+  if (!re.test(svg)) {
+    throw new Error(`Expected legacy inline 96x96 icon <svg> in ${label}`);
+  }
+  return svg.replace(
+    re,
+    `<image x="$1" y="$2" width="$3" height="$4" href="${iconDataUri}" preserveAspectRatio="xMidYMid meet"/>`,
+  );
+}
+
 const main = join(BRAND, 'stampstack-icon.svg');
 const small = join(BRAND, 'stampstack-icon-small.svg');
 const hinted48 = join(BRAND, 'stampstack-icon-48.svg');
@@ -81,12 +105,19 @@ function encodePng(rgba, w, h, alpha) {
 }
 
 const which = process.argv.includes('--icons') ? ['icons'] : process.argv.includes('--store') ? ['store'] : ['icons', 'store'];
+const storeIconPath = which.includes('store') ? resolveStoreIconPng() : null;
+const storeIconDataUri = storeIconPath
+  ? `data:image/png;base64,${readFileSync(storeIconPath).toString('base64')}`
+  : null;
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   for (const group of which) {
     for (const job of JOBS[group]) {
-      const svg = readFileSync(job.src, 'utf8');
+      let svg = readFileSync(job.src, 'utf8');
+      if (group === 'store' && storeIconDataUri) {
+        svg = embedStudioIcon(svg, storeIconDataUri, job.src);
+      }
       const pixels = await page.evaluate(async ({ svg, w, h, flatten }) => {
         const img = new Image();
         img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
