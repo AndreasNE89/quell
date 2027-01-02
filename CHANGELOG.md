@@ -2,6 +2,30 @@
 
 Written for users, not for the commit log. Internal refactors and test-only work are omitted.
 
+## 2.9.1
+
+Reliability, Firefox MV3, and security hardening patch release (13 audit fixes). Adds the `alarms`
+permission for local dark-mode schedule transitions; blocking, filter lists, and free features are
+otherwise unchanged.
+
+- **Firefox MV3 cosmetic, frame-scope, and ruleset fixes.** Re-applies generic cosmetic and revert
+  stylesheets on subsequent navigations without `sender.documentId` (and prunes state on tab close),
+  resolves same-origin and authoritative top-frame hosts when `location.ancestorOrigins` is absent,
+  resets per-page guard hit counts on fresh navigations, caps `easylist-china` so `zh-*` installs fit
+  inside Firefox's 30,000 static-rule ceiling, evicts lower-priority rulesets deterministically when
+  enabling higher-priority lists, and falls back to `openOrClosedShadowRoot` in dark mode.
+- **Service-worker-authenticated overlay-guard relay.** Subframe blanking now uses a one-time nonce
+  validated by the background worker before relaying to the top frame.
+- **DST-safe `chrome.alarms` dark-mode schedule.** Replaces background polling with one-shot alarms
+  at schedule boundaries, avoids redundant tab refreshes, handles shell disarming cleanly, and treats
+  IPv6 literal hosts consistently as restricted.
+- **Picker, page-guard, SponsorBlock, and YouTube embed fixes.** Allows element picker and custom
+  filters on `www.` multi-tenant hosts (e.g. `www.github.io`), updates page-guard frame context
+  reliably, prevents MSE keyframe snap-back seek loops in SponsorBlock while preserving Undo
+  timestamps, and keeps YouTube Calm-Mode toggles synced cleanly across embedded players.
+- **Privacy and store documentation sync.** Updated privacy policy and store permissions notes to
+  document `alarms` and keep disclosures aligned across Chromium and Firefox.
+
 ## 2.9.0
 
 Free YouTube Calm-Mode toggles and a refreshed studio icon. Blocking, filter lists, dark mode,

@@ -239,7 +239,12 @@ let clockVideoId: string | null = null;
 let lastVideoTime: number | null = null;
 /** From this close to the end to this close to the start, the video restarted (loop, replay). */
 const RESTART_WINDOW_S = 3;
-const autoSkipped = new Map<string, { start: number; end: number; jumped: number; skippedAt: number }>();
+const autoSkipped = new Map<
+  string,
+  { start: number; end: number; from: number; jumped: number; count: number; skippedAt: number }
+>();
+/** Segments suppressed for this playback pass (clamped outros or repeat seeks); cleared on loop/drop. */
+const playSuppressed = new Set<string>();
 
 function suppress(videoId: string, key: string): void {
   if (suppressedFor !== videoId) {
@@ -445,6 +450,7 @@ function drop(): void {
   clockVideoId = null;
   lastVideoTime = null;
   autoSkipped.clear();
+  playSuppressed.clear();
   if (loadedVideoId === null && loadedKey === null && !segments.length) return;
   fetchGen++;
   segments = [];
@@ -512,6 +518,7 @@ function tick(): void {
     clockVideoId = videoId;
     lastVideoTime = null;
     autoSkipped.clear();
+    playSuppressed.clear();
   }
 
   const t = video.currentTime;
@@ -527,6 +534,7 @@ function tick(): void {
     // The video looped or was replayed: a new viewing, not a scrub back to see what was skipped.
     // An explicit Undo lives in skipSuppressed and still holds.
     autoSkipped.clear();
+    playSuppressed.clear();
   } else if (lastVideoTime !== null && t < lastVideoTime - 0.5) {
     const now = Date.now();
     for (const [key, info] of autoSkipped) {
@@ -540,32 +548,47 @@ function tick(): void {
   }
   lastVideoTime = t;
 
+  const suppressed =
+    playSuppressed.size || suppressedFor === videoId
+      ? new Set<string>([
+          ...(suppressedFor === videoId ? skipSuppressed : []),
+          ...playSuppressed,
+        ])
+      : undefined;
   const hit = findSkipSegment(segments, t, {
-    suppressed: suppressedFor === videoId ? skipSuppressed : undefined,
+    suppressed,
     duration,
   });
   if (!hit) return;
 
-  let end = hit.segment[1];
   // A segment must not be able to end the video: land just short, so playback continues
   // instead of firing `ended`. Clamp rather than refuse — the old early-return for anything
   // ending near the credits meant outro segments, whose normal shape runs to the very end,
-  // never skipped at all even when the category was opted on. The clamped landing point sits
-  // inside the segment; the t < end - 0.02 check below keeps that from looping.
-  if (duration != null) end = Math.min(end, duration - 0.25);
+  // never skipped at all even when the category was opted on.
+  const clamped = duration != null && hit.segment[1] > duration - 0.25;
+  const end = clamped ? duration - 0.25 : hit.segment[1];
   if (t < end - 0.02) {
-    const from = t;
+    const key = segmentKey(hit);
+    const prev = autoSkipped.get(key);
+    // Preserve the original pre-skip timestamp so an MSE keyframe snap-back repeat seek never
+    // clobbers Undo with the snapped landing point.
+    const from = prev ? prev.from : t;
+    const count = (prev?.count ?? 0) + 1;
     try {
       video.currentTime = end;
-      const key = segmentKey(hit);
       autoSkipped.set(key, {
         start: hit.segment[0],
         end,
+        from,
         // A seek can land a hair short and be repeated; that must not shrink what was jumped.
-        jumped: Math.max(end - from, autoSkipped.get(key)?.jumped ?? 0),
+        jumped: Math.max(end - from, prev?.jumped ?? 0),
+        count,
         skippedAt: Date.now(),
       });
       lastVideoTime = end;
+      // Suppress after 1 repeat seek (or immediately when clamped short of segment end) so
+      // MSE keyframe snap-back cannot loop forever on outros or near-keyframe boundaries.
+      if (clamped || count >= 2) playSuppressed.add(key);
       showToast(hit, from, videoId);
     } catch {
       /* seek can throw if media not ready */

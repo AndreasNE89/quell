@@ -22,6 +22,7 @@ import {
   isCloseButtonId,
   isMaxZ,
   isOverlayMessage,
+  isOverlayNonce,
   isThirdPartyFrame,
   isTrackerUrl,
   scoreFrame,
@@ -29,13 +30,25 @@ import {
   type FrameFeatures,
 } from '../shared/overlay-guard.js';
 import { frameScope } from '../shared/frame-scope.js';
+import type { Message } from '../shared/types.js';
 import { reportGuardHit } from './guard-relay.js';
 
 type GuardState = 'unknown' | 'on' | 'off';
 
 let state: GuardState = 'unknown';
-/** Frames that reported before the worker's answer came (bounded). */
+/** Authoritative top-level host from CosmeticResponse (for cross-origin subframes on Firefox). */
+let workerTopHost: string | null = null;
+/** Authenticated frames that reported before the worker's answer came (bounded). */
 const pending: MessageEventSource[] = [];
+/** One-time nonces authorized by the SW over chrome.runtime.onMessage (bounded). */
+const authorizedNonces = new Set<string>();
+/** Consumed nonces: prevents replay or duplicate delivery from hiding or reporting twice. */
+const consumedNonces = new Set<string>();
+/** Unverified postMessages waiting briefly in case postMessage beat SW's overlay:allow. */
+const unverifiedPending = new Map<string, MessageEventSource>();
+const MAX_NONCE_MEMORY = 32;
+const MAX_CONSUMED_MEMORY = 64;
+const MAX_UNVERIFIED_PENDING = 16;
 /** What the guard hid, with the inline style it had, so switching off can put it back. */
 const hidden = new Map<HTMLElement, string | null>();
 
@@ -155,6 +168,12 @@ function measureFrame(els: Element[], thirdParty: boolean): FrameFeatures {
   return f;
 }
 
+function makeNonce(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 /** The whole-frame check, for a third-party subframe. True once it blanked the frame. */
 function scanFrame(thirdParty: boolean): boolean {
   if (frameDone || !thirdParty || !document.body) return false;
@@ -168,10 +187,30 @@ function scanFrame(thirdParty: boolean): boolean {
   // checks it against the sender's URL). The parent's report counts the overlay.
   const own = location.hostname.toLowerCase();
   if (own) reportGuardHit('overlay', own, true);
-  try {
-    if (window.parent !== window) window.parent.postMessage({ tag: OVERLAY_MESSAGE_TAG, v: 1 }, '*');
-  } catch {
-    /* parent gone */
+  if (window.parent !== window) {
+    // Authenticate the frame-to-parent signal through the extension-only SW channel with a
+    // one-time cryptographic nonce so untrusted iframes cannot forge overlay hits via postMessage.
+    const nonce = makeNonce();
+    try {
+      void Promise.resolve(
+        chrome.runtime.sendMessage({ type: 'overlay:frame', nonce } satisfies Message),
+      )
+        .then((res) => {
+          if (!(res as { ok?: boolean } | null)?.ok) return;
+          try {
+            if (window.parent !== window) {
+              window.parent.postMessage({ tag: OVERLAY_MESSAGE_TAG, v: 1, nonce }, '*');
+            }
+          } catch {
+            /* parent gone */
+          }
+        })
+        .catch(() => {
+          /* worker unreachable or orphaned */
+        });
+    } catch {
+      /* orphaned after an update */
+    }
   }
   return true;
 }
@@ -282,14 +321,66 @@ function hideReportedFrame(source: MessageEventSource): void {
   }
 }
 
+function rememberConsumed(nonce: string): void {
+  consumedNonces.add(nonce);
+  if (consumedNonces.size > MAX_CONSUMED_MEMORY) {
+    consumedNonces.delete(consumedNonces.values().next().value as string);
+  }
+}
+
+function deliverAuthenticatedFrame(source: MessageEventSource): void {
+  if (state === 'off') return;
+  if (state === 'unknown') {
+    if (pending.length < 8 && !pending.includes(source)) pending.push(source);
+    return;
+  }
+  hideReportedFrame(source);
+}
+
+function authorizeOverlayNonce(nonce: string): void {
+  if (state === 'off' || consumedNonces.has(nonce)) return;
+  const waiting = unverifiedPending.get(nonce);
+  if (waiting) {
+    unverifiedPending.delete(nonce);
+    rememberConsumed(nonce);
+    deliverAuthenticatedFrame(waiting);
+    return;
+  }
+  authorizedNonces.add(nonce);
+  if (authorizedNonces.size > MAX_NONCE_MEMORY) {
+    authorizedNonces.delete(authorizedNonces.values().next().value as string);
+  }
+}
+
+function onRuntimeMessage(
+  msg: unknown,
+  _sender: chrome.runtime.MessageSender,
+  sendResponse: (r: unknown) => void,
+): undefined {
+  const m = msg as { type?: unknown; nonce?: unknown } | null;
+  if (m?.type !== 'overlay:allow' || !isOverlayNonce(m.nonce)) return undefined;
+  authorizeOverlayNonce(m.nonce);
+  if (window === window.top) sendResponse({ ok: true });
+  return undefined;
+}
+
 function onMessage(e: MessageEvent): void {
   if (!e.source || e.source === window || !isOverlayMessage(e.data)) return;
   if (state === 'off') return;
-  if (state === 'unknown') {
-    if (pending.length < 8 && !pending.includes(e.source)) pending.push(e.source);
+  const { nonce } = e.data;
+  if (consumedNonces.has(nonce)) return;
+  if (authorizedNonces.has(nonce)) {
+    authorizedNonces.delete(nonce);
+    rememberConsumed(nonce);
+    deliverAuthenticatedFrame(e.source);
     return;
   }
-  hideReportedFrame(e.source);
+  if (!unverifiedPending.has(nonce)) {
+    if (unverifiedPending.size >= MAX_UNVERIFIED_PENDING) {
+      unverifiedPending.delete(unverifiedPending.keys().next().value as string);
+    }
+    unverifiedPending.set(nonce, e.source);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -300,10 +391,20 @@ function onMessage(e: MessageEvent): void {
 export function listenForOverlayReports(): () => void {
   if (!listening) {
     listening = true;
-    window.addEventListener('message', onMessage);
+    window.addEventListener('message', onMessage, true);
+    try {
+      chrome.runtime?.onMessage?.addListener(onRuntimeMessage);
+    } catch {
+      /* runtime unavailable */
+    }
   }
   return () => {
-    window.removeEventListener('message', onMessage);
+    window.removeEventListener('message', onMessage, true);
+    try {
+      chrome.runtime?.onMessage?.removeListener(onRuntimeMessage);
+    } catch {
+      /* runtime unavailable */
+    }
     listening = false;
     setOverlayGuard(false);
   };
@@ -313,7 +414,8 @@ function scanNow(): void {
   scanTimer = null;
   if (state !== 'on') return;
   const scope = frameScope();
-  const thirdParty = !scope.isTop && isThirdPartyFrame(scope.host, scope.top);
+  const topHost = scope.top || workerTopHost;
+  const thirdParty = !scope.isTop && isThirdPartyFrame(scope.host, topHost);
   if (scanFrame(thirdParty)) {
     stopWatching();
     return;
@@ -362,9 +464,15 @@ function stopWatching(): void {
 }
 
 /** The worker's answer for this page: run the guard, or stop and put back what it hid. */
-export function setOverlayGuard(on: boolean): void {
+export function setOverlayGuard(on: boolean, topHost?: string | null): void {
+  const nextTop = typeof topHost === 'string' && topHost ? topHost.toLowerCase() : null;
   if (on) {
-    if (state === 'on') return;
+    const topChanged = nextTop !== null && nextTop !== workerTopHost;
+    if (nextTop !== null) workerTopHost = nextTop;
+    if (state === 'on') {
+      if (topChanged && !frameDone && document.documentElement) scheduleScan();
+      return;
+    }
     state = 'on';
     for (const src of pending.splice(0)) hideReportedFrame(src);
     if (!document.documentElement) return;
@@ -376,7 +484,10 @@ export function setOverlayGuard(on: boolean): void {
     return;
   }
   state = 'off';
+  workerTopHost = null;
   pending.length = 0;
+  authorizedNonces.clear();
+  unverifiedPending.clear();
   frameDone = false;
   stopWatching();
   restoreAll();

@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "2.9.0",
+  "version": "2.9.1",
   "description": "__MSG_extDescription__",
   "minimum_chrome_version": "120",
   "default_locale": "en",
   "permissions": [
+    "alarms",
     "declarativeNetRequest",
     "scripting",
     "storage"

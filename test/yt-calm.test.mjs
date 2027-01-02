@@ -117,20 +117,35 @@ test('ytCalm defaults to both false and round-trips through backup export/import
   assert.equal('ytCalm' in bad.settings, false);
 });
 
-test('service worker persists options:setYtCalm and popup:setYoutubeOptions does not clobber ytCalm', async () => {
-  const sw = await bootServiceWorker({ host: 'www.youtube.com' });
+test('service worker persists options:setYtCalm, broadcasts youtube:refresh to all web tabs, and does not clobber Shorts', async () => {
+  const sw = await bootServiceWorker({
+    host: 'www.youtube.com',
+    tabs: [
+      { id: 1, url: 'https://www.youtube.com/watch?v=test', active: true },
+      { id: 2, url: 'https://news.example/article-with-embed' },
+    ],
+  });
   await sw.settle();
 
   const beforePopup = await sw.send({ type: 'popup:get' });
   assert.deepEqual(beforePopup.ytCalm, { hideEndCards: false, hideFeedClutter: false });
   assert.equal(beforePopup.youtubeBlockShorts, false);
 
+  const beforeMsgs = sw.tabMessages().length;
   const afterCalm = await sw.send({
     type: 'options:setYtCalm',
     ytCalm: { hideEndCards: true, hideFeedClutter: true },
   });
+  await sw.settle();
   assert.deepEqual(afterCalm.ytCalm, { hideEndCards: true, hideFeedClutter: true });
   assert.equal(afterCalm.youtubeBlockShorts, false);
+  const refreshedTabs = sw
+    .tabMessages()
+    .slice(beforeMsgs)
+    .filter((m) => m.msg.type === 'youtube:refresh')
+    .map((m) => m.tabId)
+    .sort();
+  assert.deepEqual(refreshedTabs, [1, 2], 'youtube:refresh must reach non-YouTube tabs so /embed/ iframes update');
 
   const ytOpts = await sw.send(
     { type: 'youtube:getOptions', hostname: 'www.youtube.com', topHost: 'www.youtube.com' },
@@ -166,7 +181,7 @@ const YT_FIXTURE = `<!doctype html><html><body>
   <ytd-browse page-subtype="channels"><ytd-rich-grid-renderer id="chanGrid">Channel grid</ytd-rich-grid-renderer></ytd-browse>
 </body></html>`;
 
-test('YouTube calm CSS and dataset flags toggle reactively on storage.onChanged without breaking controls or subs', async (t) => {
+test('YouTube calm CSS and dataset flags toggle reactively via applyYoutubeFeatures without breaking controls or subs', async (t) => {
   if (!browser) return t.skip(`Chromium unavailable: ${launchError?.message ?? 'unknown'}`);
   const context = await browser.newContext();
   t.after(() => context.close());
@@ -177,15 +192,6 @@ test('YouTube calm CSS and dataset flags toggle reactively on storage.onChanged 
   });
 
   const page = await context.newPage();
-  await page.addInitScript(() => {
-    const listeners = [];
-    window.__fireStorage = (settings) => {
-      for (const fn of listeners) fn({ 'stampstack.settings': { newValue: settings } }, 'local');
-    };
-    window.chrome = {
-      storage: { onChanged: { addListener: (fn) => listeners.push(fn), removeListener: () => {} } },
-    };
-  });
   await page.goto('https://www.youtube.com/watch?v=AAAAAAAAAAA');
   await page.addScriptTag({ content: ytBundle });
 
@@ -197,9 +203,11 @@ test('YouTube calm CSS and dataset flags toggle reactively on storage.onChanged 
       hasStyle: !!document.getElementById('stampstack-yt-calm'),
     }));
 
+  // watchYoutubeCalmStorage is removed so all Calm Mode updates flow through policyHost-aware refreshYoutubeOpts.
+  assert.equal(await page.evaluate(() => 'watchYoutubeCalmStorage' in __yt), false);
+
   // Initial state: both off -> everything visible, no calm style or dataset attrs.
   await page.evaluate(() => {
-    window.__stopCalm = __yt.watchYoutubeCalmStorage('www.youtube.com');
     __yt.applyYoutubeFeatures(__yt.youtubeOptsFromSettings({}, 'www.youtube.com'));
   });
   assert.deepEqual(await datasets(), { endCards: null, feedClutter: null, hasStyle: false });
@@ -207,9 +215,11 @@ test('YouTube calm CSS and dataset flags toggle reactively on storage.onChanged 
   assert.notEqual(await displayOf('#related'), 'none');
   assert.notEqual(await displayOf('#homeGrid'), 'none');
 
-  // Toggle hideEndCards on live via storage.onChanged (no reload).
+  // Toggle hideEndCards on live (no reload).
   await page.evaluate(() => {
-    window.__fireStorage({ ytCalm: { hideEndCards: true, hideFeedClutter: false } });
+    __yt.applyYoutubeFeatures(
+      __yt.youtubeOptsFromSettings({ ytCalm: { hideEndCards: true, hideFeedClutter: false } }, 'www.youtube.com'),
+    );
   });
   assert.deepEqual(await datasets(), { endCards: '1', feedClutter: null, hasStyle: true });
   for (const sel of ['#ce', '#endscreen', '#teaser', '#iv']) {
@@ -219,9 +229,11 @@ test('YouTube calm CSS and dataset flags toggle reactively on storage.onChanged 
     assert.notEqual(await displayOf(sel), 'none', `${sel} must stay visible`);
   }
 
-  // Toggle hideFeedClutter on live via storage.onChanged (no reload).
+  // Toggle hideFeedClutter on live (no reload).
   await page.evaluate(() => {
-    window.__fireStorage({ ytCalm: { hideEndCards: true, hideFeedClutter: true } });
+    __yt.applyYoutubeFeatures(
+      __yt.youtubeOptsFromSettings({ ytCalm: { hideEndCards: true, hideFeedClutter: true } }, 'www.youtube.com'),
+    );
   });
   assert.deepEqual(await datasets(), { endCards: '1', feedClutter: '1', hasStyle: true });
   assert.equal(await displayOf('#related'), 'none');
@@ -232,10 +244,15 @@ test('YouTube calm CSS and dataset flags toggle reactively on storage.onChanged 
 
   // Repair step (cosmetics off) and pause stand calm CSS down cleanly.
   await page.evaluate(() => {
-    window.__fireStorage({
-      siteFixes: { 'youtube.com': 'cosmetics' },
-      ytCalm: { hideEndCards: true, hideFeedClutter: true },
-    });
+    __yt.applyYoutubeFeatures(
+      __yt.youtubeOptsFromSettings(
+        {
+          siteFixes: { 'youtube.com': 'cosmetics' },
+          ytCalm: { hideEndCards: true, hideFeedClutter: true },
+        },
+        'www.youtube.com',
+      ),
+    );
   });
   assert.deepEqual(await datasets(), { endCards: null, feedClutter: null, hasStyle: false });
   assert.notEqual(await displayOf('#ce'), 'none');
@@ -243,12 +260,13 @@ test('YouTube calm CSS and dataset flags toggle reactively on storage.onChanged 
 
   // Restore calm mode, then verify stopYoutubeFeatures tears it down cleanly.
   await page.evaluate(() => {
-    window.__fireStorage({ ytCalm: { hideEndCards: true, hideFeedClutter: true } });
+    __yt.applyYoutubeFeatures(
+      __yt.youtubeOptsFromSettings({ ytCalm: { hideEndCards: true, hideFeedClutter: true } }, 'www.youtube.com'),
+    );
   });
   assert.equal((await datasets()).hasStyle, true);
   await page.evaluate(() => {
     __yt.stopYoutubeFeatures();
-    window.__stopCalm?.();
   });
   assert.deepEqual(await datasets(), { endCards: null, feedClutter: null, hasStyle: false });
 });

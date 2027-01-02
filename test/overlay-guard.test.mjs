@@ -12,8 +12,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 let g;
 
 before(async () => {
-  const outfile = join(tmpdir(), `ss-overlay-guard-${process.pid}.mjs`);
-  await build({
+  const out = await build({
     stdin: {
       contents: `export * from './src/shared/overlay-guard.ts';
         export { registrableDomainGuess } from './src/shared/hostname.ts';`,
@@ -23,17 +22,10 @@ before(async () => {
     bundle: true,
     format: 'esm',
     platform: 'neutral',
-    outfile,
+    write: false,
     logLevel: 'silent',
   });
-  g = await import(`${pathToFileURL(outfile).href}?t=${Date.now()}`);
-  process.on('exit', () => {
-    try {
-      rmSync(outfile);
-    } catch {
-      /* ignore */
-    }
-  });
+  g = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
 });
 
 /** The fake-chat template seen on kcyjhawac.in, as measured in its frame. */
@@ -159,9 +151,13 @@ test('injected overlay: the template is hidden, look-alikes are not', () => {
   assert.equal(g.scoreInjected({ ...ad, textLength: 5000 }).block, false, 'an article');
 });
 
-test('overlay message tag', () => {
-  assert.ok(g.isOverlayMessage({ tag: g.OVERLAY_MESSAGE_TAG, v: 1 }));
-  assert.equal(g.isOverlayMessage({ tag: g.OVERLAY_MESSAGE_TAG, v: 2 }), false);
+test('overlay message tag requires a valid 128-bit hex nonce', () => {
+  const nonce = '0123456789abcdef0123456789abcdef';
+  assert.ok(g.isOverlayMessage({ tag: g.OVERLAY_MESSAGE_TAG, v: 1, nonce }));
+  assert.equal(g.isOverlayMessage({ tag: g.OVERLAY_MESSAGE_TAG, v: 1 }), false, 'unauthenticated static payload must be rejected');
+  assert.equal(g.isOverlayMessage({ tag: g.OVERLAY_MESSAGE_TAG, v: 1, nonce: 'short' }), false);
+  assert.equal(g.isOverlayMessage({ tag: g.OVERLAY_MESSAGE_TAG, v: 1, nonce: 'g'.repeat(32) }), false);
+  assert.equal(g.isOverlayMessage({ tag: g.OVERLAY_MESSAGE_TAG, v: 2, nonce }), false);
   assert.equal(g.isOverlayMessage('stampstack:overlay-ad'), false);
   assert.equal(g.isOverlayMessage(null), false);
 });

@@ -22,8 +22,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 let mod;
 
 before(async () => {
-  const outfile = join(tmpdir(), `quell-hostname-patterns-${process.pid}.mjs`);
-  await build({
+  const out = await build({
     stdin: {
       contents: `
         export {
@@ -40,16 +39,10 @@ before(async () => {
     bundle: true,
     format: 'esm',
     platform: 'neutral',
-    outfile,
+    write: false,
+    logLevel: 'silent',
   });
-  mod = await import(`${pathToFileURL(outfile).href}?t=${Date.now()}`);
-  process.on('exit', () => {
-    try {
-      rmSync(outfile);
-    } catch {
-      /* ignore */
-    }
-  });
+  mod = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
 });
 
 // ---------------------------------------------------------------------------
@@ -188,6 +181,20 @@ test('IP literals never get a www. or *. prefix', () => {
   assert.deepEqual(mod.allowlistMatchPatterns('192.168.1.1'), ['*://192.168.1.1/*']);
   assert.deepEqual(mod.exactHostMatchPatterns('192.168.1.1'), ['*://192.168.1.1/*']);
   assert.deepEqual(mod.allowlistMatchPatterns('www.10.0.0.1'), ['*://10.0.0.1/*']);
+});
+
+test('exactHostMatchPatterns omits www. twin when normalizeHostname would not fold it (P2-13)', () => {
+  assert.deepEqual(mod.exactHostMatchPatterns('example.com'), ['*://example.com/*', '*://www.example.com/*']);
+  assert.deepEqual(mod.exactHostMatchPatterns('www.example.com'), ['*://example.com/*', '*://www.example.com/*']);
+  assert.deepEqual(mod.exactHostMatchPatterns('go.dev'), ['*://go.dev/*', '*://www.go.dev/*']);
+  // Kept leading www., multi-tenant suffixes, and public suffixes must NOT get a bogus www. twin.
+  assert.deepEqual(mod.exactHostMatchPatterns('www.github.io'), ['*://www.github.io/*']);
+  assert.deepEqual(mod.exactHostMatchPatterns('github.io'), ['*://github.io/*']);
+  assert.deepEqual(mod.exactHostMatchPatterns('wordpress.com'), ['*://wordpress.com/*']);
+  assert.deepEqual(mod.exactHostMatchPatterns('www.com'), ['*://www.com/*']);
+  assert.deepEqual(mod.exactHostMatchPatterns('co.uk'), ['*://co.uk/*']);
+  assert.deepEqual(mod.exactHostMatchPatterns('localhost'), ['*://localhost/*']);
+  assert.deepEqual(mod.exactHostMatchPatterns('intranet'), ['*://intranet/*']);
 });
 
 test('IPv6 literals are refused everywhere, so the popup never offers a switch that cannot work', () => {

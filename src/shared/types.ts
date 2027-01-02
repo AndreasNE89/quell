@@ -382,6 +382,10 @@ export type Message =
       self?: boolean;
       learnable?: boolean;
     }
+  /** Subframe content script → SW: this subframe blanked itself as an overlay ad; authorize parent hiding. */
+  | { type: 'overlay:frame'; nonce: string }
+  /** SW → parent content script: one-time nonce authorizing hiding the reporting subframe. */
+  | { type: 'overlay:allow'; nonce: string }
   /**
    * Popup: strict mode on or off for the site of `hostname`. Off is remembered, so the trigger
    * leaves the site alone for a while. Answered with SiteToggleData (`applied: false` when
@@ -467,6 +471,11 @@ export interface CosmeticResponse {
   actions?: CosmeticActionData[];
   /** Run the pop-up ad overlay guard in this frame (setting on, element hiding on for the page). */
   overlayGuard?: boolean;
+  /**
+   * Authoritative top-level page host (from sender.tab.url / policyHost), for cross-origin
+   * subframes on browsers without location.ancestorOrigins (Firefox).
+   */
+  topHost?: string;
   /**
    * The behaviour guards' switches for this page (src/content/page-guard.ts). They are script
    * patches: off when paused, allowlisted, or under the "script patches off" repair step.

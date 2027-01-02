@@ -2,6 +2,10 @@
 
 Paste into the dashboard when asked why each permission is needed. Keep answers factual and tied to the single purpose: **blocking ads and trackers**.
 
+## alarms
+
+Required to schedule local start and end boundaries for the optional dark-mode daily schedule without polling open tabs in the background.
+
 ## declarativeNetRequest
 
 Required to apply Declarative Net Request rulesets that block or redirect ad and tracker network requests. This is the primary Manifest V3 mechanism for an ad blocker.

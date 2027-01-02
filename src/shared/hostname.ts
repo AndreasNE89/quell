@@ -249,13 +249,16 @@ export function pathExceptionMatches(
 }
 
 /**
- * Exact-host match patterns (plus the `www.` twin that normalizeHostname folds into the same
- * key), with no subdomain wildcard. IPv4 gets no `www.` twin, for the reason above.
+ * Exact-host match patterns (plus the `www.` twin only when normalizeHostname actually folds
+ * `www.${h}` into `h`), with no subdomain wildcard. IPv4, hosts that kept a leading `www.`,
+ * public suffixes, and multi-tenant suffixes get no `www.` twin.
  */
 export function exactHostMatchPatterns(host: string): string[] {
   const h = normalizeHostname(host);
   if (!isValidMatchPatternHost(h)) return [];
-  if (isIPv4Host(h)) return [`*://${h}/*`];
+  if (isIPv4Host(h) || h.startsWith('www.') || isPublicSuffixHost(h) || isMultiTenantPublicSuffix(h)) {
+    return [`*://${h}/*`];
+  }
   return [`*://${h}/*`, `*://www.${h}/*`];
 }
 

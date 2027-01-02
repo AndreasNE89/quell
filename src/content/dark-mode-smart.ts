@@ -136,14 +136,11 @@ async function run(): Promise<void> {
   if (!data?.paid || !data.apply) {
     stopDynamicDark();
     // Disarm the registered document_start shell only where it is actually on the page: it is
-    // registered only while dark mode is on. Marking every page would let any site detect
-    // StampStack and would trigger hydration warnings.
-    if (isTopFrame()) {
-      if (data?.paid) {
-        if (shellIsPainting()) document.documentElement.setAttribute('data-stampstack-off', '');
-      } else {
-        document.documentElement?.removeAttribute('data-stampstack-off');
-      }
+    // registered only while dark mode is on (including across a paid → unpaid transition in
+    // bundle mode). Marking every page would let any site detect StampStack and trigger hydration
+    // warnings.
+    if (isTopFrame() && shellIsPainting()) {
+      document.documentElement.setAttribute('data-stampstack-off', '');
     }
     return;
   }

@@ -51,3 +51,31 @@ test('turning a SponsorBlock category on or off reaches the YouTube tabs already
   assert.ok(sent.includes('youtube:refresh'), `sent: ${JSON.stringify(sent)}`);
   assert.equal(sw.settings().sponsorBlockCategories.intro, false);
 });
+
+test('sponsorblock:getSegments makes no network request when paused or SponsorBlock is off (P2-14)', async () => {
+  let fetches = 0;
+  const sw = await bootServiceWorker({ host: 'www.youtube.com' });
+  await sw.settle();
+
+  await sw.send({ type: 'popup:setPaused', paused: true });
+  const pausedRes = await askWith(sw, () => {
+    fetches++;
+    return new Response('[]', { status: 200 });
+  });
+  assert.deepEqual(pausedRes, { videoId: 'dQw4w9WgXcQ', segments: [] });
+  assert.equal(fetches, 0, 'paused must never contact SponsorBlock API');
+
+  await sw.send({ type: 'popup:setPaused', paused: false });
+  await sw.send({
+    type: 'popup:setYoutubeOptions',
+    youtubeBlockSponsored: true,
+    youtubeBlockShorts: false,
+    youtubeSponsorBlock: false,
+  });
+  const offRes = await askWith(sw, () => {
+    fetches++;
+    return new Response('[]', { status: 200 });
+  });
+  assert.deepEqual(offRes, { videoId: 'dQw4w9WgXcQ', segments: [] });
+  assert.equal(fetches, 0, 'youtubeSponsorBlock=false must never contact SponsorBlock API');
+});

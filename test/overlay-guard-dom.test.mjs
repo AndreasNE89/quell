@@ -30,10 +30,21 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     sendResponse(null);
     return;
   }
+  if (msg.type === 'overlay:frame') {
+    if (!sender.frameId || !sender.tab?.id || self.cfg.allowlisted || !self.cfg.guard) {
+      sendResponse({ ok: false });
+      return;
+    }
+    chrome.tabs.sendMessage(sender.tab.id, { type: 'overlay:allow', nonce: msg.nonce })
+      .then(() => sendResponse({ ok: true }))
+      .catch(() => sendResponse({ ok: false }));
+    return true;
+  }
   if (msg.type !== 'cosmetic:get') {
     sendResponse(null);
     return;
   }
+  const topHost = sender.tab?.url ? new URL(sender.tab.url).hostname : msg.hostname;
   sendResponse({
     allowlisted: self.cfg.allowlisted,
     hide: [],
@@ -42,6 +53,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     disableGeneric: false,
     disableSpecific: false,
     overlayGuard: self.cfg.guard,
+    topHost,
   });
 });
 self.pageCollect = async () => {
@@ -281,5 +293,33 @@ test('the guard stays off on an allowlisted page and when switched off', async (
     } finally {
       await page.close();
     }
+  }
+});
+
+test('an untrusted iframe cannot forge overlay hits via postMessage (P1-3)', async (t) => {
+  if (skip(t)) return;
+  await sw.evaluate(() => {
+    self.cfg = { allowlisted: false, guard: true };
+    self.hits = [];
+  });
+  const page = await context.newPage();
+  const FORGE_TOP = '<!doctype html><body><iframe id="evil" src="https://evil.test/forge" width="200" height="100"></iframe></body>';
+  const FORGE_IFRAME = `<!doctype html><body><p>Forger</p><script>
+    window.parent.postMessage({ tag: 'stampstack:overlay-ad', v: 1 }, '*');
+    window.parent.postMessage({ tag: 'stampstack:overlay-ad', v: 1, nonce: 'a'.repeat(32) }, '*');
+  </script></body>`;
+  await page.route(/^https:\/\/(site|evil)\.test\//, (route) => {
+    const u = new URL(route.request().url());
+    const body = u.hostname === 'site.test' ? FORGE_TOP : FORGE_IFRAME;
+    return route.fulfill({ contentType: 'text/html; charset=utf-8', body });
+  });
+  try {
+    await page.goto('https://site.test/');
+    await page.waitForTimeout(800);
+    assert.notEqual(await display(page, '#evil'), 'none', 'forged postMessage must not hide the iframe');
+    const hits = await sw.evaluate(() => self.hits);
+    assert.deepEqual(hits, [], 'forged postMessage must never emit guard:hit');
+  } finally {
+    await page.close();
   }
 });

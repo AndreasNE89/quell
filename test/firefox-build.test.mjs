@@ -84,6 +84,7 @@ test('firefoxManifest converts Chrome MV3 manifest cleanly for AMO', () => {
 
   assert.equal(ff.manifest_version, 3);
   assert.equal(ff.name, '__MSG_extNameFirefox__');
+  assert.ok(ff.permissions.includes('alarms'), 'alarms permission preserved in Firefox manifest');
   assert.equal('minimum_chrome_version' in ff, false);
   assert.deepEqual(ff.background, { scripts: ['background.js'], type: 'module' });
   assert.equal('service_worker' in ff.background, false);
@@ -91,6 +92,25 @@ test('firefoxManifest converts Chrome MV3 manifest cleanly for AMO', () => {
   assert.equal(ff.content_scripts.some((c) => c.js?.includes('extpay-bridge.js')), false);
   assert.equal(ff.browser_specific_settings.gecko.id, GECKO_ID);
   assert.deepEqual(ff.browser_specific_settings.gecko.data_collection_permissions, { required: ['none'] });
+});
+
+test('Firefox easylist-china cap keeps fresh zh-* installs within 30,000 static rules (P1-5)', () => {
+  assert.ok(
+    FIREFOX_DNR.OPTIONAL_LIST_MAX_RULES['easylist-china'] <= 3_700,
+    `expected easylist-china cap <= 3700, got ${FIREFOX_DNR.OPTIONAL_LIST_MAX_RULES['easylist-china']}`,
+  );
+  const meta = JSON.parse(readFileSync(join(ROOT, 'src', 'generated', 'meta.json'), 'utf8'));
+  let total = 0;
+  for (const list of meta.lists) {
+    if (!list.enabledByDefault && list.id !== 'easylist-china') continue;
+    const raw = JSON.parse(readFileSync(join(ROOT, 'src', 'generated', list.rulesetFile), 'utf8'));
+    const opt = optimizeRulesetForFirefox(raw, { listId: list.id });
+    total += opt.rules.length;
+  }
+  assert.ok(
+    total <= FIREFOX_DNR.GUARANTEED_MINIMUM_STATIC_RULES,
+    `default + easylist-china (${total}) must fit inside ${FIREFOX_DNR.GUARANTEED_MINIMUM_STATIC_RULES}`,
+  );
 });
 
 test('all 9 locales ship extNameFirefox within AMO 50-character limit', () => {

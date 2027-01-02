@@ -41,10 +41,14 @@ export function scopeOf(
   host: string,
   isTop: boolean,
   ancestorOrigins: ArrayLike<string> | null | undefined,
+  topHostFallback?: string | null,
 ): FrameScope {
   let top: string | null = isTop ? host : null;
   if (!isTop && ancestorOrigins && ancestorOrigins.length) {
     top = hostOfOrigin(ancestorOrigins[ancestorOrigins.length - 1]) || null;
+  }
+  if (!isTop && !top && topHostFallback) {
+    top = topHostFallback.toLowerCase();
   }
   return { host, top, isTop, registered: !!host && (isTop || top === host) };
 }
@@ -69,5 +73,16 @@ export function frameScope(): FrameScope {
   } catch {
     /* not exposed: the top page is unknown */
   }
-  return scopeOf(frameHostOf(location.hostname, origin), isTop, ancestors);
+  // Firefox does not implement location.ancestorOrigins: for same-origin subframes we can still
+  // read window.top.location.hostname synchronously without waiting on the service worker.
+  let topFallback: string | null = null;
+  if (!isTop && !(ancestors && ancestors.length)) {
+    try {
+      const h = window.top?.location?.hostname;
+      if (h) topFallback = h;
+    } catch {
+      /* cross-origin top: unreadable from this frame */
+    }
+  }
+  return scopeOf(frameHostOf(location.hostname, origin), isTop, ancestors, topFallback);
 }

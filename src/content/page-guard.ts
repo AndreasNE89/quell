@@ -45,6 +45,7 @@ import { frameScope } from '../shared/frame-scope.js';
   const getStyle = win.getComputedStyle.bind(win);
   const jsonStringify = JSON.stringify;
   const jsonParse = JSON.parse;
+  const setTimer = win.setTimeout.bind(win);
   const eventGetter = Object.getOwnPropertyDescriptor(win, 'event')?.get;
   const activationOf = (): boolean | null => {
     try {
@@ -56,8 +57,9 @@ import { frameScope } from '../shared/frame-scope.js';
   };
 
   const scope = frameScope();
-  const pageHosts = [scope.host, scope.top];
-  const crossSiteFrame = !scope.isTop && (!scope.top || siteOf(scope.host) !== siteOf(scope.top));
+  let topHost: string | null = scope.top;
+  let pageHosts: (string | null)[] = [scope.host, topHost];
+  let crossSiteFrame = !scope.isTop && (!topHost || siteOf(scope.host) !== siteOf(topHost));
 
   // --- state -------------------------------------------------------------------------------
   const features = { popups: true, notifications: true };
@@ -71,6 +73,9 @@ import { frameScope } from '../shared/frame-scope.js';
     at: number;
     info: ClickInfo;
     layer: HTMLElement | null;
+    defaultPrevented: boolean;
+    /** Held only across the current dispatch / macrotask turn so stopPropagation() still snapshots defaultPrevented. */
+    event: Event | null;
   }
   let lastClick: LastClick | null = null;
   /** Trusted input inside the activation window (Chrome: 5 s). */
@@ -105,6 +110,11 @@ import { frameScope } from '../shared/frame-scope.js';
       return;
     }
     if (ctl.ack) acked = true;
+    if (typeof ctl.topHost === 'string' && ctl.topHost) {
+      topHost = ctl.topHost.toLowerCase();
+      pageHosts = [scope.host, topHost];
+      crossSiteFrame = !scope.isTop && siteOf(scope.host) !== siteOf(topHost);
+    }
     if (typeof ctl.popups === 'boolean' || typeof ctl.notifications === 'boolean') {
       if (typeof ctl.popups === 'boolean') features.popups = ctl.popups;
       if (typeof ctl.notifications === 'boolean') features.notifications = ctl.notifications;
@@ -312,14 +322,30 @@ import { frameScope } from '../shared/frame-scope.js';
     } catch {
       return;
     }
-    lastClick = { at: now(), info: c.info, layer: c.layer };
+    const isClick = e.type === 'click' || e.type === 'auxclick';
+    const clickRecord: LastClick = {
+      at: now(),
+      info: c.info,
+      layer: c.layer,
+      defaultPrevented: e.defaultPrevented === true,
+      event: isClick ? e : null,
+    };
+    lastClick = clickRecord;
+    if (isClick) {
+      // Snapshot defaultPrevented after dispatch completes (even if an element listener called
+      // e.stopPropagation() so onClickBubble never ran) and immediately release the event ref.
+      setTimer(() => {
+        if (clickRecord.event?.defaultPrevented) clickRecord.defaultPrevented = true;
+        clickRecord.event = null;
+      }, 0);
+    }
     if (!features.popups || e.type === 'keydown') return;
     // An invisible full-page link to another site: nothing the user can see is under it, and
     // whatever they meant to click is. Swallow the whole gesture; the next click lands.
     if (trap?.kind !== 'link-trap') return;
     e.stopImmediatePropagation();
     e.preventDefault();
-    if (e.type === 'click' || e.type === 'auxclick') {
+    if (isClick) {
       const link = target.closest('a[href],area[href]') ?? trap.el.closest('a[href],area[href]');
       hide(trap.el);
       armedAt = now();
@@ -328,8 +354,18 @@ import { frameScope } from '../shared/frame-scope.js';
     }
   }
 
+  // Record e.defaultPrevented after page listeners run so async `e.preventDefault(); await ...;
+  // window.open(...)` on an <a href> preserves it once window.event is gone.
+  function onClickBubble(e: Event): void {
+    if (!e.isTrusted || !lastClick) return;
+    if (e.defaultPrevented) lastClick.defaultPrevented = true;
+    if (lastClick.event === e) lastClick.event = null;
+  }
+
   for (const type of GESTURE) listen.call(win, type, onInput, { capture: true });
   listen.call(win, 'keydown', onInput, { capture: true });
+  listen.call(win, 'click', onClickBubble);
+  listen.call(win, 'auxclick', onClickBubble);
 
   // --- window.open -------------------------------------------------------------------------
 
@@ -376,7 +412,10 @@ import { frameScope } from '../shared/frame-scope.js';
         clickedHere: !!recent,
         click: recent?.info ?? null,
         listener: listenerScope(ev),
-        defaultPrevented: ev?.defaultPrevented === true,
+        defaultPrevented:
+          ev?.defaultPrevented === true ||
+          recent?.defaultPrevented === true ||
+          recent?.event?.defaultPrevented === true,
         url: httpHostOf(url) ? url : '',
         pageHosts,
       }),
@@ -424,9 +463,16 @@ import { frameScope } from '../shared/frame-scope.js';
     return fake as unknown as Window;
   }
 
+  // Cross-realm marker (invisible to Object.getOwnPropertyNames/Symbols) so a parent frame's
+  // contentWindow getter never double-wraps a same-origin child frame's own guarded `open`.
+  const GUARDED_OPEN = Symbol.for('stampstack:guardedOpen');
   const nativeOpen = win.open;
   function guardOpen(open: typeof win.open): typeof win.open {
     return new Proxy(open, {
+      get(target, prop, receiver) {
+        if (prop === GUARDED_OPEN) return true;
+        return Reflect.get(target, prop, receiver);
+      },
       apply(target, thisArg, args: unknown[]) {
         if (!features.popups) return Reflect.apply(target, thisArg, args);
         const url = resolveUrl(args[0]);
@@ -451,7 +497,8 @@ import { frameScope } from '../shared/frame-scope.js';
   }
 
   // A pop-under can borrow an untouched window.open from a fresh same-origin iframe before any
-  // content script ran in it. Guard it on the way out.
+  // content script ran in it. Guard it on the way out — unless the child frame already runs its
+  // own page-guard.js (which tracks clicks inside that child frame, not the parent's).
   const patchedChildren = new WeakSet<Window>();
   const cwDesc = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'contentWindow');
   if (cwDesc?.get) {
@@ -466,8 +513,12 @@ import { frameScope } from '../shared/frame-scope.js';
               patchedChildren.add(child);
               try {
                 const childOpen = child.open;
-                // Same origin only (reading .open across origins throws), and not already ours.
-                if (typeof childOpen === 'function' && childOpen !== win.open) {
+                // Same origin only (reading .open across origins throws), and not already guarded.
+                if (
+                  typeof childOpen === 'function' &&
+                  childOpen !== win.open &&
+                  (childOpen as unknown as Record<symbol, unknown>)[GUARDED_OPEN] !== true
+                ) {
                   child.open = guardOpen(childOpen);
                 }
               } catch {

@@ -1059,3 +1059,71 @@ test("site style writes are diffed: unrelated ones cost nothing, color ones win,
     await context.close();
   }
 });
+
+test('P2-12: paid-to-unpaid transition still disarms registered document_start shell via data-stampstack-off', async (t) => {
+  if (skip(t)) return;
+  const stub = `
+    window.__dmResp = { paid: true, apply: true };
+    window.__onMsg = [];
+    Object.defineProperty(window, 'chrome', { configurable: true, value: { runtime: {
+      sendMessage: async () => window.__dmResp,
+      onMessage: { addListener(fn) { window.__onMsg.push(fn); }, removeListener() {} },
+    } } });`;
+  const { context, page } = await open(
+    `<!doctype html><html><head><style>
+      html:where(:not([data-stampstack-off])) { --stampstack-shell: 1; background-color: #1c1c1e !important; }
+      ${LIGHT_PAGE}
+    </style></head><body><p id=p>Hello</p></body></html>`,
+    { init: stub, scripts: `${engine}\n${smart}` },
+  );
+  try {
+    await page.evaluate(() => window.__dms.startDarkModeSmart());
+    await page.waitForFunction(() => document.documentElement.hasAttribute('data-stampstack-ready'));
+    assert.equal(await page.evaluate(() => document.documentElement.hasAttribute('data-stampstack-off')), false);
+
+    // Transition to unpaid (e.g. grace expired in bundle mode): shell is still painting, so it must be disarmed.
+    await page.evaluate(async () => {
+      window.__dmResp = { paid: false, apply: false };
+      await new Promise((resolve) => {
+        for (const fn of window.__onMsg) fn({ type: 'darkmode:refresh' }, {}, resolve);
+      });
+    });
+    assert.equal(
+      await page.evaluate(() => document.documentElement.hasAttribute('data-stampstack-off')),
+      true,
+      'paid->unpaid transition must set data-stampstack-off when shellIsPainting() is true',
+    );
+  } finally {
+    await context.close();
+  }
+});
+
+test('P2-14: Firefox element.openOrClosedShadowRoot fallback darkens closed shadow DOM when chrome.dom is absent', async (t) => {
+  if (skip(t)) return;
+  const { context, page } = await open(
+    `<!doctype html><html><head><style>${LIGHT_PAGE}</style></head><body><x-widget id=w></x-widget></body></html>`,
+    {
+      init: `Object.defineProperty(window, 'chrome', { configurable: true, value: {} });`,
+      scripts: engine,
+    },
+  );
+  try {
+    await page.evaluate(() => {
+      const host = document.getElementById('w');
+      const sr = host.attachShadow({ mode: 'closed' });
+      sr.innerHTML = '<div id="box" style="background:#ffffff;color:#111111">Shadow text</div>';
+      // Simulate Firefox's Element.prototype.openOrClosedShadowRoot content-script getter.
+      Object.defineProperty(host, 'openOrClosedShadowRoot', { get: () => sr, configurable: true });
+      window.__closedRoot = sr;
+    });
+    await start(page);
+    const boxStyles = await page.evaluate(() => {
+      const el = window.__closedRoot.getElementById('box');
+      const cs = getComputedStyle(el);
+      return { backgroundColor: cs.backgroundColor, color: cs.color };
+    });
+    assertReadable(boxStyles, 'closed shadow DOM element via Firefox fallback');
+  } finally {
+    await context.close();
+  }
+});

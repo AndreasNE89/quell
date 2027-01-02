@@ -130,6 +130,7 @@ StampStack is a Manifest V3 ad/tracker blocker.
 Single purpose: Block ads and trackers using Declarative Net Request, cosmetic filters, and scriptlets. Optional related browsing aids: YouTube cleanup toggles and a free dark-mode theme.
 
 Permissions:
+- alarms: schedule local dark-mode start and end transitions without polling
 - declarativeNetRequest: apply packaged EasyList-style rulesets
 - scripting: inject cosmetic CSS and allowlisted scriptlets
 - storage: settings and site allowlist in chrome.storage.local; the ExtensionPay library, kept for people who bought dark mode before it became free, keeps the install date and any earlier license key and purchase email in chrome.storage.sync

@@ -221,6 +221,41 @@ const PAGES = {
         Notification.requestPermission().then((p) => { window.__onClick = p; });
       });
     </script></body>`,
+  '/async-link': `<!doctype html><body style="margin:0">
+    <a id="asyncLink" href="https://site.test/fallback"
+      style="position:absolute;left:20px;top:20px;width:200px;height:40px;display:block">Open async</a>
+    <a id="asyncStop" href="https://site.test/fallback2"
+      style="position:absolute;left:20px;top:80px;width:200px;height:40px;display:block">Open async stop</a>
+    <script>
+      document.getElementById('asyncLink').addEventListener('click', async (e) => {
+        e.preventDefault();
+        await new Promise((r) => setTimeout(r, 30));
+        window.open('https://partner.test/async', '_blank');
+      });
+      document.getElementById('asyncStop').addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        await new Promise((r) => setTimeout(r, 30));
+        window.open('https://partner.test/async-stop', '_blank');
+      });
+    </script></body>`,
+  '/child-frame': `<!doctype html><body style="margin:0">
+    <button id="childBtn" style="position:absolute;left:10px;top:10px;width:180px;height:40px">Open from child</button>
+    <script>
+      document.getElementById('childBtn').addEventListener('click', () => {
+        window.open('https://partner.test/from-child', '_blank');
+      });
+    </script></body>`,
+  '/same-origin-iframe': `<!doctype html><body style="margin:0">
+    <p id="plain" style="margin:0;height:60px">Plain text in parent</p>
+    <iframe id="child" src="https://site.test/child-frame"
+      style="position:absolute;left:0;top:80px;width:300px;height:120px;border:0"></iframe>
+    <script>
+      // Touch contentWindow in parent (would previously double-wrap child.open with parent's lastClick!).
+      document.getElementById('child').addEventListener('load', () => {
+        window.__touched = !!document.getElementById('child').contentWindow;
+      });
+    </script></body>`,
 };
 
 async function setCfg(cfg) {
@@ -406,5 +441,40 @@ test('a site the user already allowed notifications for is untouched', async (t)
   } finally {
     await s.close();
     await context.clearPermissions();
+  }
+});
+
+test('async window.open after e.preventDefault() on <a href> still opens (P1-9)', async (t) => {
+  if (skip(t)) return;
+  await setCfg({});
+  const s = await open('/async-link');
+  try {
+    await s.page.mouse.click(100, 40);
+    assert.equal(await until(async () => s.opened.length, (n) => n >= 1, 3000), 1, 'async link popup');
+    await s.page.mouse.click(100, 100);
+    assert.equal(await until(async () => s.opened.length, (n) => n >= 2, 3000), 2, 'async link with stopPropagation');
+    assert.deepEqual(await hits(), [], 'neither async handled link should report a hit');
+  } finally {
+    await s.close();
+  }
+});
+
+test('parent reading same-origin iframe.contentWindow does not double-wrap child open (P1-9)', async (t) => {
+  if (skip(t)) return;
+  await setCfg({});
+  const s = await open('/same-origin-iframe');
+  try {
+    await until(() => s.page.evaluate(() => window.__touched === true), (v) => v, 3000);
+    // Click plain text in parent so parent.lastClick is { kind: 'plain' }, then click the button inside the child iframe.
+    await s.page.mouse.click(50, 20);
+    await s.page.mouse.click(80, 110);
+    assert.equal(
+      await until(async () => s.opened.length, (n) => n >= 1, 3000),
+      1,
+      'child button popup must not be blocked by parent lastClick',
+    );
+    assert.deepEqual(await hits(), []);
+  } finally {
+    await s.close();
   }
 });

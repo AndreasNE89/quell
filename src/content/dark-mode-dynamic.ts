@@ -864,7 +864,9 @@ function shadowOf(el: Element): ShadowRoot | null {
   if (!el.localName.includes('-')) return null;
   try {
     const api = (globalThis as { chrome?: typeof chrome }).chrome?.dom?.openOrClosedShadowRoot;
-    return (api && el instanceof HTMLElement ? api(el) : null) ?? null;
+    if (api) return (el instanceof HTMLElement ? api(el) : null) ?? null;
+    // Firefox exposes openOrClosedShadowRoot directly on Element in content scripts.
+    return (el as Element & { openOrClosedShadowRoot?: ShadowRoot | null }).openOrClosedShadowRoot ?? null;
   } catch {
     return null;
   }

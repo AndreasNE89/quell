@@ -17,7 +17,6 @@ import { ProceduralRunner, type ProceduralRuleInput } from './procedural-runner.
 import {
   applyYoutubeFeatures,
   watchYoutubeSpa,
-  watchYoutubeCalmStorage,
   isYoutubeHost,
   stopYoutubeFeatures,
 } from './youtube-ui.js';
@@ -117,7 +116,7 @@ function bootstrapYoutube(host: string): void {
   watchYoutubeSpa(() => youtubeOpts);
   // Segments come from the worker (requestSegmentsFromWorker), which tells no answer from none.
   startSponsorBlock({ getOpts: () => youtubeOpts });
-  teardowns.push(stopYoutubeFeatures, stopSponsorBlock, watchYoutubeCalmStorage(host));
+  teardowns.push(stopYoutubeFeatures, stopSponsorBlock);
   onYoutubeStorageChanged(host);
   void refreshYoutubeOpts(host);
 }
@@ -233,9 +232,12 @@ function fetchCosmetics(refetch: boolean): Promise<CosmeticResponse | null> {
 }
 
 function applyCosmetics(resp: CosmeticResponse): void {
+  const topHost = typeof resp.topHost === 'string' && resp.topHost ? resp.topHost : null;
   // Script patches, not element hiding: they follow their own switches, also on a page whose
   // element hiding is off. No answer for them (an older worker) leaves them as registered.
-  if (resp.pageGuards) setPageGuards(resp.pageGuards.popups === true, resp.pageGuards.notifications === true);
+  if (resp.pageGuards) {
+    setPageGuards(resp.pageGuards.popups === true, resp.pageGuards.notifications === true, topHost);
+  }
   if (resp.allowlisted) {
     currentHide = [];
     injectSpecificCss([], []);
@@ -243,7 +245,7 @@ function applyCosmetics(resp: CosmeticResponse): void {
     setOverlayGuard(false);
     return;
   }
-  setOverlayGuard(resp.overlayGuard === true);
+  setOverlayGuard(resp.overlayGuard === true, topHost);
   currentHide = Array.isArray(resp.hide) ? resp.hide : [];
   injectSpecificCss(currentHide, Array.isArray(resp.unhide) ? resp.unhide : []);
 

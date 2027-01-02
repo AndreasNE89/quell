@@ -26,7 +26,7 @@ const htmlText = (rel) =>
 
 const LOCAL_ONLY = /local[- ]only|locally only|allowlist only|settings (?:and|\/) (?:site )?allowlist only/i;
 
-test('the privacy policy and permission notes disclose ExtensionPay\'s synced storage', () => {
+test('the privacy policy and permission notes disclose ExtensionPay\'s synced storage and alarms', () => {
   const docs = {
     'docs/privacy-policy.html': htmlText('docs/privacy-policy.html'),
     'docs/privacy-policy.md': read('docs/privacy-policy.md'),
@@ -35,12 +35,16 @@ test('the privacy policy and permission notes disclose ExtensionPay\'s synced st
   for (const [file, text] of Object.entries(docs)) {
     assert.match(text, /chrome\.storage\.sync/, `${file} does not mention chrome.storage.sync`);
     assert.match(text, /ExtensionPay/, file);
+    assert.match(text, /\balarms\b/, `${file} does not document alarms permission`);
     assert.doesNotMatch(text, LOCAL_ONLY, `${file} still calls storage local-only`);
   }
   // Each policy's storage permission line points at the synced storage too.
   assert.match(docs['docs/privacy-policy.html'], /storage — [^.]*synced storage/);
   assert.match(docs['docs/privacy-policy.md'], /\| `storage` \|[^\n]*synced storage/);
   assert.match(docs['store/PERMISSIONS.md'], /## storage\n\n[^\n]*chrome\.storage\.sync/);
+  assert.match(docs['docs/privacy-policy.html'], /alarms — /);
+  assert.match(docs['docs/privacy-policy.md'], /\| `alarms` \|/);
+  assert.match(docs['store/PERMISSIONS.md'], /## alarms\n\n/);
 });
 
 test('the html policy and its markdown source say the same thing where it matters', () => {
@@ -52,12 +56,15 @@ test('the html policy and its markdown source say the same thing where it matter
   assert.equal(updated(md), updated(html), 'the two policies carry different "Last updated" dates');
   for (const phrase of [
     'not synced to your other browsers',
-    'normal and Incognito windows',
+    'normal and private/Incognito windows',
     'It always records the date the extension was installed',
     'here or in another browser that shares your browser sync',
     'It never contains the text of your filters',
-    'if an earlier dark-mode purchase is restored, that count is raised',
+    'if an earlier dark-mode purchase is restored on Chrome/Edge, that count is raised',
     'nothing in StampStack is for sale',
+    'The Firefox edition includes no payment library at all',
+    'The Firefox edition does not include ExtensionPay and never uses synced storage',
+    'the page address carries only the extension name (no version or language)',
   ]) {
     assert.ok(html.includes(phrase), `html lacks "${phrase}"`);
     assert.ok(md.includes(phrase), `md lacks "${phrase}"`);

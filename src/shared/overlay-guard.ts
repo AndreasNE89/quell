@@ -174,11 +174,24 @@ export function scoreInjected(f: InjectedFeatures): OverlayVerdict {
 /** postMessage payload a blanked ad frame sends to its parent's content script. */
 export const OVERLAY_MESSAGE_TAG = 'stampstack:overlay-ad';
 
-export function isOverlayMessage(data: unknown): boolean {
+const OVERLAY_NONCE_RE = /^[0-9a-f]{32}$/;
+
+export function isOverlayNonce(x: unknown): x is string {
+  return typeof x === 'string' && OVERLAY_NONCE_RE.test(x);
+}
+
+export interface OverlayMessage {
+  tag: typeof OVERLAY_MESSAGE_TAG;
+  v: 1;
+  nonce: string;
+}
+
+export function isOverlayMessage(data: unknown): data is OverlayMessage {
   return (
     !!data &&
     typeof data === 'object' &&
     (data as { tag?: unknown }).tag === OVERLAY_MESSAGE_TAG &&
-    (data as { v?: unknown }).v === 1
+    (data as { v?: unknown }).v === 1 &&
+    isOverlayNonce((data as { nonce?: unknown }).nonce)
   );
 }

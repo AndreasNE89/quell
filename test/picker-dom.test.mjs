@@ -61,7 +61,7 @@ const CHROME_STUB = `
     i18n: { getMessage: () => '' },
   };`;
 
-async function open(body) {
+async function open(body, origin = ORIGIN) {
   const page = await browser.newPage({ viewport: { width: 1000, height: 800 } });
   await page.route('**/*', (route) =>
     route.fulfill({
@@ -69,7 +69,7 @@ async function open(body) {
       body: `<!doctype html><html><head><script>${CHROME_STUB}</script></head><body>${body}</body></html>`,
     }),
   );
-  await page.goto(`${ORIGIN}/`);
+  await page.goto(`${origin}/`);
   return page;
 }
 
@@ -265,6 +265,27 @@ test('attribute values with backslashes and newlines stay valid CSS (B19)', asyn
       return [sheet.cssRules.length, document.querySelectorAll(sel).length];
     }, selector);
     assert.deepEqual(count, [1, 1], selector);
+  } finally {
+    await page.close();
+  }
+});
+
+test('picker preserves www. on multi-tenant suffixes and skips unsafe selector characters (P1-6)', async (t) => {
+  if (skip(t)) return;
+  const page = await open(
+    `<section class="promo-wrap"><div class="css-1a2b3c" style="height:60px">ad</div></section>`,
+    'https://www.github.io',
+  );
+  try {
+    await page.evaluate(() =>
+      document.querySelector('.css-1a2b3c').setAttribute('aria-label', 'Close <Ad> {1} /*x*/'),
+    );
+    await startPicker(page);
+    await pickAt(page, '.css-1a2b3c');
+    const [line] = await added(page);
+    assert.ok(line.startsWith('www.github.io##'), `must keep www.github.io, got: ${line}`);
+    const sel = line.slice('www.github.io##'.length);
+    assert.doesNotMatch(sel, /[<{}]|\/\*/, `unsafe characters must be skipped, got: ${sel}`);
   } finally {
     await page.close();
   }

@@ -22,11 +22,13 @@ export const FIREFOX_DNR = Object.freeze({
   MAX_NUMBER_OF_REGEX_RULES: 1_000,
   // AMO addons-linter hard limit is 4 MiB (4,194,304 B); keep comfortable margin.
   MAX_JSON_BYTES: 3_500_000,
-  // Default cap on single-path rules retained in oversized optional lists (phishing-filter)
-  // so enabling both EasyList Cookie and Phishing alongside all 7 default lists still fits
-  // inside Firefox's 30,000 static-rule ceiling.
+  // Default cap on single-path rules retained in oversized optional lists (phishing-filter,
+  // easylist-china) so enabling optional lists — including fresh zh-* locale installs that
+  // auto-enable easylist-china alongside all 7 default lists (26,210 rules) — still fits inside
+  // Firefox's 30,000 static-rule ceiling.
   OPTIONAL_LIST_MAX_RULES: Object.freeze({
     'phishing-filter': 1_550,
+    'easylist-china': 3_700,
   }),
 });
 

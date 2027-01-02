@@ -20,6 +20,8 @@ import { frameScope } from '../shared/frame-scope.js';
 import type { Message } from '../shared/types.js';
 
 let token: string | null = null;
+/** Authoritative top-level host from CosmeticResponse (for cross-origin subframes on Firefox). */
+let knownTopHost: string | null = null;
 /** Switches decided before the token arrived. */
 let pendingCtl: GuardCtl = {};
 let started = false;
@@ -64,7 +66,7 @@ export function reportGuardHit(
   const msg: Message = {
     type: 'guard:hit',
     kind,
-    topHost: frameScope().top,
+    topHost: frameScope().top || knownTopHost,
     ...(offenderHost ? { offenderHost } : {}),
     ...(self ? { self: true } : {}),
     ...(learnable === false ? { learnable: false } : {}),
@@ -122,7 +124,12 @@ export function startGuardRelay(): () => void {
   return detach;
 }
 
-/** The worker's answer for this page (cosmetic:get's `pageGuards`). */
-export function setPageGuards(popups: boolean, notifications: boolean): void {
-  sendCtl({ popups, notifications });
+/** The worker's answer for this page (cosmetic:get's `pageGuards` and authoritative `topHost`). */
+export function setPageGuards(
+  popups: boolean,
+  notifications: boolean,
+  topHost?: string | null,
+): void {
+  if (typeof topHost === 'string' && topHost) knownTopHost = topHost.toLowerCase();
+  sendCtl({ popups, notifications, ...(knownTopHost ? { topHost: knownTopHost } : {}) });
 }

@@ -141,6 +141,7 @@ export async function bootServiceWorker({
   registerDelay = 0,
   missingFiles = [],
   packageJson = (_path, value) => value,
+  omitAlarms = false,
 }) {
   const { stubDir, bundle, packageFiles } = await prepare();
   const fetched = [];
@@ -169,6 +170,10 @@ export async function bootServiceWorker({
   let listener = null;
   const installed = [];
   const started = [];
+  const tabRemoved = [];
+  const alarmListeners = [];
+  const scheduledAlarms = new Map();
+  const alarmLog = [];
   const executed = [];
   const registerLog = [];
   const rulesetCalls = [];
@@ -351,9 +356,31 @@ export async function bootServiceWorker({
         tabMessages.push({ tabId, msg: structuredClone(msg), opts });
         return Promise.resolve(tabMessage(tabId, msg, opts));
       },
-      onRemoved: noopEvent(),
+      onRemoved: { addListener: (fn) => tabRemoved.push(fn), removeListener() {} },
       onUpdated: noopEvent(),
     },
+    ...(omitAlarms
+      ? {}
+      : {
+          alarms: {
+            create: async (name, info) => {
+              activity++;
+              scheduledAlarms.set(name, structuredClone(info));
+              alarmLog.push({ op: 'create', name, info: structuredClone(info) });
+            },
+            clear: async (name) => {
+              activity++;
+              const had = scheduledAlarms.delete(name);
+              alarmLog.push({ op: 'clear', name });
+              return had;
+            },
+            get: async (name) => {
+              const info = scheduledAlarms.get(name);
+              return info ? { name, scheduledTime: info.when ?? 0 } : undefined;
+            },
+            onAlarm: { addListener: (fn) => alarmListeners.push(fn), removeListener() {} },
+          },
+        }),
     action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {} },
     management: { getSelf: async () => ({ installType: 'normal' }) },
     commands: { onCommand: noopEvent() },
@@ -419,6 +446,18 @@ export async function bootServiceWorker({
       live();
       for (const fn of started) fn();
     },
+    removeTab: (tabId) => {
+      live();
+      for (const fn of tabRemoved) fn(tabId, { windowId: 1, isWindowClosing: false });
+    },
+    fireAlarm: (name) => {
+      live();
+      const info = scheduledAlarms.get(name);
+      scheduledAlarms.delete(name);
+      for (const fn of alarmListeners) fn({ name, scheduledTime: info?.when ?? Date.now() });
+    },
+    alarms: () => Object.fromEntries(scheduledAlarms),
+    alarmLog: () => alarmLog,
     settings: () => store['stampstack.settings'],
     local: () => store,
     localAccess: () => localAccess,

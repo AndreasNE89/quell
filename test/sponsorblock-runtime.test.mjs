@@ -10,12 +10,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { rmSync } from 'node:fs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const outfile = join(tmpdir(), `stampstack-sb-runtime-${process.pid}.mjs`);
+let bundleText = '';
 let copies = 0;
 const realNow = Date.now;
 
 before(async () => {
-  await build({
+  const out = await build({
     stdin: {
       contents: `export * from './src/content/sponsorblock.ts';`,
       resolveDir: ROOT,
@@ -24,20 +24,23 @@ before(async () => {
     bundle: true,
     format: 'esm',
     platform: 'neutral',
-    outfile,
+    write: false,
     logLevel: 'silent',
   });
+  bundleText = out.outputFiles[0].text;
 });
 
 after(() => {
   Date.now = realNow;
   delete globalThis.chrome;
-  rmSync(outfile, { force: true });
 });
 
 /** A module instance of its own: no state carried over from another test. */
 function freshModule() {
-  return import(`${pathToFileURL(outfile).href}?copy=${++copies}`);
+  return import(
+    'data:text/javascript;base64,' +
+      Buffer.from(`/* copy ${++copies} */\n${bundleText}`).toString('base64')
+  );
 }
 
 function fakeElement() {
@@ -652,4 +655,53 @@ test('does not skip while player video id disagrees with the URL video id', asyn
   linkHref = 'https://www.youtube.com/watch?v=BBBBBBBBBBB';
   page2.tick();
   assert.deepEqual(page2.video.seeks, [[10.5, 20]], 'skips once title link matches URL');
+});
+
+test('MSE snap-back preserves original Undo timestamp and suppresses after 1 repeat seek (P2-11)', async () => {
+  const sb = await freshModule();
+  const page = fakePage('https://www.youtube.com/watch?v=AAAAAAAAAAA', { video: fakeVideo({ duration: 600 }) });
+  const seg = { category: 'sponsor', actionType: 'skip', segment: [10, 20], UUID: 'mse-1' };
+  sb.startSponsorBlock({ getOpts: () => opts(), fetchSegments: fetcher(() => [seg]) });
+  await flush();
+
+  // First skip at t = 10.5 -> 20.
+  page.video.t = 10.5;
+  page.tick();
+  assert.deepEqual(page.video.seeks, [[10.5, 20]]);
+
+  // Small MSE keyframe snap-back (< 0.5s, so rewind detector does not trigger): t = 19.8.
+  page.video.t = 19.8;
+  page.tick();
+  assert.deepEqual(page.video.seeks, [[10.5, 20], [19.8, 20]], 'one repeat seek allowed');
+
+  // Another MSE snap-back to 19.8 must be suppressed (no infinite loop!).
+  page.video.t = 19.8;
+  page.tick();
+  assert.equal(page.video.seeks.length, 2, 'must suppress after 1 repeat seek');
+
+  // Clicking Undo must jump back to original pre-skip 10.5, NOT 19.8.
+  const toast = page.root.children.at(-1);
+  const undo = toast.children.find((c) => c.type === 'button');
+  for (const f of undo.listeners.click) f();
+  assert.deepEqual(page.video.seeks.at(-1), [19.8, 10.5], 'Undo must restore original from timestamp');
+});
+
+test('clamped outro segment suppresses immediately on first skip so snap-back never loops (P2-11)', async () => {
+  const sb = await freshModule();
+  const page = fakePage('https://www.youtube.com/watch?v=AAAAAAAAAAA', { video: fakeVideo({ duration: 600 }) });
+  const outro = { category: 'outro', actionType: 'skip', segment: [580, 600], UUID: 'outro-1' };
+  sb.startSponsorBlock({
+    getOpts: () => opts({ sponsorBlockCategories: ['outro'] }),
+    fetchSegments: fetcher(() => [outro]),
+  });
+  await flush();
+
+  page.video.t = 580.5;
+  page.tick();
+  assert.deepEqual(page.video.seeks, [[580.5, 599.75]]);
+
+  // Even a tiny snap-back to 599.5 must NOT re-seek because end was clamped to duration - 0.25.
+  page.video.t = 599.5;
+  page.tick();
+  assert.equal(page.video.seeks.length, 1, 'clamped outro must not re-seek on snap-back');
 });

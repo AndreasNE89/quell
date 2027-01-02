@@ -108,8 +108,9 @@ test('SS-M6: dark mode preview multi-tenant scoping, stop preview, shadow shell 
   assert.equal(dp.darkPreviewCovers(wp, 'blog.wordpress.com', T0 + 1000), false);
 
   const smartSrc = readFileSync(join(ROOT, 'src/content/dark-mode-smart.ts'), 'utf8');
-  assert.match(smartSrc, /if \(data\?\.paid\)/);
-  assert.match(smartSrc, /removeAttribute\('data-stampstack-off'\)/);
+  assert.match(smartSrc, /if \(isTopFrame\(\) && shellIsPainting\(\)\)/);
+  assert.match(smartSrc, /setAttribute\('data-stampstack-off', ''\)/);
+  assert.doesNotMatch(smartSrc, /if \(data\?\.paid\)\s*\{/);
 
   const dynSrc = readFileSync(join(ROOT, 'src/content/dark-mode-dynamic.ts'), 'utf8');
   assert.match(dynSrc, /stopDynamicDark\(\): void \{\s*pausedForPrint = false;\s*if \(!active\) return;/);

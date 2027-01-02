@@ -2,7 +2,6 @@
 // Driven by settings toggles from the popup/options page.
 
 import type { Settings, YoutubeCalmSettings, YoutubeOptionsData } from '../shared/types.js';
-import { STORAGE_KEY } from '../shared/constants.js';
 import { enabledSponsorCategories } from '../shared/sponsorblock.js';
 import { isSiteAllowlisted } from '../shared/site-rules.js';
 import { resolveSiteFix, fixDisablesCosmetics, fixDisablesScriptlets } from '../shared/site-fix.js';
@@ -216,32 +215,6 @@ function applyYtCalm(opts: YoutubeOptionsData): void {
     (document.head || document.documentElement).appendChild(el);
   }
   el.textContent = CALM_CSS;
-}
-
-/**
- * Listen for `chrome.storage.onChanged` updates on YouTube so Calm-Mode toggles apply
- * immediately without reloading. Returns a teardown function.
- */
-export function watchYoutubeCalmStorage(host: string = location.hostname): () => void {
-  if (!isYoutubeHost(host)) return () => {};
-  try {
-    const onChanged = (changes: Record<string, chrome.storage.StorageChange>, area: string): void => {
-      if (area !== 'local' || !changes[STORAGE_KEY]) return;
-      const next = changes[STORAGE_KEY].newValue as Partial<Settings> | undefined;
-      if (!next || typeof next !== 'object') return;
-      applyYtCalm(youtubeOptsFromSettings(next, host));
-    };
-    chrome.storage.onChanged.addListener(onChanged);
-    return () => {
-      try {
-        chrome.storage.onChanged.removeListener(onChanged);
-      } catch {
-        /* context torn down */
-      }
-    };
-  } catch {
-    return () => {};
-  }
 }
 
 function isShortsPath(pathname: string = location.pathname): boolean {

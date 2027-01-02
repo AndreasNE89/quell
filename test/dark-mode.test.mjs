@@ -10,8 +10,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 let mod;
 
 before(async () => {
-  const outfile = join(tmpdir(), `quell-dark-mode-${process.pid}.mjs`);
-  await build({
+  const out = await build({
     stdin: {
       contents: `export {
   isLicenseEffectivelyPaid,
@@ -22,6 +21,8 @@ before(async () => {
   isExtensionRestrictedHostname,
   isDarkModeInjectibleUrl,
   licenseChangeIsVisible,
+  isWithinDarkSchedule,
+  nextDarkScheduleBoundaryMs,
 } from './src/shared/dark-mode.js';
 export { LICENSE_GRACE_MS, LICENSE_FUTURE_SKEW_MS } from './src/shared/constants.js';`,
       resolveDir: ROOT,
@@ -30,16 +31,10 @@ export { LICENSE_GRACE_MS, LICENSE_FUTURE_SKEW_MS } from './src/shared/constants
     bundle: true,
     format: 'esm',
     platform: 'neutral',
-    outfile,
+    write: false,
+    logLevel: 'silent',
   });
-  mod = await import(`${pathToFileURL(outfile).href}?t=${Date.now()}`);
-  process.on('exit', () => {
-    try {
-      rmSync(outfile);
-    } catch {
-      /* ignore */
-    }
-  });
+  mod = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
 });
 
 test('should treat unpaid license as not paid', () => {
@@ -267,4 +262,50 @@ test('the engine lifts the scrim on both completion and shutdown', () => {
   assert.match(src, /function scrimFallback[\s\S]{0,400}liftScrim\(\)/);
   // Shutdown must not wait for a timer.
   assert.match(src, /stopDynamicDark\(\): void \{[\s\S]{0,200}liftScrim\(\)/);
+});
+
+test('nextDarkScheduleBoundaryMs finds the exact flip minute across DST spring-forward and fall-back (P1-4)', () => {
+  const MIN = 60_000;
+  // Model America/New_York spring-forward: 2026-03-08 01:59 EST (-5h) -> 03:00 EDT (-4h) at UTC 07:00.
+  const springUtc = Date.UTC(2026, 2, 8, 7, 0, 0);
+  const springLocalMin = (ms) => {
+    const offsetMin = ms < springUtc ? -300 : -240;
+    const total = Math.floor(ms / MIN) + offsetMin;
+    return ((total % 1440) + 1440) % 1440;
+  };
+  // Schedule 20:00 -> 02:30: at 01:30 EST (UTC 06:30) it is active; 02:30 does not exist so
+  // active flips to false at 03:00 EDT (UTC 07:00), NOT 03:30 EDT (UTC 07:30).
+  const bSpring = mod.nextDarkScheduleBoundaryMs(
+    { enabled: true, start: '20:00', end: '02:30' },
+    new Date(Date.UTC(2026, 2, 8, 6, 30, 0)),
+    springLocalMin,
+  );
+  assert.equal(bSpring, springUtc);
+
+  // Schedule 02:15 -> 02:45 lies completely inside the skipped hour: must find tomorrow's 02:15 EDT (UTC 06:15).
+  const bSkipped = mod.nextDarkScheduleBoundaryMs(
+    { enabled: true, start: '02:15', end: '02:45' },
+    new Date(Date.UTC(2026, 2, 8, 6, 30, 0)),
+    springLocalMin,
+  );
+  assert.equal(bSkipped, Date.UTC(2026, 2, 9, 6, 15, 0));
+
+  // Model America/New_York fall-back: 2026-11-01 01:59 EDT (-4h) -> 01:00 EST (-5h) at UTC 06:00.
+  const fallUtc = Date.UTC(2026, 10, 1, 6, 0, 0);
+  const fallLocalMin = (ms) => {
+    const offsetMin = ms < fallUtc ? -240 : -300;
+    const total = Math.floor(ms / MIN) + offsetMin;
+    return ((total % 1440) + 1440) % 1440;
+  };
+  const fallSched = { enabled: true, start: '01:30', end: '07:00' };
+  // At 01:45 EDT (UTC 05:45), active is true; when clock falls back to 01:00 EST (UTC 06:00), active flips to false!
+  assert.equal(
+    mod.nextDarkScheduleBoundaryMs(fallSched, new Date(Date.UTC(2026, 10, 1, 5, 45, 0)), fallLocalMin),
+    fallUtc,
+  );
+  // At 01:15 EST (UTC 06:15), active is false; at second 01:30 EST (UTC 06:30), active flips back to true!
+  assert.equal(
+    mod.nextDarkScheduleBoundaryMs(fallSched, new Date(Date.UTC(2026, 10, 1, 6, 15, 0)), fallLocalMin),
+    Date.UTC(2026, 10, 1, 6, 30, 0),
+  );
 });

@@ -109,6 +109,7 @@ import {
   parseGuardHit,
   type GuardHitCounts,
 } from '../shared/page-guard.js';
+import { isOverlayNonce } from '../shared/overlay-guard.js';
 import {
   LEARN_MAX_DOMAINS,
   LEARN_TTL_MS,
@@ -535,22 +536,18 @@ async function syncRulesets(settings: Settings): Promise<void> {
   if (disable.length) {
     try {
       await chrome.declarativeNetRequest.updateEnabledRulesets({ disableRulesetIds: disable });
+      for (const id of disable) liveSet.delete(id);
     } catch (e) {
       console.error('[StampStack] disable rulesets failed', e);
     }
   }
 
   // Enable wanted rulesets. We ship well past the 30k guaranteed minimum, so the extra rules
-  // draw from a global pool shared with every other installed extension. If that pool is
-  // exhausted, enabling the full set THROWS and would leave the user with zero blocking.
-  // Degrade gracefully: leave out the largest ruleset until the rest fit (the built-in seed is
-  // never left out), so a tight pool costs coverage rather than all protection. Self-heals —
-  // every sync asks again, so a list left out comes back once the pool frees up.
-  //
-  // Only lists that are not live yet are candidates: a live list already holds its share, so
-  // leaving it out of an enable call changes nothing (the old loop "dropped" live lists and
-  // logged it every wake). Chrome says how much room is left, so a pool that cannot fit a list
-  // costs one query per wake rather than a refused call and a warning.
+  // draw from a global pool shared with every other installed extension (and Firefox enforces
+  // a hard 30k per-extension ceiling). Select the winning subset across the ENTIRE `want` set
+  // against DROP_PRIORITY and totalRoom = room + liveWantedRules, evicting lower-priority live
+  // lists before enabling higher-priority winners so results are deterministic regardless of
+  // toggle order.
   const ruleCount = (id: string): number => META.lists.find((l) => l.id === id)?.ruleCount ?? 0;
   const DROP_PRIORITY = [
     'cjx-annoyance',
@@ -568,7 +565,6 @@ async function syncRulesets(settings: Settings): Promise<void> {
     const idx = DROP_PRIORITY.indexOf(id);
     return idx >= 0 ? idx : 3.5;
   };
-  let pending = want.filter((id) => !liveSet.has(id));
   const nextDroppable = (ids: string[]): string | null => {
     const droppable = ids.filter((id) => id !== 'quell-seed');
     if (!droppable.length) return null;
@@ -586,29 +582,56 @@ async function syncRulesets(settings: Settings): Promise<void> {
   } catch {
     room = null;
   }
+  const liveWanted = want.filter((id) => liveSet.has(id));
+  const liveWantedRules = liveWanted.reduce((n, id) => n + ruleCount(id), 0);
+  let winners = [...want];
   if (room != null) {
-    while (pending.reduce((n, id) => n + ruleCount(id), 0) > room) {
-      const drop = nextDroppable(pending);
+    const totalRoom = room + liveWantedRules;
+    while (winners.reduce((n, id) => n + ruleCount(id), 0) > totalRoom) {
+      const drop = nextDroppable(winners);
       if (!drop) break;
-      pending = pending.filter((id) => id !== drop);
+      winners = winners.filter((id) => id !== drop);
     }
   }
-  while (pending.length) {
+  const evict = liveWanted.filter((id) => !winners.includes(id));
+  if (evict.length) {
     try {
-      await chrome.declarativeNetRequest.updateEnabledRulesets({ enableRulesetIds: pending });
+      await chrome.declarativeNetRequest.updateEnabledRulesets({ disableRulesetIds: evict });
+      for (const id of evict) liveSet.delete(id);
+    } catch (e) {
+      console.error('[StampStack] evict rulesets failed', e);
+    }
+  }
+  let toEnable = winners.filter((id) => !liveSet.has(id));
+  while (toEnable.length) {
+    try {
+      await chrome.declarativeNetRequest.updateEnabledRulesets({ enableRulesetIds: toEnable });
+      for (const id of toEnable) liveSet.add(id);
       break;
     } catch (e) {
-      const drop = nextDroppable(pending);
+      const drop = nextDroppable(winners);
       if (!drop) {
         console.error('[StampStack] updateEnabledRulesets failed for the minimal set', e);
-        pending = [];
         break;
       }
-      pending = pending.filter((id) => id !== drop);
+      winners = winners.filter((id) => id !== drop);
+      if (liveSet.has(drop)) {
+        try {
+          await chrome.declarativeNetRequest.updateEnabledRulesets({ disableRulesetIds: [drop] });
+          liveSet.delete(drop);
+        } catch (de) {
+          console.error('[StampStack] evict ruleset failed', de);
+          const dropPending = nextDroppable(toEnable);
+          if (!dropPending) break;
+          winners = winners.filter((id) => id !== dropPending);
+          toEnable = toEnable.filter((id) => id !== dropPending);
+          continue;
+        }
+      }
+      toEnable = winners.filter((id) => !liveSet.has(id));
     }
   }
-  const loaded = new Set([...liveSet, ...pending]);
-  await noteRefusedLists(want.filter((id) => !loaded.has(id)));
+  await noteRefusedLists(want.filter((id) => !liveSet.has(id)));
 }
 
 /** Log a refused set once per change, not on every wake that finds the pool still full. */
@@ -1045,29 +1068,47 @@ async function removeLegacyScriptlets(): Promise<void> {
  * Paid dark mode — independent of pause/allowlist cosmetics.
  * Global on → register with force-off excludes; global off → force-on matches only.
  */
-let darkScheduleTick: ReturnType<typeof setTimeout> | null = null;
-function scheduleDarkBoundarySync(active: boolean): void {
-  if (darkScheduleTick !== null) {
-    clearTimeout(darkScheduleTick);
-    darkScheduleTick = null;
+const DARK_MODE_ALARM_NAME = 'darkmode-boundary';
+/** Last synced global active state (paid && darkModeEnabled && within schedule); null before first sync. */
+let lastGlobalActive: boolean | null = null;
+
+function scheduleDarkBoundaryAlarm(paid: boolean, settings: Settings, now: Date = new Date()): void {
+  const alarms = chrome.alarms;
+  if (!alarms) return;
+  const schedule = normalizeDarkModeSchedule(settings.darkModeSchedule);
+  const nextBoundaryAt =
+    paid && settings.darkModeEnabled && schedule.enabled
+      ? nextDarkScheduleBoundaryMs(schedule, now)
+      : null;
+  if (nextBoundaryAt == null) {
+    void Promise.resolve(alarms.clear(DARK_MODE_ALARM_NAME)).catch(() => {});
+    return;
   }
-  if (!active) return;
-  const delayMs = Math.max(1000, 60_500 - (Date.now() % 60_000));
-  darkScheduleTick = setTimeout(() => {
-    darkScheduleTick = null;
-    void loadLicense().then((lic) => syncDarkModeNow(lic)).catch(() => {});
-  }, delayMs);
-  (darkScheduleTick as unknown as { unref?: () => void }).unref?.();
+  void Promise.resolve(alarms.create(DARK_MODE_ALARM_NAME, { when: nextBoundaryAt })).catch(() => {});
 }
+
+chrome.alarms?.onAlarm?.addListener((alarm) => {
+  if (alarm.name !== DARK_MODE_ALARM_NAME) return;
+  // Capture synchronously before init('wake') or loadLicense resolves so a cold alarm wake knows
+  // it must notify open tabs, while a warm redundant firing does not refresh unnecessarily.
+  const prev = lastGlobalActive;
+  void loadLicense()
+    .then(async (lic) => {
+      const next = await withSettings((s) => syncDarkModeScripts(s, lic));
+      if (prev === null || next !== prev) void refreshDarkModeInOpenTabs();
+    })
+    .catch(() => {});
+});
 
 async function syncDarkModeScripts(
   settings: Settings,
   license: LicenseState = defaultLicense(),
-): Promise<void> {
+): Promise<boolean> {
   const paid = isDarkModeUnlocked(isLicenseEffectivelyPaid(license));
   const schedule = normalizeDarkModeSchedule(settings.darkModeSchedule);
-  scheduleDarkBoundarySync(paid && settings.darkModeEnabled && schedule.enabled);
-  const globalActive = settings.darkModeEnabled && isWithinDarkSchedule(schedule);
+  const now = new Date();
+  scheduleDarkBoundaryAlarm(paid, settings, now);
+  const globalActive = settings.darkModeEnabled && isWithinDarkSchedule(schedule, now);
   const forceOffExclude = [
     ...new Set(hostsWithForceOff(settings.darkModeSiteOverrides).flatMap(darkModeHostPatterns)),
   ];
@@ -1100,6 +1141,7 @@ async function syncDarkModeScripts(
   };
 
   const globalOn = paid && globalActive;
+  lastGlobalActive = globalOn;
   await settleEach('syncDarkModeScripts', [
     [globalScript.id, syncOneRegisteredScript(globalScript, globalOn)],
     // When global is on, force-on hosts are already covered; only need force script when global off.
@@ -1111,6 +1153,7 @@ async function syncDarkModeScripts(
       ),
     ],
   ]);
+  return globalOn;
 }
 
 /** How long one tab gets to take a broadcast before the worker stops waiting on it. */
@@ -1199,13 +1242,9 @@ function refreshCosmeticsInOpenTabs(): Promise<void> {
   return broadcastToTabs({ type: 'cosmetic:refresh' }).catch(() => {});
 }
 
-/** YouTube pages re-read their options (youtube:getOptions) after something they follow changed. */
+/** YouTube pages and embedded players re-read their options (youtube:getOptions) after a change. */
 function refreshYoutubeInOpenTabs(): Promise<void> {
-  return broadcastToTabs({ type: 'youtube:refresh' }, [
-    '*://*.youtube.com/*',
-    '*://*.youtube-nocookie.com/*',
-    '*://*.youtubekids.com/*',
-  ]).catch(() => {});
+  return broadcastToTabs({ type: 'youtube:refresh' }).catch(() => {});
 }
 
 /**
@@ -1638,7 +1677,10 @@ async function bumpTotal(): Promise<void> {
   }, 5000);
 }
 
-chrome.tabs.onRemoved.addListener((tabId) => tabBlocked.delete(tabId));
+chrome.tabs.onRemoved.addListener((tabId) => {
+  tabBlocked.delete(tabId);
+  pruneTabDocumentSheets(tabId);
+});
 
 // ---------------------------------------------------------------------------
 // Messaging
@@ -1659,6 +1701,7 @@ const CONTENT_SCRIPT_MESSAGES: ReadonlySet<Message['type']> = new Set<Message['t
   'darkmode:get',
   'customfilters:add',
   'guard:hit',
+  'overlay:frame',
 ]);
 
 /** The popup, Options, or another page of this extension (never a content script). */
@@ -1772,6 +1815,9 @@ async function handleMessage(
     case 'guard:hit':
       return handleGuardHit(msg, sender);
 
+    case 'overlay:frame':
+      return handleOverlayFrame(msg, sender);
+
     case 'strict:set':
       return handleStrictSet(msg.hostname, msg.enabled);
 
@@ -1840,6 +1886,7 @@ async function handleMessage(
     case 'cosmetic:refresh':
     case 'darkmode:refresh':
     case 'youtube:refresh':
+    case 'overlay:allow':
       // SW → content only; tabs should not message the SW with these.
       return null;
 
@@ -1906,9 +1953,10 @@ async function handleCosmetic(
   const site = policyHost(hostname, sender, msg.topHost);
   const ids = enabledListIds(settings);
   const top = isTopDocument(sender, msg);
-  if (top) void notePageStart(sender, hostname).catch(() => {});
   // The document may hold sheets an earlier worker inserted (syncDocumentSheet).
   const refetch = msg.refetch === true;
+  if (top) void notePageStart(sender, hostname, refetch).catch(() => {});
+  const topHost = site ? site.toLowerCase() : undefined;
   // A breakage fix suppresses element hiding while leaving network blocking in place. The
   // registered generic stylesheet is excluded separately in syncRegisteredScripts — returning
   // nothing here only covers the per-page specific/procedural payload.
@@ -1917,7 +1965,7 @@ async function handleCosmetic(
     isSiteAllowlisted(site, settings.allowlist) ||
     fixDisablesCosmetics(resolveSiteFix(site, settings.siteFixes))
   ) {
-    void syncDocumentSheet('USER', sender, null, refetch && top);
+    void syncDocumentSheet('USER', sender, null, refetch && top, refetch);
     // The registered sheet's excludes test each frame's own URL, so a third-party frame on a
     // switched-off page still got generic hiding (B24). uBO switches element hiding off for the
     // whole page: undo the sheet in that frame. Not while paused, when nothing is registered,
@@ -1928,7 +1976,7 @@ async function handleCosmetic(
       !settings.paused && !top && !userCosmeticsOff(hostname, settings)
         ? await genericRevertFilesFor(hostname, ids, sender.url).catch(() => null)
         : null;
-    void syncDocumentSheet('AUTHOR', sender, revert ?? revertsIn(sender), refetch && revert !== null);
+    void syncDocumentSheet('AUTHOR', sender, revert ?? revertsIn(sender, refetch), refetch && revert !== null, refetch);
     return {
       allowlisted: true,
       hide: [],
@@ -1936,6 +1984,7 @@ async function handleCosmetic(
       procedural: [],
       disableGeneric: true,
       disableSpecific: true,
+      ...(topHost ? { topHost } : {}),
       // The element-hiding step leaves script patches on, and these guards with them.
       pageGuards: pageGuardsFor(site, settings),
     };
@@ -1963,7 +2012,7 @@ async function handleCosmetic(
     ...(lostSheet ? (await genericSheetRegistration(ids)).css : []),
     ...m.revertGenericCss,
   ];
-  void syncDocumentSheet('AUTHOR', sender, authorFiles, refetch);
+  void syncDocumentSheet('AUTHOR', sender, authorFiles, refetch, refetch);
   const procedural = [
     ...m.procedural.filter((p) => !custom.unhide.includes(p.expr)),
     ...(custom.procedural ?? []),
@@ -1978,7 +2027,7 @@ async function handleCosmetic(
     top && !m.disableGeneric && !unhide.length && !restyles
       ? (await genericSheetRegistration(ids)).css
       : null;
-  void syncDocumentSheet('USER', sender, userSheet, refetch && top);
+  void syncDocumentSheet('USER', sender, userSheet, refetch && top, refetch);
   return {
     allowlisted: false,
     hide,
@@ -1990,6 +2039,7 @@ async function handleCosmetic(
     // The overlay guard hides by page template, not by selector: it follows the user's switch
     // and, like the generic sheet, a list's generichide/elemhide for the page.
     overlayGuard: settings.blockOverlayAds !== false && !m.disableGeneric,
+    ...(topHost ? { topHost } : {}),
     pageGuards: pageGuardsFor(site, settings),
   };
 }
@@ -2051,8 +2101,21 @@ function documentSheetKey(sender: chrome.runtime.MessageSender): string | null {
   return null;
 }
 
+/** Prune fallback `tabId:frameId` sheet entries when a tab closes (Firefox without documentId). */
+function pruneTabDocumentSheets(tabId: number): void {
+  const prefix = `${tabId}:`;
+  for (const sheets of [documentSheets.USER, documentSheets.AUTHOR]) {
+    for (const key of sheets.keys()) {
+      if (key.startsWith(prefix)) sheets.delete(key);
+    }
+  }
+}
+
 /** The generic revert files already inserted into the sender's document, or null. */
-function revertsIn(sender: chrome.runtime.MessageSender): string[] | null {
+function revertsIn(sender: chrome.runtime.MessageSender, refetch = false): string[] | null {
+  // Without sender.documentId (Firefox), a fresh load shares the previous document's tabId:frameId
+  // key; never carry the prior document's reverts over to the new document.
+  if (!sender.documentId && !refetch) return null;
   const key = documentSheetKey(sender);
   const now = key ? documentSheets.AUTHOR.get(key) : undefined;
   const reverts = (now ?? '').split('\n').filter((f) => f.endsWith('.revert.css'));
@@ -2083,6 +2146,7 @@ async function syncDocumentSheet(
   sender: chrome.runtime.MessageSender,
   files: string[] | null,
   mayHold = false,
+  refetch = mayHold,
 ): Promise<void> {
   const tabId = sender.tab?.id;
   const sheetKey = documentSheetKey(sender);
@@ -2091,7 +2155,14 @@ async function syncDocumentSheet(
   const target: chrome.scripting.InjectionTarget = sender.documentId
     ? { tabId, documentIds: [sender.documentId] }
     : { tabId, frameIds: [sender.frameId ?? 0] };
-  const before = sheets.get(sheetKey);
+  let before = sheets.get(sheetKey);
+  // Without sender.documentId (Firefox 140–152), sheetKey falls back to `tabId:frameId`. On a
+  // fresh document load (`!refetch`), any cached entry belongs to the previous document in that
+  // frame slot (whose sheets the browser discarded on navigation): clear it so `next` is inserted.
+  if (!sender.documentId && !refetch && before !== undefined) {
+    sheets.delete(sheetKey);
+    before = undefined;
+  }
   const next = files?.length ? files.join('\n') : undefined;
   // Forgotten, but the document may still hold what an earlier worker inserted: a user sheet
   // that now has to go (a new `#@#`, a switched-off page) would stay, and a copy inserted next
@@ -2725,21 +2796,60 @@ async function handleGuardHit(
 }
 
 /**
+ * Authenticate a blanked ad subframe's request to hide its <iframe> in the parent document.
+ * Validated by sender.tab.id + non-zero sender.frameId and active overlay-guard policy, then
+ * relayed over the extension-only channel so untrusted iframes cannot forge postMessage hits.
+ */
+async function handleOverlayFrame(
+  msg: Extract<Message, { type: 'overlay:frame' }>,
+  sender: chrome.runtime.MessageSender,
+): Promise<{ ok: boolean }> {
+  const tabId = sender.tab?.id;
+  if (tabId == null || tabId < 0 || !sender.frameId || sender.documentLifecycle === 'prerender') {
+    return { ok: false };
+  }
+  if (!isOverlayNonce(msg.nonce)) return { ok: false };
+  const settings = await loadSettings();
+  const frameHost = hostOf(sender.url);
+  const site = policyHost(frameHost, sender);
+  if (
+    settings.paused ||
+    settings.blockOverlayAds === false ||
+    isSiteAllowlisted(site, settings.allowlist) ||
+    fixDisablesCosmetics(resolveSiteFix(site, settings.siteFixes))
+  ) {
+    return { ok: false };
+  }
+  await settleWithin(
+    chrome.tabs.sendMessage(tabId, { type: 'overlay:allow', nonce: msg.nonce } satisfies Message).catch(() => undefined),
+    TAB_MESSAGE_TIMEOUT_MS,
+    undefined,
+  );
+  return { ok: true };
+}
+
+/**
  * A new top document in the sender's tab (cosmetic:get from frame 0): the counts that decide
  * strict mode are per page, so a reload or a navigation within the site starts them over.
  */
-async function notePageStart(sender: chrome.runtime.MessageSender, hostname: string): Promise<void> {
+async function notePageStart(
+  sender: chrome.runtime.MessageSender,
+  hostname: string,
+  refetch = false,
+): Promise<void> {
   const tabId = sender.tab?.id;
   if (tabId == null || sender.frameId !== 0 || sender.documentLifecycle === 'prerender') return;
   const host = normalizeHostname(hostname);
   if (host) noteTopSite(host);
+  if (!host) return;
   const doc = sender.documentId;
-  if (!doc || !host) return;
   const map = await loadGuardHits();
   const entry = map.get(tabId);
   // No entry, nothing to reset: an ordinary page costs no write.
-  if (!entry || entry.doc === doc) return;
-  map.set(tabId, { host, counts: emptyGuardHitCounts(), offenders: [], doc });
+  if (!entry) return;
+  const isNewDoc = doc ? entry.doc !== doc : !refetch;
+  if (!isNewDoc) return;
+  map.set(tabId, { host, counts: emptyGuardHitCounts(), offenders: [], ...(doc ? { doc } : {}) });
   scheduleGuardHitsFlush(map);
 }
 
@@ -2895,6 +3005,9 @@ function guardStateFor(
 
 async function handleSponsorBlockGetSegments(videoId: string): Promise<SponsorBlockSegmentsData> {
   const settings = await loadSettings();
+  if (settings.paused || !settings.youtubeSponsorBlock) {
+    return { videoId, segments: [] };
+  }
   // Only ask for what the user wants skipped: a narrower request downloads less and discloses
   // less. All categories off short-circuits inside lookupSponsorSegments — no request at all.
   const categories = enabledSponsorCategories(settings.sponsorBlockCategories);
@@ -3078,7 +3191,7 @@ async function handlePickerStart(): Promise<{
   }
   const settings = await loadSettings();
   // The picker saves `host##selector`; a host the filter parser will not take cannot be named.
-  if (!host || parseCustomFilters(`${host.replace(/^www\./, '')}##.x`).errors.length) {
+  if (!host || parseCustomFilters(`${normalizeHostname(host)}##.x`).errors.length) {
     return { ok: false, reason: 'host', error: 'A hiding rule cannot name this site.' };
   }
   if (settings.paused) {
@@ -3396,7 +3509,7 @@ async function buildDarkModeData(
   const unlocked = isDarkModeUnlocked(licenseData.paid);
   const schedule = normalizeDarkModeSchedule(settings.darkModeSchedule);
   const host = hostname ? normalizeHostname(hostname) : null;
-  const restricted = !!(host && isExtensionRestrictedHostname(host));
+  const restricted = !!(host && (isExtensionRestrictedHostname(host) || !siteRuleScope(host)));
   const resolved = resolveDarkModeForHost({
     paid: unlocked,
     enabled: settings.darkModeEnabled,
@@ -3465,7 +3578,12 @@ async function loadDarkPreview(): Promise<DarkPreview | null> {
 async function handleDarkModePreview(hostname: string): Promise<DarkModeData> {
   const license = await loadLicense();
   const host = normalizeHostname(String(hostname ?? ''));
-  if (isDarkModeUnlocked(isLicenseEffectivelyPaid(license)) || !host || isExtensionRestrictedHostname(host)) {
+  if (
+    isDarkModeUnlocked(isLicenseEffectivelyPaid(license)) ||
+    !host ||
+    isExtensionRestrictedHostname(host) ||
+    !siteRuleScope(host)
+  ) {
     return handleDarkModeGet(host || null);
   }
   const now = Date.now();
@@ -3513,9 +3631,14 @@ async function handleDarkModeGetForPage(
   if (data.paid && settings.darkModeEnabled && !data.restricted) {
     const schedule = normalizeDarkModeSchedule(settings.darkModeSchedule);
     if (schedule.enabled) {
-      // Reconcile the document_start FOUC shell on SW wake after sleeping across a boundary.
-      void withSettings((s) => syncDarkModeScripts(s, license)).catch(() => {});
-      const nextBoundaryAt = nextDarkScheduleBoundaryMs(schedule, new Date());
+      const now = new Date();
+      const globalActive = isWithinDarkSchedule(schedule, now);
+      // Reconcile the document_start FOUC shell only when globalActive actually changed since
+      // the last sync (avoids per-frame sync churn while still healing if woken across a boundary).
+      if (lastGlobalActive !== globalActive) {
+        void withSettings((s) => syncDarkModeScripts(s, license)).catch(() => {});
+      }
+      const nextBoundaryAt = nextDarkScheduleBoundaryMs(schedule, now);
       if (nextBoundaryAt != null) {
         return { paid: data.paid, apply: data.apply, nextBoundaryAt };
       }

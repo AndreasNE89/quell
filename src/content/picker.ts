@@ -20,7 +20,8 @@ import {
   isPickable,
   selectorCandidates,
 } from '../shared/selector.js';
-import { parseCustomFilters } from '../shared/custom-filters.js';
+import { parseCustomFilters, selectorProblem } from '../shared/custom-filters.js';
+import { normalizeHostname } from '../shared/hostname.js';
 
 const OVERLAY_ID = 'stampstack-picker-root';
 
@@ -124,6 +125,7 @@ function computeChoice(el: Element): Choice {
   let best: { selector: string; matches: number } | null = null;
   for (const selector of selectorCandidates(describe(el))) {
     if (isBareTagSelector(selector)) continue;
+    if (selectorProblem(selector) !== null) continue;
     const matches = countMatches(selector, el);
     if (!matches) continue;
     if (matches === 1) return { selector, matches, refusal: null };
@@ -419,7 +421,7 @@ async function save(s: PickerState): Promise<void> {
     showHint(s, choice.refusal, true);
     return;
   }
-  const line = filterLineFor(location.hostname.replace(/^www\./, ''), choice.selector);
+  const line = filterLineFor(normalizeHostname(location.hostname), choice.selector);
   s.busy = true;
   showHint(s, t('picker_saving', 'Saving…'));
   // Hide immediately: waiting for the storage round trip would feel broken.
@@ -502,7 +504,7 @@ function stop(): void {
 
 /** Refuse up front where a pick could not be saved or would not apply. */
 async function checkPage(s: PickerState): Promise<void> {
-  const host = location.hostname.replace(/^www\./, '');
+  const host = normalizeHostname(location.hostname);
   const probe = parseCustomFilters(filterLineFor(host, 'div'));
   if (probe.errors.length) {
     s.blocked = t('picker_host_refused', 'Filters cannot be saved for this address.');

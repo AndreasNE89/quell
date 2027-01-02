@@ -54,6 +54,8 @@ export interface GuardCtl {
   ack?: boolean;
   popups?: boolean;
   notifications?: boolean;
+  /** Authoritative top-level host from the service worker (needed on Firefox without ancestorOrigins). */
+  topHost?: string;
   /** Another guard (the overlay guard) fired on this page. */
   fired?: boolean;
 }
